@@ -44,3 +44,37 @@ footer { margin-top: 65px; padding-top: 18px; border-top: 1px solid var(--border
 .primary-link:hover { background: #046469; }
 .form-pending { background: #f0f5f7; border-radius: 9px; padding: 13px 16px; font-weight: 600; }
 .fine-print { font-size: 0.84rem; }
+
+
+.loi-container { max-width: 850px; }
+.loi-nav { margin-bottom: 28px; }
+.loi-nav a { color: #056b72; }
+.loi-title { font-size: clamp(2rem, 6vw, 3.3rem); margin: 12px 0 16px; }
+.loi-intro { margin-bottom: 30px; }
+.loi-sheet { padding: clamp(20px, 3vw, 36px); background: white; border: 1px solid var(--border); border-radius: 16px; line-height: 1.7; }
+.loi-sheet h2 { font-size: 1.5rem; }
+.loi-sheet p { line-height: 1.7; }
+.loi-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 25px 0; }
+.loi-form label, .loi-reasons > label { display: grid; gap: 8px; font-weight: 650; font-size: .94rem; }
+.loi-form input, .loi-reasons input:not([type=checkbox]) { width: 100%; padding: 12px; border: 1px solid #9baab7; border-radius: 8px; font: inherit; color: var(--ink); }
+.loi-form input:focus-visible, .loi-reasons input:focus-visible, .loi-nav a:focus-visible, .print-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.loi-reasons { border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
+.loi-reasons legend { font-weight: 700; padding: 0 8px; }
+.loi-check { display: flex !important; align-items: baseline; gap: 10px; font-weight: 400 !important; }
+.loi-check input { width: 16px; height: 16px; flex-shrink: 0; }
+.loi-actions { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; margin: 24px 0; }
+.loi-actions .fine-print { flex: 1; min-width: 220px; }
+.print-button { border: none; cursor: pointer; font: inherit; font-weight: 700; }
+.signature-line { margin-top: 30px; }
+.loi-print-values { display: none; }
+@media (max-width: 700px) { .loi-form { grid-template-columns: 1fr; } }
+@media print {
+  @page { margin: 18mm; }
+  html, body { background: white !important; color: black !important; }
+  .page { min-height: auto; padding: 0; }
+  .loi-nav, .loi-actions, .loi-intro, .note, .loi-form, .loi-reasons { display: none !important; }
+  .loi-title { font-size: 22pt; }
+  .loi-sheet { border: none; padding: 0; }
+  .loi-print-values { display: block; border: 1px solid #888; padding: 10px 16px; margin: 16px 0; overflow-wrap: anywhere; }
+  .signature-line { margin-top: 26px; }
+}
