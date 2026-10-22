@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EmployerInterestForm from "./EmployerInterestForm";
 
 export const metadata: Metadata = {
   title: "For Restaurant Employers | FirstCert (Prelaunch)",
@@ -7,16 +8,12 @@ export const metadata: Metadata = {
     "Help shape a proposed Tennessee alcohol server training experience for restaurant employers. FirstCert is not yet approved and cannot accept enrollments or payments.",
 };
 
-const candidateUrl = process.env.NEXT_PUBLIC_FIRSTCERT_EMPLOYER_INTEREST_FORM_URL;
-const interestFormUrl = (() => {
-  if (!candidateUrl) return null;
-  try {
-    const parsed = new URL(candidateUrl);
-    return parsed.protocol === "https:" ? parsed.toString() : null;
-  } catch {
-    return null;
-  }
-})();
+const intakeReady =
+  process.env.FIRSTCERT_FORM_ENABLED === "true" &&
+  Boolean(process.env.AIRTABLE_PERSONAL_ACCESS_TOKEN) &&
+  /^app[A-Za-z0-9]{14}$/.test(process.env.AIRTABLE_BASE_ID ?? "") &&
+  /^tbl[A-Za-z0-9]{14}$/.test(process.env.AIRTABLE_TABLE_ID ?? "") &&
+  /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(process.env.FIRSTCERT_PRIVACY_CONTACT_EMAIL ?? "");
 
 export default function EmployerInterestPage() {
   return (
@@ -86,19 +83,12 @@ export default function EmployerInterestPage() {
             <li>Would verifiable submission information matter at a roughly $10 premium?</li>
             <li>If officially approved, would you consider a small paid pilot?</li>
           </ul>
-          {interestFormUrl ? (
-            <a
-              className="primary-link"
-              href={interestFormUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Share employer feedback ↗
-            </a>
+          {intakeReady ? (
+            <EmployerInterestForm />
           ) : (
-            <p className="form-pending">
-              Employer feedback form is not yet connected. This is a preview,
-              not an active sign-up or waitlist.
+            <p className="form-pending" role="status">
+              Employer research intake is not yet enabled. This is a preview,
+              not an active submission form, enrollment, or waitlist.
             </p>
           )}
           <p className="fine-print">
