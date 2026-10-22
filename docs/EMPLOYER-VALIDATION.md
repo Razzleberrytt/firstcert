@@ -6,17 +6,16 @@
 
 - `/employers/` offers a prelaunch overview and four screening questions.
 - Home page links to the employer research preview.
-- An external feedback form link is shown only when a valid HTTPS URL is supplied at build time via `NEXT_PUBLIC_FIRSTCERT_EMPLOYER_INTEREST_FORM_URL`.
-- Without the variable, there is no fake submit button, dead checkout, or simulated waitlist.
+- A native research form is implemented with server-side Airtable persistence and explicit consent.
+- Employer submissions are accepted only when the server has a valid Airtable configuration, a contact for privacy requests and `FIRSTCERT_FORM_ENABLED=true`. Otherwise the form is disabled; there is no fake submit button or simulated waitlist.
 
-## Connecting the research form (requires a separate decision)
+## Connecting the research form
 
-1. Choose a secure form provider and publish a minimal privacy disclosure before collecting any identifiable responses.
-2. Ask only: restaurant/business name (optional), work email (optional), monthly new-hire count (range), past reporting delays, purchase intent at the **proposed** $34.99 price, and whether the operator would discuss a **conditional** pilot.
-3. Never request employees' names, birthdates, RLPS identifiers, permit records, payment information, or training results.
-4. Set `NEXT_PUBLIC_FIRSTCERT_EMPLOYER_INTEREST_FORM_URL` to the verified HTTPS form URL at build/deploy time and rebuild. Do not put API secrets in `NEXT_PUBLIC_` environment variables.
-5. Test the live link and consent wording on desktop and mobile before sharing.
-6. Respect the form provider's privacy/security requirements; the form has not been configured as part of this PR.
+A dedicated FirstCert Airtable base now exists. Follow [the guarded deployment and QA checklist](FC005-FORM-DEPLOYMENT.md) to add a scoped server-only Airtable token, verify privacy contact details, deploy the website and test a real write in a protected environment.
+
+The form records business name, optional contact/email, estimated seat count, selected reasons for considering the $10 premium, staffing-delay experience and conditional purchase interest. Responses are categorized as **Interest form**, never as a sale or signed LOI. Submission requires consent to store the response; follow-up email permission is separate.
+
+No one should publicly enable submissions before confirmed end-to-end Airtable writes and abuse controls. No employee names, dates of birth, IDs, or payment details are requested. The form, API and datastore are distinct from live student enrollment.
 
 ## Evidence standard: do not fake purchases
 
