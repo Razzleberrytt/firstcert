@@ -1,0 +1,9 @@
+# FirstCert agent / contributor guardrails
+
+1. This repo is pre-approval. Never imply that FirstCert is an approved TABC provider or that it issues state permits.
+2. The independently verified Tennessee Same-Day Server Training Spec v2.0 remains the requirements source of truth. The 18-question inquiry was sent on October 21, 2026 and awaits written TABC response. Do not re-send it.
+3. Work within Phase 0/1 feasibility and demand validation until external authorization is documented. No live enrollment, payments, course, exams, certificates or reporting.
+4. One authoring change and one verification focus at a time. Complete → Validate → Merge → Continue; no PR backlog.
+5. Every completion card must have estimate, acceptance evidence, blockers and a hard re-estimate at 100%; stop and diagnose at 2×.
+6. Protect learner privacy, avoid secrets in code, write tests for changes. Build green is not regulatory approval.
+7. Preserve scope; do not invent technical or legal answers to unresolved questions.

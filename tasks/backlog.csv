@@ -1,0 +1,17 @@
+id,title,phase,state,estimate_hours,dependencies,done_when,blocked_by
+FC-001,Create starter repo architecture and task system,0-1,done,2,none,Scaffold and docs merged with structural test,none
+FC-002,Confirm CI dependency lock and reproducibility,0-1,ready,2,FC-001,Lockfile committed and clean install CI passes,none
+FC-003,Index verified Spec v2.0 requirements and evidence,0-1,ready,3,FC-001,Traceability table published with sources and no invented claims,none
+FC-004,Log 18 TABC questions and decision impacts,0-1,ready,2,FC-003,Single question register and follow-up criteria documented,TABC written response
+FC-005,Run demand-validation competitor and pricing study,0-1,ready,4,FC-001,Document evidence and numeric go or no-go thresholds,none
+FC-006,Define first user journeys and accessible content outline,0-1,todo,3,FC-003,Reviewed non-certifying journeys and copy documented,none
+FC-007,Produce privacy and threat model for future learner flows,0-1,todo,4,FC-006,Data map threats mitigations and review decision recorded,none
+FC-008,Choose hosting database auth and operations strategy,0-1,todo,3,FC-007,Tradeoff matrix and approved architecture decision recorded,none
+FC-009,Resolve regulatory feasibility decision,0-1,blocked,3,FC-004,Written response interpreted and approval path explicitly recorded,TABC written response
+FC-010,Implement authorized enrollment and identity flow,2,blocked,6,FC-009,Approved requirements and security tests pass,Required regulatory authorization
+FC-011,Implement approved lessons and progress controls,2,blocked,8,FC-010,Authorized curricula and measured instruction audited,Required regulatory authorization
+FC-012,Implement allowed examinations and audit evidence,2,blocked,8,FC-011,Exam constraints and security tests verified,Required regulatory authorization
+FC-013,Implement permitted reporting and reconciliation,3,blocked,8,FC-012,Official channel verified and reporting reconciled,Required regulatory authorization
+FC-014,Payments support and cancellation policy,3,blocked,5,FC-010,Processor controls and consumer disclosures tested,Required regulatory authorization
+FC-015,Pre-launch safety compliance and operational readiness,4,blocked,6,FC-013,All technical privacy security and regulatory release criteria signed off,All gates
+FC-016,Conditional production launch,4,blocked,3,FC-015,Approved live workflows smoke-tested and incident rollback ready,All gates
