@@ -30,12 +30,15 @@ test("employer price accurately discloses both state charges", () => {
   assert.match(employerPage, /separate \$20 TABC permit/);
 });
 
-test("research CTA stays inactive until a verified HTTPS form is configured", () => {
-  assert.match(employerPage, /NEXT_PUBLIC_FIRSTCERT_EMPLOYER_INTEREST_FORM_URL/);
-  assert.match(employerPage, /parsed\.protocol === "https:"/);
-  assert.match(employerPage, /interestFormUrl \?/);
-  assert.match(employerPage, /feedback form is not yet connected/);
-  assert.doesNotMatch(employerPage, /<form\b/i);
+test("research CTA requires server-side storage and privacy configuration", () => {
+  assert.match(employerPage, /FIRSTCERT_FORM_ENABLED/);
+  assert.match(employerPage, /AIRTABLE_PERSONAL_ACCESS_TOKEN/);
+  assert.match(employerPage, /AIRTABLE_BASE_ID/);
+  assert.match(employerPage, /AIRTABLE_TABLE_ID/);
+  assert.match(employerPage, /FIRSTCERT_PRIVACY_CONTACT_EMAIL/);
+  assert.match(employerPage, /intakeReady \?/);
+  assert.match(employerPage, /research intake is not yet enabled/);
+  assert.doesNotMatch(employerPage, /<form\\b/i);
 });
 
 test("printable LOI gathers conditional intent locally, never sells or saves seats", () => {

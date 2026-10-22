@@ -27,10 +27,11 @@ npm run build
 
 ## Project map
 
-- `app/` — Next.js App Router; an informational, non-enrollment landing page only
+- `app/` — Next.js App Router; prelaunch pages, printable LOI, and gated employer research form/API. No regulated training, enrollment or payments
 - `components/` — shared UI components (reserved)
 - `lib/` — future application utilities (reserved)
 - `docs/PRODUCT-SPEC.md` — scope, user journeys and requirement boundaries
+- `docs/FC005-FORM-DEPLOYMENT.md` — employer research storage, secure environment setup and end-to-end QA
 - `docs/ARCHITECTURE.md` — proposed technical architecture and future modules
 - `docs/REGULATORY-GATES.md` — mandatory approvals / unresolved questions
 - `docs/ROADMAP.md` — conditional 30-day execution plan
@@ -46,3 +47,14 @@ Keep the Tennessee Same-Day Server Training **independently verified Spec v2.0**
 Work in small pull requests: **Complete → Validate → Merge → Continue**. Do not begin another implementation card until the previous scoped change is merged or explicitly blocked. No live certification features before required approval and written confirmation.
 
 Commercial planning assumption: one individual course at **$34.99**; all compliance-dependent operations remain provisional pending written guidance. This repository is private and proprietary; no open-source license is granted.
+
+## Employer validation funnel — disabled until securely connected
+
+The `/employers/` route introduces a conditional `$34.99`/seat value hypothesis.
+The optional research intake uses a **server-only** Airtable API token. It never collects
+payment data or enrolls a learner. Without explicit server configuration and
+`FIRSTCERT_FORM_ENABLED=true`, no submit form is displayed.
+
+See `.env.example` and `docs/FC005-FORM-DEPLOYMENT.md` for the correct
+workspace/table, privacy requirements, deployment checks and evidence verification.
+The Airtable table exists, but that alone is not a live public form or a validated purchase.
