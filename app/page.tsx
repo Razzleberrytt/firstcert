@@ -18,6 +18,10 @@ export default function Home() {
             Regulatory review is pending. No training, enrollment, certificate,
             or payment service is currently available.
           </p>
+          <p className="next-step">
+            Own or manage a Tennessee restaurant?{" "}
+            <a href="/employers/">Explore the employer research preview →</a>
+          </p>
         </section>
 
         <section className="features" aria-label="Design principles">
