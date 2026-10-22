@@ -28,3 +28,19 @@ h2 { font-size: 1.18rem; margin: 18px 0 12px; }
 .features p { line-height: 1.6; font-size: 0.95rem; color: var(--muted); }
 footer { margin-top: 65px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; line-height: 1.7; }
 @media (max-width: 700px) { .features { grid-template-columns: 1fr; } .hero { padding: 75px 0; } }
+
+
+.brandlink { text-decoration: none; color: inherit; }
+.brandlink:focus-visible, .next-step a:focus-visible, .primary-link:focus-visible, footer a:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px;
+}
+.next-step { margin-top: 26px; font-size: 1rem; font-weight: 700; line-height: 1.6; }
+.next-step a, footer a { color: #056b72; }
+.research-panel { margin-top: 36px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: clamp(22px, 4vw, 46px); max-width: 850px; }
+.research-panel h2 { margin: 12px 0 18px; font-size: clamp(1.7rem, 3.5vw, 2.6rem); letter-spacing: -0.035em; }
+.research-panel p { color: var(--muted); line-height: 1.7; }
+.research-questions { padding-left: 23px; line-height: 1.9; color: var(--ink); }
+.primary-link { display: inline-block; margin-top: 12px; padding: 14px 20px; border-radius: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; }
+.primary-link:hover { background: #046469; }
+.form-pending { background: #f0f5f7; border-radius: 9px; padding: 13px 16px; font-weight: 600; }
+.fine-print { font-size: 0.84rem; }
