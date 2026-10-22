@@ -1,0 +1,45 @@
+name: Completion card
+description: Small, estimated and verifiable FirstCert work item
+title: "FC-XXX: "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: One independently shippable result
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate (hours)
+      placeholder: "3"
+    validations:
+      required: true
+  - type: input
+    id: dependency
+    attributes:
+      label: Dependencies
+      placeholder: "None or FC-XXX"
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include validation, merge evidence, compliance boundary
+      value: "- [ ] Implemented
+- [ ] Tested and reviewed
+- [ ] Merged and verified"
+    validations:
+      required: true
+  - type: textarea
+    id: progress
+    attributes:
+      label: Progress tracking
+      value: "Stage: NOT_STARTED (0%)
+Hours spent: 0
+Hours remaining: TBD
+Last actual progress: none
+Blocker: none
+Next action: TBD
+PR/merge SHA: pending"
+
