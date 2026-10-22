@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import EmployerInterestForm from "./EmployerInterestForm";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "For Restaurant Employers | FirstCert (Prelaunch)",
   description:
@@ -13,7 +15,7 @@ const intakeReady =
   Boolean(process.env.AIRTABLE_PERSONAL_ACCESS_TOKEN) &&
   /^app[A-Za-z0-9]{14}$/.test(process.env.AIRTABLE_BASE_ID ?? "") &&
   /^tbl[A-Za-z0-9]{14}$/.test(process.env.AIRTABLE_TABLE_ID ?? "") &&
-  /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(process.env.FIRSTCERT_PRIVACY_CONTACT_EMAIL ?? "");
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.FIRSTCERT_PRIVACY_CONTACT_EMAIL ?? "");
 
 export default function EmployerInterestPage() {
   return (
