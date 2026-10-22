@@ -36,10 +36,10 @@ export default function EmployerInterestPage() {
             FirstCert is designing an online alcohol-server training experience with
             published reporting targets, transparent status milestones, and
             no confusion between a training certificate and a state-issued permit.
-            We're asking restaurant employers whether that clarity is worth a premium.
+            We&apos;re asking restaurant employers whether that clarity is worth a premium.
           </p>
           <p className="note" role="status">
-            <strong>Research stage only.</strong> FirstCert is seeking clarification about Tennessee's certification process
+            <strong>Research stage only.</strong> FirstCert is seeking clarification about Tennessee&apos;s certification process
             and is not a TABC-approved training provider. Training is not yet
             available for purchase. No courses, enrollments, certificates, payments
             or seat reservations are offered. Any reporting commitments require
@@ -76,7 +76,7 @@ export default function EmployerInterestPage() {
           </p>
           <p>
             Responsible Training advertises $24.99 including the training
-            registration fee. We're testing whether employers will pay
+            registration fee. We&apos;re testing whether employers will pay
             an extra $10 for a clearly published reporting schedule and
             documented provider submission. No commitments or payments are due.
           </p>
