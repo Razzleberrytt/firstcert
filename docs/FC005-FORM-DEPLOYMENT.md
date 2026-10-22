@@ -29,7 +29,7 @@ The current repository uses Next.js App Router with a backend route `POST /api/e
 
 Hosting account configuration has **not** been verified. Before public deployment:
 
-1. Set up a Vercel project linked to the **existing private GitHub repository**, not a new empty codebase. Verify that the Vercel account or team can see the repository.
+1. Follow the [commercial hosting decision and receipts](FC005-HOSTING-DECISION.md): prefer Netlify standard Free for this initial validation funnel because its Next.js adapter supports App Router and server route handlers. Connect the **existing private GitHub repository**, not a new codebase. Verify the selected plan and commercial-use permission on account creation. Vercel Hobby is noncommercial-only and is not suitable.
 2. Set a verified public research/deletion email contact. Add a scoped Airtable personal-access token with **data.records:write** granted to the above base only. Avoid broad account permissions.
 3. Configure these **server-side** environment variables for the appropriate environment:
    - `AIRTABLE_PERSONAL_ACCESS_TOKEN` = scoped secret; no `NEXT_PUBLIC_` prefix
@@ -63,8 +63,8 @@ Three milestones: training completed → provider sent results → TABC issued p
 ## Status ledger as of this document
 
 - Evidence storage schema: created and empty.
-- Website frontend/backend: implementation pending CI validation and merge.
-- Vercel project, deployment and hosting URL: **unverified / not configured**.
+- Website frontend/backend: merged into main after full CI (PR #8); actual hosted Next.js runtime not tested yet.
+- Hosting: Netlify standard Free selected for pilot in [FC005-HOSTING-DECISION.md](FC005-HOSTING-DECISION.md); no Netlify account/deployment or hosted URL verified.
 - Airtable API token / server configuration: **not configured**.
 - Real end-to-end employer submission: **not tested yet**.
 - Signed employer LOIs and paid sales: **none verified by this change**.
