@@ -78,3 +78,20 @@ footer { margin-top: 65px; padding-top: 18px; border-top: 1px solid var(--border
   .loi-print-values { display: block; border: 1px solid #888; padding: 10px 16px; margin: 16px 0; overflow-wrap: anywhere; }
   .signature-line { margin-top: 26px; }
 }
+
+
+/* FC-005 research intake: no checkout, no user accounts, no student data */
+.employer-form { border-top: 1px solid var(--border); margin-top: 30px; padding-top: 24px; }
+.employer-form p { line-height: 1.6; }
+.employer-form select { width: 100%; padding: 12px; border: 1px solid #9baab7; border-radius: 8px; font: inherit; color: var(--ink); background: white; }
+.employer-form select:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.employer-form .consent-check { margin: 14px 0; }
+.employer-form .primary-link:disabled { opacity: .65; cursor: not-allowed; }
+.research-success { padding: 18px; border: 1px solid #82b4a2; border-radius: 12px; background: #f3fbf7; }
+.research-success h3 { margin: 0 0 8px; }
+.research-success p { margin: 0; }
+.form-message { color: #8b2b19 !important; font-weight: 600; }
+.spam-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.privacy-panel { margin-top: 50px; }
+.privacy-panel h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.03em; }
+.privacy-contact { font-weight: 700; }
