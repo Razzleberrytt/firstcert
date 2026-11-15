@@ -57,3 +57,15 @@ test("intake enforces basic validation, consent, and truthful fallback", () => {
   assert.match(employer, /research intake is not yet enabled/);
   assert.match(privacy, /private Airtable research database/);
 });
+
+test("retries are idempotent in Airtable instead of creating duplicate leads", () => {
+  assert.match(frontend, /submissionId\.current = crypto\.randomUUID\(\)/);
+  assert.match(frontend, /submissionId: submissionId\.current/);
+  assert.match(backend, /form\.submissionId/);
+  assert.match(backend, /\[0-9a-f\]\{8\}/i);
+  assert.match(backend, /"Submission ID": submissionId/);
+  assert.match(backend, /method: "PATCH"/);
+  assert.match(backend, /performUpsert: \{ fieldsToMergeOn: \["Submission ID"\] \}/);
+  assert.match(backend, /result\.records\[0\]\?\.fields\?\.\["Submission ID"\] !== submissionId/);
+  assert.match(deployment, /replay the identical submission UUID/i);
+});
