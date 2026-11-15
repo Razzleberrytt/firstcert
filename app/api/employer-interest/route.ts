@@ -78,6 +78,7 @@ export async function POST(request: NextRequest) {
   const followUp = form.followUp === true;
   const honey = shortText(form.website, 180);
   const startedAt = form.startedAt;
+  const submissionId = form.submissionId;
 
   if (!businessName || contactName === null || workEmail === null || otherReason === null || honey === null) {
     return reply("Please check the text fields.", 400);
@@ -85,6 +86,10 @@ export async function POST(request: NextRequest) {
   if (honey.length > 0) return reply("Invalid submission.", 400);
   if (typeof startedAt !== "number" || !Number.isFinite(startedAt) ||
       Date.now() - startedAt < 2000 || Date.now() - startedAt > 60 * 60 * 1000) {
+    return reply("Please reload the form and try again.", 400);
+  }
+  if (typeof submissionId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
     return reply("Please reload the form and try again.", 400);
   }
   if (typeof seatCount !== "number" || !Number.isInteger(seatCount) || seatCount < 1 || seatCount > 10000) {
@@ -105,6 +110,7 @@ export async function POST(request: NextRequest) {
   }
 
   const fields = {
+    "Submission ID": submissionId,
     "Business Name": businessName,
     "Contact Name": contactName || "",
     "Work Email": workEmail || "",
@@ -122,12 +128,15 @@ export async function POST(request: NextRequest) {
     const upstream = await fetch(
       `https://api.airtable.com/v0/${cfg.baseId}/${cfg.tableId}`,
       {
-        method: "POST",
+        method: "PATCH",
         headers: {
           Authorization: `Bearer ${cfg.token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ records: [{ fields }] }),
+        body: JSON.stringify({
+          records: [{ fields }],
+          performUpsert: { fieldsToMergeOn: ["Submission ID"] },
+        }),
         signal: AbortSignal.timeout(10000),
         cache: "no-store",
       },
@@ -135,7 +144,8 @@ export async function POST(request: NextRequest) {
     if (!upstream.ok) return reply("We could not save your response. Please try again.", 502);
     const result: unknown = await upstream.json();
     if (!result || typeof result !== "object" || !("records" in result) ||
-        !Array.isArray(result.records) || typeof result.records[0]?.id !== "string") {
+        !Array.isArray(result.records) || typeof result.records[0]?.id !== "string" ||
+        result.records[0]?.fields?.["Submission ID"] !== submissionId) {
       return reply("We could not confirm your response was saved.", 502);
     }
     return reply("Thanks. Your research response has been saved.", 201);

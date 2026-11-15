@@ -11,7 +11,7 @@ Airtable base: **FirstCert — FC-005 Employer Evidence**
 These IDs are identifiers, **not** authorization secrets. The table is private; the Airtable personal-access token must stay server-only.
 
 The intake stores separate, analyzable fields:
-- `Business Name`, `Contact Name`, optional `Work Email`
+- `Submission ID` — client-generated UUID identifying a single attempted response across network retries; Airtable upserts by this field (schema added Nov 15, 2026)\n- `Business Name`, `Contact Name`, optional `Work Email`
 - `Expected Seats (12 months)` — integer seat count
 - `Reasons for Premium` — multiple select (published schedule / transmission proof / employer visibility / other)
 - `Other Reason`
@@ -47,12 +47,12 @@ Hosting account configuration has **not** been verified. Before public deploymen
 2. With intake disabled, verify the page does not show a submit button and a direct POST returns HTTP 503 without saving data.
 3. Configure the scoped token and enable intake in a protected preview environment only.
 4. Enter a clearly fictional QA record (e.g. business `FC005 QA TEST — DELETE`): 5 estimated seats, select exactly two distinct premium reasons, choose a staffing-delay response and conditional intent, and submit after two seconds.
-5. Verify HTTP **201**, visible `Research response saved`, then inspect Airtable and confirm **all** corresponding fields match the selections and `Evidence Stage` is `Interest form`.
-6. Confirm blank organization, zero seats, missing consent, follow-up without email, cross-origin POST, oversized payload and malformed JSON do not write a record.
-7. Confirm there is no `enrollment`, `purchase`, `deposit`, `reserve seats` or `instant permit` action on the form.
-8. Delete the fictional QA record from Airtable after verifying and document the proof. Do not leave a fabricated lead in the business ledger.
-9. Review response volume and correct any spam/abuse issue before enabling collection publicly.
-10. Share the verified employer page with actual operators and record negative responses as well as positive ones. Separately assess **signed** LOIs versus ordinary interest.
+5. Verify HTTP **201**, visible `Research response saved`, then inspect Airtable and confirm **all** corresponding fields match the selections and `Evidence Stage` is `Interest form`. Record its `Submission ID`.\n6. In a protected test, replay the identical submission UUID with exactly the same payload and confirm that Airtable contains **one** record for that UUID rather than two. Check the returned record ID matches the first submission. Also confirm a fresh form session generates a distinct UUID. This prevents client retries from inflating the demand signal; it is **not** bot protection.
+7. Confirm blank organization, zero seats, missing consent, follow-up without email, cross-origin POST, oversized payload and malformed JSON do not write a record.
+8. Confirm there is no `enrollment`, `purchase`, `deposit`, `reserve seats` or `instant permit` action on the form.
+9. Delete the fictional QA record from Airtable after verifying and document the proof. Do not leave a fabricated lead in the business ledger.
+10. Review response volume and correct any spam/abuse issue before enabling collection publicly.
+11. Share the verified employer page with actual operators and record negative responses as well as positive ones. Separately assess **signed** LOIs versus ordinary interest.
 
 ## Regulatory and reporting honesty
 
