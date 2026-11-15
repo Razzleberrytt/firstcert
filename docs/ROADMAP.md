@@ -13,7 +13,7 @@
 ## Time budget and critical path
 Use `tasks/backlog.csv` estimates as planning estimates, not promises. Dependency order is **written TABC guidance → compliant specification decisions → regulated implementation → reporting verification → release**.
 
-While G0 is blocked, there is still useful work: validate demand, create user journeys, evaluate legal terms, document architecture, establish CI, and define acceptance tests. Do **not** build/fake course content, certificates or government integration to simulate progress.
+While G0 is blocked, there is still useful work: validate demand, create user journeys, evaluate legal terms, document architecture, establish CI, and define acceptance tests. By owner direction November 15, private draft course **content** and non-credit practice may be engineered under the [COURSE-STUDIO.md](COURSE-STUDIO.md) gate. Do **not** fake certification, credit-bearing exams, official records, money flows, or government integration to simulate progress.
 
 ## Weekly reporting
 Show cards completed vs total, estimated hours remaining by unblocked phase, oldest blocked item, its precise dependency, and next single actionable card. Don't report 0/5 when meaningful card progress exists.
