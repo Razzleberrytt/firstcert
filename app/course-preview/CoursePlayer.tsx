@@ -324,7 +324,7 @@ export default function CoursePlayer() {
         <p>No course certificates, tuition, student accounts or TABC reporting are available in the studio. Lesson reviews stay in your browser; practice demo attempts use signed session-bound cookies. Neither is proof of attendance.</p>
         {!resetConfirm ?
           <button type="button" className="course-secondary" onClick={() => setResetConfirm(true)}>Reset local demo progress</button> :
-          <div className="course-actions"><span>Reset local lesson reviews and this session's practice demonstration attempts?</span>
+          <div className="course-actions"><span>Reset local lesson reviews and practice demonstration attempts for this reviewer session?</span>
             <button type="button" className="course-secondary" disabled={busy} onClick={clearLocalPreview}>Yes, reset</button>
             <button type="button" className="course-secondary" onClick={() => setResetConfirm(false)}>Cancel</button>
           </div>}
