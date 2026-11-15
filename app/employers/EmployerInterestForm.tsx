@@ -18,7 +18,11 @@ const INTENT_OPTIONS = [
 
 export default function EmployerInterestForm() {
   const openedAt = useRef(0);
-  useEffect(() => { openedAt.current = Date.now(); }, []);
+  const submissionId = useRef("");
+  useEffect(() => {
+    openedAt.current = Date.now();
+    submissionId.current = crypto.randomUUID();
+  }, []);
   const [businessName, setBusinessName] = useState("");
   const [contactName, setContactName] = useState("");
   const [workEmail, setWorkEmail] = useState("");
@@ -45,6 +49,8 @@ export default function EmployerInterestForm() {
     if (busy || succeeded) return;
     setBusy(true);
     setMessage("");
+    // Retain the same ID on retry when the server may have saved an uncertain response.
+    if (!submissionId.current) submissionId.current = crypto.randomUUID();
     try {
       const result = await fetch("/api/employer-interest", {
         method: "POST",
@@ -54,6 +60,7 @@ export default function EmployerInterestForm() {
           seatCount: Number(seatCount),
           reasons, otherReason, delayExperience, intent,
           consent, followUp, website, startedAt: openedAt.current,
+          submissionId: submissionId.current,
         }),
       });
       const body: unknown = await result.json();
