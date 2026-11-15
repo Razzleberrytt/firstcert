@@ -26,6 +26,7 @@ function loadTs(path, imports = {}) {
 
 const curriculum = loadTs("lib/course/curriculum.ts");
 const practice = loadTs("lib/course/practice-exam.ts", { "./curriculum": curriculum });
+const agenda = loadTs("lib/course/instructor-agenda.ts", { "./curriculum": curriculum });
 
 test("course draft has eight independent, source-backed lessons totaling 230 planned minutes", () => {
   assert.equal(curriculum.COURSE_LESSONS.length, 8);
@@ -121,4 +122,32 @@ test("the studio does not issue regulated certificates, accept money or send ros
   assert.match(doc, /five hours of classroom instruction/);
   assert.match(doc, /three and one-half hours/);
   assert.doesNotMatch(player, /api\/enrollment|api\/payments|api\/tabc|stripe\.com|issueCertificate\(/i);
+});
+
+test("every lesson has a fully allocated instructor run-of-show totaling 230 draft minutes", () => {
+  assert.equal(agenda.INSTRUCTOR_AGENDA.length, 8);
+  assert.equal(agenda.TOTAL_AGENDA_MINUTES, 230);
+  assert.equal(agenda.checkAgendaAlignment(), true);
+  assert.equal(new Set(agenda.INSTRUCTOR_AGENDA.map((a) => a.lessonId)).size, 8);
+  for (const unit of agenda.INSTRUCTOR_AGENDA) {
+    assert.ok(unit.segments.length >= 4);
+    for (const segment of unit.segments) {
+      assert.ok(Number.isInteger(segment.minutes) && segment.minutes > 0);
+      assert.ok(segment.instructorActions.length > 40);
+      assert.ok(segment.learnerActions.length > 20);
+    }
+  }
+});
+
+test("instructor manual stays session-gated, printable and explicitly non-credit", () => {
+  const manual = text("app/course-preview/manual/page.tsx");
+  const print = text("app/course-preview/manual/PrintWorkbookButton.tsx");
+  const player = text("app/course-preview/CoursePlayer.tsx");
+  assert.match(manual, /if \(!coursePreviewReady\(\)\) notFound\(\)/);
+  assert.match(manual, /if \(!validPreviewSession\(token\)\) notFound\(\)/);
+  assert.match(manual, /NOT TABC APPROVED/);
+  assert.match(manual, /INSTRUCTOR_AGENDA\.find/);
+  assert.match(manual, /PRACTICE_QUESTIONS\.map/);
+  assert.match(print, /window\.print\(\)/);
+  assert.match(player, /href="\/course-preview\/manual"/);
 });

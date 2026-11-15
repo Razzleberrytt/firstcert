@@ -181,3 +181,50 @@ footer { margin-top: 65px; padding-top: 18px; border-top: 1px solid var(--border
   .course-content { border: 0; padding: 0; }
   .course-warning { border: 1px solid #bca078; }
 }
+
+/* Course reviewer manual. Printable document is separate from the student-like studio. */
+.course-manual-link { display: inline-block; font-weight: 700; margin: 0 0 22px; color: #056f75; }
+.course-manual-link:focus-visible { outline: 3px solid #047b80; outline-offset: 3px; }
+.course-manual-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 48px; }
+.course-manual-toolbar a { color: #056f75; font-weight: 700; }
+.course-manual-cover { background: white; padding: clamp(24px, 5vw, 54px); border: 1px solid var(--border); border-radius: 20px; }
+.course-manual-cover h1 { font-size: clamp(2rem, 5vw, 4.2rem); }
+.course-manual-cover p { line-height: 1.7; }
+.manual-intro { padding: 35px 14px; max-width: 880px; }
+.manual-intro h2 { font-size: 1.55rem; }
+.manual-intro p, .manual-intro li { line-height: 1.7; }
+.manual-intro a { color: #056f75; }
+.manual-lesson { margin: 35px 0; padding: clamp(24px, 4vw, 44px); background: white; border: 1px solid var(--border); border-radius: 18px; overflow-wrap: anywhere; }
+.manual-lesson h2 { font-size: clamp(1.5rem, 3vw, 2.45rem); }
+.manual-lesson h3 { font-size: 1.25rem; margin-top: 32px; }
+.manual-lesson h4 { font-size: 1.05rem; margin-bottom: 8px; }
+.manual-lesson p, .manual-lesson li { line-height: 1.75; }
+.manual-lesson a { color: #056f75; }
+.manual-agenda { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 18px 0 28px; }
+.manual-agenda th, .manual-agenda td { padding: 13px; border: 1px solid #d8e5e9; vertical-align: top; text-align: left; }
+.manual-agenda thead { background: #e9f5f4; }
+.manual-agenda td:first-child { font-weight: 800; }
+.manual-agenda td span { display: block; color: var(--muted); margin-top: 4px; font-size: .77rem; }
+.manual-agenda td p { margin: 0 0 10px; line-height: 1.55; }
+.manual-article-section { margin-bottom: 22px; }
+.manual-questions > li { margin: 24px 0; break-inside: avoid-page; }
+.manual-questions ol { margin-top: 8px; }
+@media (max-width: 630px) {
+ .manual-agenda { display: block; overflow-x: auto; white-space: normal; }
+ .manual-agenda th, .manual-agenda td { min-width: 100px; }
+ .manual-lesson { padding: 20px; }
+}
+@media print {
+ @page { size: letter; margin: 15mm; }
+ .course-manual { background: white !important; padding: 0 !important; }
+ .course-manual-toolbar { display: none !important; }
+ .course-manual-cover, .manual-lesson { border: 0; border-radius: 0; padding: 0; margin: 0; box-shadow: none; }
+ .course-manual-cover { break-after: page; }
+ .manual-intro { break-after: page; }
+ .manual-lesson { break-before: page; }
+ .manual-lesson h2, .manual-lesson h3, .manual-article-section, .course-exercise { break-inside: avoid-page; }
+ .manual-agenda thead { display: table-header-group; }
+ .manual-agenda tr { break-inside: avoid-page; }
+ .manual-questions > li { break-inside: auto; }
+ .course-warning { background: #fff; }
+}

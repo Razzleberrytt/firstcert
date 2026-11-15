@@ -61,6 +61,6 @@ The Airtable table exists, but that alone is not a live public form or a validat
 
 ## Internal course studio — not an approved course
 
-The owner-requested education prototype lives at `/course-preview` (8 draft modules, practical scenarios, 40 original practice questions, locally stored non-credit reviews). **It is disabled by default** and returns 404 without the required server environment setup. See [studio and acceptance instructions](docs/COURSE-STUDIO.md).
+The owner-requested education prototype lives at `/course-preview` (8 draft modules, practical scenarios, 40 original practice questions, locally stored non-credit reviews and a protected printable instructor manual). **It is disabled by default** and returns 404 without the required server environment setup. See [studio and acceptance instructions](docs/COURSE-STUDIO.md).
 
 Its 230 minutes are a proposed editorial allocation, not actual time served. A published Tennessee rule conflict still needs TABC clarification, and provider/instructor approval, secure learner records, assessed curriculum and official reporting must be verified before launch. No preview score is a course completion, TABC certificate or state permit. Real student enrollment/payments remain disabled.
