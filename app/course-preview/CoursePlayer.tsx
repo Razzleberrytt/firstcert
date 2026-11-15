@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../lib/course/curriculum";
 import {
   PRACTICE_QUESTIONS,
@@ -127,6 +128,7 @@ export default function CoursePlayer() {
         <p className="eyebrow">Instructor / reviewer studio · {COURSE_VERSION}</p>
         <h1>Tennessee responsible alcohol service</h1>
         <p className="lead">Eight learning modules, guided safety scenarios, and a 40-question practice knowledge check.</p>
+        <Link className="course-manual-link" href="/course-preview/manual">Open printable draft instructor manual and exercise agenda →</Link>
         <div className="course-warning" role="note">
           <strong>Non-credit draft: not TABC-approved.</strong> This private studio does not enroll students, verify identity or instruction time,
           issue certificates, transmit records, or grant permit eligibility. The {TOTAL_PLANNED_MINUTES} minutes shown are editorial planning allocations, not earned training time.
