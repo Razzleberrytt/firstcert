@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import {
+  coursePreviewReady,
+  PREVIEW_COOKIE_NAME,
+  validPreviewSession,
+} from "../../lib/course/preview-auth";
+import PreviewGate from "./PreviewGate";
+import CoursePlayer from "./CoursePlayer";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Private Course Studio | FirstCert",
+  robots: { index: false, follow: false },
+};
+
+export default async function CoursePreviewPage() {
+  if (!coursePreviewReady()) notFound();
+  const token = (await cookies()).get(PREVIEW_COOKIE_NAME)?.value;
+  const unlocked = validPreviewSession(token);
+
+  return (
+    <main className="page course-page">
+      <div className="container">
+        <header className="brandbar">
+          <a className="brand brandlink" href="/">First<span>Cert</span></a>
+          <span className="status">Private non-credit preview</span>
+        </header>
+        {unlocked ? <CoursePlayer /> : <PreviewGate />}
+      </div>
+    </main>
+  );
+}
