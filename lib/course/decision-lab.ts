@@ -220,7 +220,7 @@ export const COURSE_SCENARIOS: readonly CourseScenario[] = [
         "choices": [
           {
             "label": "Every mixed drink equals one standard drink.",
-            "feedback": "Pour size and proof vary."
+            "feedback": "The amount of ethanol depends on pour size and alcohol strength; cocktails vary substantially."
           },
           {
             "label": "The restaurant can estimate exact BAC by counting glasses.",
@@ -434,7 +434,7 @@ export const COURSE_SCENARIOS: readonly CourseScenario[] = [
           },
           {
             "label": "'State permit approved automatically.'",
-            "feedback": "No state issuance happened."
+            "feedback": "The practice screen was generated locally and does not establish any state permit issuance."
           },
           {
             "label": "'TABC roster accepted' when only a local practice grade exists.",
