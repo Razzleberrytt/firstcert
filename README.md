@@ -64,3 +64,7 @@ The Airtable table exists, but that alone is not a live public form or a validat
 The owner-requested education prototype lives at `/course-preview` (8 draft modules, practical scenarios, 40 original practice questions with server-calculated non-credit demo grades, locally stored lesson reviews a protected printable instructor manual, and a 12-case decision lab (24 guided choices)). **It is disabled by default** and returns 404 without the required server environment setup. See [studio and acceptance instructions](docs/COURSE-STUDIO.md).
 
 Its 230 minutes are a proposed editorial allocation, not actual time served. A published Tennessee rule conflict still needs TABC clarification, and provider/instructor approval, secure learner records, assessed curriculum and official reporting must be verified before launch. No preview score is a course completion, TABC certificate or state permit. Real student enrollment/payments remain disabled.
+
+## Learner account and durable records — design only
+
+A future learner lifecycle contract and private Postgres storage **draft** are tracked in [design/LEARNER-CONTRACT.md](design/LEARNER-CONTRACT.md). Their code is not wired to pages or server endpoints; the SQL has **not** been applied. No Supabase database exists, and no student data is collected. All regulated enrollment and completion states remain blocked until provider/course authorization and implementation testing.
