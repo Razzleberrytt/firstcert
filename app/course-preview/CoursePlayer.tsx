@@ -1,23 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../lib/course/curriculum";
 import {
   PRACTICE_QUESTIONS,
   PRACTICE_PASS_PERCENT,
-  scorePractice,
 } from "../../lib/course/practice-exam";
+import type { PracticeAttempt } from "../../lib/course/practice-session";
 
 const STORAGE_KEY = "firstcert:studio:" + COURSE_VERSION;
 const MAX_PRACTICE_ATTEMPTS = 2;
-type Attempt = { createdAt: string; correct: number; total: number; percent: number; passed: boolean };
-type SavedState = { completed: string[]; attempts: Attempt[] };
+type SavedState = { completed: string[] };
 
 export default function CoursePlayer() {
   const [selectedId, setSelectedId] = useState(COURSE_LESSONS[0].id);
   const [completed, setCompleted] = useState<string[]>([]);
-  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
+  const [attemptsReady, setAttemptsReady] = useState(false);
+  const [graderAvailable, setGraderAvailable] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [latestResult, setLatestResult] = useState<PracticeAttempt | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [examStarted, setExamStarted] = useState(false);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -45,11 +48,6 @@ export default function CoursePlayer() {
             setCompleted(COURSE_LESSONS.filter((lesson) =>
               candidate.completed?.includes(lesson.id)).map((lesson) => lesson.id));
           }
-          if (Array.isArray(candidate.attempts)) {
-            setAttempts(candidate.attempts.filter((attempt) =>
-              attempt && typeof attempt.percent === "number" &&
-              typeof attempt.createdAt === "string").slice(0, MAX_PRACTICE_ATTEMPTS));
-          }
         }
       }
       } catch {
@@ -64,16 +62,34 @@ export default function CoursePlayer() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed, attempts }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed }));
     } catch {
       // This reviewer-only preview never treats local state as proof of attendance.
     }
-  }, [loaded, completed, attempts]);
+  }, [loaded, completed]);
 
-  const latestResult = useMemo(() => {
-    if (!feedback) return null;
-    return scorePractice(answers);
-  }, [answers, feedback]);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/course-preview/api/practice", { cache: "no-store", signal: abort.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Practice grader unavailable.");
+        const data: unknown = await response.json();
+        if (!data || typeof data !== "object" || !("attempts" in data) ||
+            !Array.isArray(data.attempts)) throw new Error("Invalid grader response.");
+        return data.attempts as PracticeAttempt[];
+      })
+      .then((value) => {
+        if (!abort.signal.aborted) {
+          setAttempts(value);
+          setGraderAvailable(true);
+        }
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setError("Could not load private practice grading. Refresh to retry.");
+      })
+      .finally(() => { if (!abort.signal.aborted) setAttemptsReady(true); });
+    return () => abort.abort();
+  }, []);
 
   function markReviewed() {
     if (!activeLesson) return;
@@ -87,8 +103,9 @@ export default function CoursePlayer() {
   }
 
   function startPractice() {
-    if (!complete || attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
+    if (!complete || !attemptsReady || !graderAvailable || busy || attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
     setExamStarted(true);
+    setLatestResult(null);
     setFeedback(false);
     setAnswers({});
     setQuestionIndex(0);
@@ -96,28 +113,62 @@ export default function CoursePlayer() {
     setSelectedId("practice");
   }
 
-  function submitPractice() {
-    if (!complete || !examStarted || feedback || attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
+  async function submitPractice() {
+    if (!complete || !examStarted || feedback || !graderAvailable || busy ||
+        attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
     if (completedAnswers !== PRACTICE_QUESTIONS.length) {
       setError("Answer all 40 questions before grading your practice attempt.");
       return;
     }
-    const result = scorePractice(answers);
-    setAttempts((current) => [...current, { ...result, createdAt: new Date().toISOString() }]);
+    setBusy(true);
     setError("");
-    setFeedback(true);
+    try {
+      const response = await fetch("/course-preview/api/practice", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers }), cache: "no-store",
+      });
+      const body: unknown = await response.json();
+      if (!response.ok || !body || typeof body !== "object" ||
+          !("attempt" in body) || !("attempts" in body) ||
+          !Array.isArray(body.attempts) || !body.attempt) {
+        throw new Error("No confirmed grade receipt.");
+      }
+      const receipt = body.attempt as PracticeAttempt;
+      if (!Number.isInteger(receipt.correct) || receipt.total !== PRACTICE_QUESTIONS.length) {
+        throw new Error("Invalid grade receipt.");
+      }
+      setAttempts(body.attempts as PracticeAttempt[]);
+      setLatestResult(receipt);
+      setFeedback(true);
+    } catch {
+      setError("Grading was not confirmed. Refresh to check attempt history before submitting again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function clearLocalPreview() {
-    setCompleted([]);
-    setAttempts([]);
-    setAnswers({});
-    setFeedback(false);
-    setExamStarted(false);
-    setQuestionIndex(0);
-    setSelectedId(COURSE_LESSONS[0].id);
-    setResetConfirm(false);
-    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
+  async function clearLocalPreview() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/course-preview/api/practice", { method: "DELETE", cache: "no-store" });
+      if (!response.ok) throw new Error("Reset not confirmed.");
+      setCompleted([]);
+      setAttempts([]);
+      setAnswers({});
+      setLatestResult(null);
+      setFeedback(false);
+      setExamStarted(false);
+      setQuestionIndex(0);
+      setSelectedId(COURSE_LESSONS[0].id);
+      setResetConfirm(false);
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
+    } catch {
+      setError("Reset failed. Nothing was cleared; please retry.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const currentQuestion = PRACTICE_QUESTIONS[questionIndex];
@@ -198,14 +249,16 @@ export default function CoursePlayer() {
               <p>The preview answers live in the browser and the score is not secure, proctored, reported, or officially recognized. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
 
               {!complete && <p className="form-pending">Review all eight draft lessons before opening the practice check.</p>}
+              {!attemptsReady && <p role="status">Loading private practice grading…</p>}
+              {error && <p role="alert" className="form-message">{error}</p>}
               {attempts.length > 0 && <div className="course-attempts">
                 <h3>Practice attempt history (local only)</h3>
                 <ol>{attempts.map((attempt, i) =>
-                  <li key={attempt.createdAt + i}>Attempt {i + 1}: {attempt.correct}/{attempt.total} correct ({attempt.percent}%) — {attempt.passed ? "Practice benchmark met" : "Needs review"}</li>)}
+                  <li key={attempt.submittedAt + i}>Attempt {i + 1}: {attempt.correct}/{attempt.total} correct ({attempt.percent}%) — {attempt.passed ? "Practice benchmark met" : "Needs review"}</li>)}
                 </ol>
               </div>}
 
-              {complete && !examStarted && attempts.length < MAX_PRACTICE_ATTEMPTS &&
+              {complete && attemptsReady && graderAvailable && !examStarted && attempts.length < MAX_PRACTICE_ATTEMPTS &&
                 <button type="button" className="course-primary" onClick={startPractice}>Start practice attempt {attempts.length + 1} of {MAX_PRACTICE_ATTEMPTS}</button>}
 
               {attempts.length >= MAX_PRACTICE_ATTEMPTS && !examStarted &&
@@ -234,9 +287,8 @@ export default function CoursePlayer() {
                     {questionIndex < PRACTICE_QUESTIONS.length - 1 ?
                       <button type="button" className="course-primary" onClick={() => setQuestionIndex((i) => Math.min(PRACTICE_QUESTIONS.length - 1, i + 1))}>Next question</button> :
                       <button type="button" className="course-primary" disabled={completedAnswers !== PRACTICE_QUESTIONS.length}
-                        onClick={submitPractice}>Grade practice check</button>}
+                        onClick={submitPractice} disabled={busy}>Grade practice check</button>}
                   </div>
-                  {error && <p role="alert" className="form-message">{error}</p>}
                   {questionIndex === PRACTICE_QUESTIONS.length - 1 && completedAnswers < PRACTICE_QUESTIONS.length &&
                     <p className="fine-print">Use Previous to answer any skipped questions before submitting.</p>}
                 </div>
@@ -269,11 +321,11 @@ export default function CoursePlayer() {
         </section>
       </div>
       <footer className="course-footer">
-        <p>No course certificates, tuition, student accounts or TABC reporting are available in the studio. Progress is stored only in your current browser and is not proof of attendance.</p>
+        <p>No course certificates, tuition, student accounts or TABC reporting are available in the studio. Lesson reviews stay in your browser; practice demo attempts use signed session-bound cookies. Neither is proof of attendance.</p>
         {!resetConfirm ?
           <button type="button" className="course-secondary" onClick={() => setResetConfirm(true)}>Reset local demo progress</button> :
           <div className="course-actions"><span>Erase all local review and practice history?</span>
-            <button type="button" className="course-secondary" onClick={clearLocalPreview}>Yes, reset</button>
+            <button type="button" className="course-secondary" disabled={busy} onClick={clearLocalPreview}>Yes, reset</button>
             <button type="button" className="course-secondary" onClick={() => setResetConfirm(false)}>Cancel</button>
           </div>}
         <p className="fine-print">Reviewer content v{COURSE_VERSION} · Planned allocation {TOTAL_PLANNED_MINUTES} minutes · Minimum practice score {PRACTICE_PASS_PERCENT}% · Regulatory review unresolved</p>
