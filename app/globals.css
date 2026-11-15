@@ -228,3 +228,16 @@ footer { margin-top: 65px; padding-top: 18px; border-top: 1px solid var(--border
  .manual-questions > li { break-inside: auto; }
  .course-warning { background: #fff; }
 }
+
+/* Editorial service decision lab — interactive but never credit-bearing */
+.course-intro-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; }
+.decision-setup { padding: 20px 22px; border-radius: 12px; background: #eff7f7; border: 1px solid #d0e6e6; font-size: 1.05rem; line-height: 1.75; }
+.decision-question { margin-top: 24px; }
+.decision-question fieldset { border: 0; padding: 0; margin: 0; }
+.decision-question legend { font-weight: 800; font-size: 1.18rem; line-height: 1.55; margin: 14px 0; }
+.decision-question .course-answer.recommended { border: 2px solid #0c817d; }
+.decision-feedback { margin: 22px 0 8px; border-left: 4px solid #087973; border-radius: 7px; background: #ebf7f4; padding: 16px 18px; }
+.decision-feedback h3 { margin: 0 0 10px; }
+.decision-feedback p { margin: 8px 0; }
+.decision-complete { margin: 24px 0; padding: 20px; border: 1px solid #b2ded0; background: #edf9f4; border-radius: 12px; }
+a.course-primary { text-decoration: none; display: inline-block; }

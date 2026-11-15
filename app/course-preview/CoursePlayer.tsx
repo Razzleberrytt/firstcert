@@ -128,7 +128,10 @@ export default function CoursePlayer() {
         <p className="eyebrow">Instructor / reviewer studio · {COURSE_VERSION}</p>
         <h1>Tennessee responsible alcohol service</h1>
         <p className="lead">Eight learning modules, guided safety scenarios, and a 40-question practice knowledge check.</p>
-        <Link className="course-manual-link" href="/course-preview/manual">Open printable draft instructor manual and exercise agenda →</Link>
+        <div className="course-intro-links">
+          <Link className="course-manual-link" href="/course-preview/manual">Open printable instructor manual →</Link>
+          <Link className="course-manual-link" href="/course-preview/lab">Practice 12 interactive service scenarios →</Link>
+        </div>
         <div className="course-warning" role="note">
           <strong>Non-credit draft: not TABC-approved.</strong> This private studio does not enroll students, verify identity or instruction time,
           issue certificates, transmit records, or grant permit eligibility. The {TOTAL_PLANNED_MINUTES} minutes shown are editorial planning allocations, not earned training time.

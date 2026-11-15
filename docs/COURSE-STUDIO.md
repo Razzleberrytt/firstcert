@@ -8,7 +8,7 @@
 
 - Eight original, source-linked instructor-draft learning modules with objectives, short explanations, applied scenarios and discussion prompts.\n- A reviewer-only [printable instructor manual](/course-preview/manual) with all course text, an original guided activity run-of-show for each section, source links and a non-credit answer key; use the browser print control to save a draft PDF.
 - A **proposed** 230-minute lesson allocation (20 + 35 + 30 + 30 + 35 + 35 + 30 + 15). These allocations do **not** prove that the content constitutes 230 minutes of instruction, let alone a state-approved online training program.
-- Forty original, single-answer multiple-choice **practice questions**, five per module. The practice benchmark is 70% (28/40), with explanations and at most two simulated attempts until local-demo reset. Answers are intentionally bundled in the browser; this is not a secure final exam.
+- An interactive [decision lab](/course-preview/lab) with 12 realistic fictional safety scenarios, 24 two-stage decision prompts, immediate explanatory feedback, and local-only review tracking. No official exam scoring.\n- Forty original, single-answer multiple-choice **practice questions**, five per module. The practice benchmark is 70% (28/40), with explanations and at most two simulated attempts until local-demo reset. Answers are intentionally bundled in the browser; this is not a secure final exam.
 - Responsive, keyboard-usable lesson navigation, objective disclosures, printable draft sections and per-device progress in localStorage. Local progress is not verified attendance or student identity.
 - **Disabled-by-default reviewer gate**: the route 404s unless explicitly configured. If enabled, it requires a private password and signed, httpOnly, sameSite Strict 8-hour session cookie. No production user accounts or learner data.
 - No payment, no official certification claims, no certificate printing, no TABC network integration.
@@ -45,7 +45,7 @@ The state published May 2024 Chapter 0100-08 text says in **.02(7)** that succes
 - Eight unique IDs, all topics from .04(1)(c) mapped, `TOTAL_PLANNED_MINUTES === 230`, exactly 40 unique practice items, five per lesson.
 - Scoring: 27/40 fails and 28/40 meets the **practice** benchmark; no state completion/certificate action.
 - Lesson review and limited practice attempts restore after refresh on the same device; resets actually clear local data.
-- Mobile layout, keyboard focus, accessible radio fieldset/legend, screen-reader progress, no browser console errors.
+- Mobile layout, keyboard focus, accessible radio fieldset/legend, screen-reader progress, no browser console errors.\n- Decision-lab route is inaccessible without a valid preview session, 12 unique IDs and 24 graded case choices verified, no certificate or official results created.
 - Password/flag/session tests; wrong or missing credentials yield no course content. Verify expiration and server-secret change invalidates sessions.
 - Site's existing employer form safeguards continue to pass `npm run check`.
 
