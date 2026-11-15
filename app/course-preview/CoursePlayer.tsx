@@ -32,8 +32,10 @@ export default function CoursePlayer() {
   ).length;
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+    // Restore after hydration, not synchronously inside an effect body.
+    const restore = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const state: unknown = JSON.parse(raw);
         if (state && typeof state === "object" && !Array.isArray(state)) {
@@ -49,11 +51,13 @@ export default function CoursePlayer() {
           }
         }
       }
-    } catch {
-      // Private local-only progress may be unavailable in restricted browsers.
-    } finally {
-      setLoaded(true);
-    }
+      } catch {
+        // Private local-only progress may be unavailable in restricted browsers.
+      } finally {
+        setLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
   }, []);
 
   useEffect(() => {
@@ -186,7 +190,7 @@ export default function CoursePlayer() {
             <section className="course-practice">
               <p className="eyebrow">Internal assessment preview</p>
               <h2>40-question practice knowledge check</h2>
-              <p>This preview's answers live in the browser and the score is not secure, proctored, reported, or officially recognized. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
+              <p>The preview answers live in the browser and the score is not secure, proctored, reported, or officially recognized. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
 
               {!complete && <p className="form-pending">Review all eight draft lessons before opening the practice check.</p>}
               {attempts.length > 0 && <div className="course-attempts">
