@@ -50,7 +50,7 @@ Why prioritize this test: one outreach may lead to multiple eligible students; g
 
 **Effort-cost example, illustrative only:** 8 owner-hours to close 20 seats at a modeled $20/hour shadow value = $160 outreach cost / 20 = **$8 CAC per enrolled student**, leaving **$7.18 per seat** before fixed costs. If only 5 seats close for the same effort, CAC rises to **$32** and the channel fails at current economics. Do not confuse this hypothetical with observed transactions.
 
-**Smallest preapproval test:**
+A [three-manager screening protocol](FC005-THREE-MANAGER-TEST.md) is prepared to catch buyer/price objections before spending effort on the full 15–20-prospect test. It is a plan, **not observed buying evidence**.\n\n**Smallest preapproval test:**
 1. Identify 15–20 licensed/on-premise restaurant or bar prospects (verify fit). Track role and location but do not collect private staff information.
 2. Ask who actually pays for server training, what they paid recently, how many new people need training over 90 days, provider used, whether transparent submission is a purchase decision, and what documentation is essential.
 3. Seek **written, expressly nonbinding, post-approval pilot intent** stating plausible seats and acceptable **all-in training price**. This is stronger than a survey, but **still not paid demand**.
