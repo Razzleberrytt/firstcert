@@ -241,3 +241,14 @@ footer { margin-top: 65px; padding-top: 18px; border-top: 1px solid var(--border
 .decision-feedback p { margin: 8px 0; }
 .decision-complete { margin: 24px 0; padding: 20px; border: 1px solid #b2ded0; background: #edf9f4; border-radius: 12px; }
 a.course-primary { text-decoration: none; display: inline-block; }
+
+/* Original formative lesson checks; private browser-only teaching activities */
+.course-knowledge-check { margin: 30px 0 24px; padding: clamp(18px, 3vw, 26px); background: #f0f7fa; border: 1px solid #ccdee7; border-radius: 13px; }
+.course-knowledge-check > h3 { font-size: 1.25rem; margin: 10px 0; }
+.course-knowledge-check > p { line-height: 1.7; }
+.knowledge-question { padding: 18px 0; border: 0; border-top: 1px solid #cbdce6; margin: 14px 0; }
+.knowledge-question legend { font-weight: 750; font-size: 1.05rem; line-height: 1.45; padding-top: 16px; }
+.knowledge-question .course-answer { background: #fff; }
+.knowledge-correct { border-left: 3px solid #158071; padding: 10px 12px; background: #e7f7f1; }
+.knowledge-incorrect { border-left: 3px solid #ad6129; padding: 10px 12px; background: #fff3e6; }
+.knowledge-pass { border: 1px solid #9ac7af; padding: 14px; border-radius: 9px; background: #eaf8f0; font-weight: 650; }

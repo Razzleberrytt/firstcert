@@ -68,3 +68,7 @@ Its 230 minutes are a proposed editorial allocation, not actual time served. A p
 ## Learner account and durable records — design only
 
 A future learner lifecycle contract and private Postgres storage **draft** are tracked in [design/LEARNER-CONTRACT.md](design/LEARNER-CONTRACT.md). Their code is not wired to pages or server endpoints; the SQL has **not** been applied. No Supabase database exists, and no student data is collected. All regulated enrollment and completion states remain blocked until provider/course authorization and implementation testing.
+
+### Formative lesson checks
+
+Each of the eight private draft lessons now includes **three original, self-correcting noncredit knowledge questions**. Reviewers must answer all three correctly before marking that lesson reviewed in their local preview; prior click-only preview progress does not automatically count. These are deliberately browser-visible teaching aids, not a secure examination or verified instruction/attendance. The protected instructor manual includes the prompts and reviewer answer key.

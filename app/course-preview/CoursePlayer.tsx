@@ -8,14 +8,19 @@ import {
   PRACTICE_PASS_PERCENT,
 } from "../../lib/course/practice-exam";
 import type { PracticeAttempt } from "../../lib/course/practice-session";
+import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
+import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
 
-const STORAGE_KEY = "firstcert:studio:" + COURSE_VERSION;
+// New local-only preview checkpoint version intentionally does not inherit
+// prior click-through review flags as completed formative activities.
+const STORAGE_KEY = "firstcert:studio:" + COURSE_VERSION + ":" + LESSON_CHECK_VERSION;
 const MAX_PRACTICE_ATTEMPTS = 2;
 type SavedState = { completed: string[] };
 
 export default function CoursePlayer() {
   const [selectedId, setSelectedId] = useState(COURSE_LESSONS[0].id);
   const [completed, setCompleted] = useState<string[]>([]);
+  const [passedChecks, setPassedChecks] = useState<string[]>([]);
   const [attempts, setAttempts] = useState<PracticeAttempt[]>([]);
   const [attemptsReady, setAttemptsReady] = useState(false);
   const [graderAvailable, setGraderAvailable] = useState(false);
@@ -93,6 +98,11 @@ export default function CoursePlayer() {
 
   function markReviewed() {
     if (!activeLesson) return;
+    if (!completed.includes(activeLesson.id) && !passedChecks.includes(activeLesson.id)) {
+      setError("Answer all three formative questions correctly before marking this lesson reviewed.");
+      return;
+    }
+    setError("");
     setCompleted((current) => current.includes(activeLesson.id)
       ? current : [...current, activeLesson.id]);
     if (lessonIndex < COURSE_LESSONS.length - 1) {
@@ -155,6 +165,7 @@ export default function CoursePlayer() {
       const response = await fetch("/course-preview/api/practice", { method: "DELETE", cache: "no-store" });
       if (!response.ok) throw new Error("Reset not confirmed.");
       setCompleted([]);
+      setPassedChecks([]);
       setAttempts([]);
       setAnswers({});
       setLatestResult(null);
@@ -231,15 +242,24 @@ export default function CoursePlayer() {
                 <p>{activeLesson.exercise.prompt}</p>
                 <details><summary>Show instructor discussion guide</summary><p>{activeLesson.exercise.modelResponse}</p></details>
               </section>
+              <LessonKnowledgeCheck
+                key={activeLesson.id}
+                lessonId={activeLesson.id}
+                passed={completed.includes(activeLesson.id) || passedChecks.includes(activeLesson.id)}
+                onPass={() => setPassedChecks((current) =>
+                  current.includes(activeLesson.id) ? current : [...current, activeLesson.id])}
+              />
               <section className="course-sources">
                 <h3>Sources for reviewer verification</h3>
                 <ul>{activeLesson.sources.map((url) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname}</a></li>)}</ul>
               </section>
               <div className="course-actions">
-                <button type="button" className="course-primary" onClick={markReviewed}>
+                <button type="button" className="course-primary" onClick={markReviewed}
+                  disabled={!completed.includes(activeLesson.id) && !passedChecks.includes(activeLesson.id)}>
                   {completed.includes(activeLesson.id) ? "Continue to next module" : "Mark draft lesson reviewed"}
                 </button>
                 <button type="button" className="course-secondary" onClick={() => window.print()}>Print draft lesson</button>
+                {error && <p role="alert" className="form-message">{error}</p>}
               </div>
             </article>
           ) : (

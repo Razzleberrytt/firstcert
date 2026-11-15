@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../../lib/course/curriculum";
 import { INSTRUCTOR_AGENDA, TOTAL_AGENDA_MINUTES } from "../../../lib/course/instructor-agenda";
 import { PRACTICE_QUESTIONS } from "../../../lib/course/practice-exam";
+import { LESSON_CHECKS } from "../../../lib/course/lesson-checks";
 import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
 import PrintWorkbookButton from "./PrintWorkbookButton";
 
@@ -53,6 +54,7 @@ export default async function InstructorManualPage() {
 
         {COURSE_LESSONS.map((lesson, index) => {
           const agenda = INSTRUCTOR_AGENDA.find((a) => a.lessonId === lesson.id);
+          const checkpoint = LESSON_CHECKS.find((check) => check.lessonId === lesson.id);
           return (
             <article className="manual-lesson" id={"lesson-" + lesson.id} key={lesson.id}>
               <p className="eyebrow">Lesson {index + 1} · {lesson.plannedMinutes} planned minutes</p>
@@ -78,6 +80,18 @@ export default async function InstructorManualPage() {
                 <p><strong>Prompt:</strong> {lesson.exercise.prompt}</p>
                 <p><strong>Suggested response:</strong> {lesson.exercise.modelResponse}</p>
               </div>
+
+              <section className="manual-article-section">
+                <h3>Formative lesson questions (reviewer key)</h3>
+                <p>Three original noncredit checks for teaching feedback. Not evidence of attendance or an approved exam.</p>
+                <ol>{checkpoint?.questions.map((question) =>
+                  <li key={question.id}>
+                    <p><strong>{question.prompt}</strong></p>
+                    <ol type="A">{question.options.map((option, i) =>
+                      <li key={i}>{option}</li>)}</ol>
+                    <p><strong>Preferred response: {String.fromCharCode(65 + question.correctIndex)}.</strong> {question.explanation}</p>
+                  </li>)}</ol>
+              </section>
 
               <h3>Reviewer sources</h3>
               <ul>{lesson.sources.map((url) =>
