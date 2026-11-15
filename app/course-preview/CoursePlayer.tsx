@@ -1,0 +1,278 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../lib/course/curriculum";
+import {
+  PRACTICE_QUESTIONS,
+  PRACTICE_PASS_PERCENT,
+  scorePractice,
+} from "../../lib/course/practice-exam";
+
+const STORAGE_KEY = "firstcert:studio:" + COURSE_VERSION;
+const MAX_PRACTICE_ATTEMPTS = 2;
+type Attempt = { createdAt: string; correct: number; total: number; percent: number; passed: boolean };
+type SavedState = { completed: string[]; attempts: Attempt[] };
+
+export default function CoursePlayer() {
+  const [selectedId, setSelectedId] = useState(COURSE_LESSONS[0].id);
+  const [completed, setCompleted] = useState<string[]>([]);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [examStarted, setExamStarted] = useState(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [feedback, setFeedback] = useState(false);
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const [error, setError] = useState("");
+  const activeLesson = COURSE_LESSONS.find((lesson) => lesson.id === selectedId);
+  const lessonIndex = COURSE_LESSONS.findIndex((lesson) => lesson.id === selectedId);
+  const complete = completed.length === COURSE_LESSONS.length;
+  const completedAnswers = PRACTICE_QUESTIONS.filter(
+    (question) => Number.isInteger(answers[question.id]),
+  ).length;
+
+  useEffect(() => {
+    // Restore after hydration, not synchronously inside an effect body.
+    const restore = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const state: unknown = JSON.parse(raw);
+        if (state && typeof state === "object" && !Array.isArray(state)) {
+          const candidate = state as Partial<SavedState>;
+          if (Array.isArray(candidate.completed)) {
+            setCompleted(COURSE_LESSONS.filter((lesson) =>
+              candidate.completed?.includes(lesson.id)).map((lesson) => lesson.id));
+          }
+          if (Array.isArray(candidate.attempts)) {
+            setAttempts(candidate.attempts.filter((attempt) =>
+              attempt && typeof attempt.percent === "number" &&
+              typeof attempt.createdAt === "string").slice(0, MAX_PRACTICE_ATTEMPTS));
+          }
+        }
+      }
+      } catch {
+        // Private local-only progress may be unavailable in restricted browsers.
+      } finally {
+        setLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed, attempts }));
+    } catch {
+      // This reviewer-only preview never treats local state as proof of attendance.
+    }
+  }, [loaded, completed, attempts]);
+
+  const latestResult = useMemo(() => {
+    if (!feedback) return null;
+    return scorePractice(answers);
+  }, [answers, feedback]);
+
+  function markReviewed() {
+    if (!activeLesson) return;
+    setCompleted((current) => current.includes(activeLesson.id)
+      ? current : [...current, activeLesson.id]);
+    if (lessonIndex < COURSE_LESSONS.length - 1) {
+      setSelectedId(COURSE_LESSONS[lessonIndex + 1].id);
+    } else {
+      setSelectedId("practice");
+    }
+  }
+
+  function startPractice() {
+    if (!complete || attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
+    setExamStarted(true);
+    setFeedback(false);
+    setAnswers({});
+    setQuestionIndex(0);
+    setError("");
+    setSelectedId("practice");
+  }
+
+  function submitPractice() {
+    if (!complete || !examStarted || feedback || attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
+    if (completedAnswers !== PRACTICE_QUESTIONS.length) {
+      setError("Answer all 40 questions before grading your practice attempt.");
+      return;
+    }
+    const result = scorePractice(answers);
+    setAttempts((current) => [...current, { ...result, createdAt: new Date().toISOString() }]);
+    setError("");
+    setFeedback(true);
+  }
+
+  function clearLocalPreview() {
+    setCompleted([]);
+    setAttempts([]);
+    setAnswers({});
+    setFeedback(false);
+    setExamStarted(false);
+    setQuestionIndex(0);
+    setSelectedId(COURSE_LESSONS[0].id);
+    setResetConfirm(false);
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
+  }
+
+  const currentQuestion = PRACTICE_QUESTIONS[questionIndex];
+
+  return (
+    <div className="course-shell">
+      <div className="course-intro">
+        <p className="eyebrow">Instructor / reviewer studio · {COURSE_VERSION}</p>
+        <h1>Tennessee responsible alcohol service</h1>
+        <p className="lead">Eight learning modules, guided safety scenarios, and a 40-question practice knowledge check.</p>
+        <div className="course-warning" role="note">
+          <strong>Non-credit draft: not TABC-approved.</strong> This private studio does not enroll students, verify identity or instruction time,
+          issue certificates, transmit records, or grant permit eligibility. The {TOTAL_PLANNED_MINUTES} minutes shown are editorial planning allocations, not earned training time.
+        </div>
+      </div>
+
+      <div className="course-progress-panel">
+        <div><strong>{completed.length} of {COURSE_LESSONS.length} lessons reviewed</strong><span>Locally saved on this device only</span></div>
+        <progress value={completed.length} max={COURSE_LESSONS.length} aria-label="Lessons reviewed" />
+        <span>{Math.round(100 * completed.length / COURSE_LESSONS.length)}%</span>
+      </div>
+
+      <div className="course-grid">
+        <nav className="course-sidebar" aria-label="Draft course modules">
+          <h2>Course outline</h2>
+          {COURSE_LESSONS.map((lesson, index) => (
+            <button key={lesson.id} type="button" className={"course-nav-item" + (selectedId === lesson.id ? " selected" : "")}
+              aria-current={selectedId === lesson.id ? "step" : undefined}
+              onClick={() => { setSelectedId(lesson.id); setError(""); }}>
+              <span className="course-nav-number">{String(index + 1).padStart(2, "0")}</span>
+              <span><strong>{lesson.title}</strong><small>{lesson.plannedMinutes} min planned · {completed.includes(lesson.id) ? "Reviewed" : "Not reviewed"}</small></span>
+            </button>
+          ))}
+          <button type="button" className={"course-nav-item" + (selectedId === "practice" ? " selected" : "")}
+            onClick={() => { setSelectedId("practice"); setError(""); }}
+            aria-current={selectedId === "practice" ? "step" : undefined}>
+            <span className="course-nav-number">✓</span>
+            <span><strong>Practice knowledge check</strong><small>40 questions · 70% practice benchmark</small></span>
+          </button>
+        </nav>
+
+        <section className="course-content" aria-live="polite">
+          {activeLesson ? (
+            <article key={activeLesson.id}>
+              <p className="eyebrow">Module {lessonIndex + 1} · {activeLesson.plannedMinutes} planned minutes</p>
+              <h2>{activeLesson.title}</h2>
+              <p className="course-objective"><strong>Learning objective:</strong> {activeLesson.objective}</p>
+              {activeLesson.sections.map((section) => (
+                <section className="course-section" key={section.heading}>
+                  <h3>{section.heading}</h3>
+                  <p>{section.body}</p>
+                </section>
+              ))}
+              <section className="course-exercise">
+                <h3>Applied scenario</h3>
+                <p>{activeLesson.exercise.prompt}</p>
+                <details><summary>Show instructor discussion guide</summary><p>{activeLesson.exercise.modelResponse}</p></details>
+              </section>
+              <section className="course-sources">
+                <h3>Sources for reviewer verification</h3>
+                <ul>{activeLesson.sources.map((url) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname}</a></li>)}</ul>
+              </section>
+              <div className="course-actions">
+                <button type="button" className="course-primary" onClick={markReviewed}>
+                  {completed.includes(activeLesson.id) ? "Continue to next module" : "Mark draft lesson reviewed"}
+                </button>
+                <button type="button" className="course-secondary" onClick={() => window.print()}>Print draft lesson</button>
+              </div>
+            </article>
+          ) : (
+            <section className="course-practice">
+              <p className="eyebrow">Internal assessment preview</p>
+              <h2>40-question practice knowledge check</h2>
+              <p>The preview answers live in the browser and the score is not secure, proctored, reported, or officially recognized. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
+
+              {!complete && <p className="form-pending">Review all eight draft lessons before opening the practice check.</p>}
+              {attempts.length > 0 && <div className="course-attempts">
+                <h3>Practice attempt history (local only)</h3>
+                <ol>{attempts.map((attempt, i) =>
+                  <li key={attempt.createdAt + i}>Attempt {i + 1}: {attempt.correct}/{attempt.total} correct ({attempt.percent}%) — {attempt.passed ? "Practice benchmark met" : "Needs review"}</li>)}
+                </ol>
+              </div>}
+
+              {complete && !examStarted && attempts.length < MAX_PRACTICE_ATTEMPTS &&
+                <button type="button" className="course-primary" onClick={startPractice}>Start practice attempt {attempts.length + 1} of {MAX_PRACTICE_ATTEMPTS}</button>}
+
+              {attempts.length >= MAX_PRACTICE_ATTEMPTS && !examStarted &&
+                <p className="form-pending">Two sample attempts have been used on this device. These attempts are not a real re-examination record. Review the lessons or reset the local demo.</p>}
+
+              {examStarted && !feedback && (
+                <div className="course-question">
+                  <div className="course-question-top">
+                    <strong>Question {questionIndex + 1} of {PRACTICE_QUESTIONS.length}</strong>
+                    <span>{completedAnswers} answered</span>
+                  </div>
+                  <progress value={completedAnswers} max={PRACTICE_QUESTIONS.length} aria-label="Practice questions answered" />
+                  <fieldset>
+                    <legend>{currentQuestion.prompt}</legend>
+                    {currentQuestion.options.map((option, index) => (
+                      <label className="course-answer" key={option}>
+                        <input type="radio" name={currentQuestion.id} checked={answers[currentQuestion.id] === index}
+                          onChange={() => setAnswers((current) => ({ ...current, [currentQuestion.id]: index }))} />
+                        <span>{option}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className="course-actions">
+                    <button type="button" className="course-secondary" disabled={questionIndex === 0}
+                      onClick={() => setQuestionIndex((i) => Math.max(0, i - 1))}>Previous</button>
+                    {questionIndex < PRACTICE_QUESTIONS.length - 1 ?
+                      <button type="button" className="course-primary" onClick={() => setQuestionIndex((i) => Math.min(PRACTICE_QUESTIONS.length - 1, i + 1))}>Next question</button> :
+                      <button type="button" className="course-primary" disabled={completedAnswers !== PRACTICE_QUESTIONS.length}
+                        onClick={submitPractice}>Grade practice check</button>}
+                  </div>
+                  {error && <p role="alert" className="form-message">{error}</p>}
+                  {questionIndex === PRACTICE_QUESTIONS.length - 1 && completedAnswers < PRACTICE_QUESTIONS.length &&
+                    <p className="fine-print">Use Previous to answer any skipped questions before submitting.</p>}
+                </div>
+              )}
+
+              {feedback && latestResult && (
+                <div className="course-results" role="status">
+                  <h3>Practice score: {latestResult.percent}% ({latestResult.correct}/{latestResult.total})</h3>
+                  <p>{latestResult.passed ? "You met the practice knowledge benchmark." : "Review the lessons and explanations below before another practice attempt."} No official completion credit is awarded.</p>
+                  <div className="course-review">
+                    {PRACTICE_QUESTIONS.map((question, i) => (
+                      <details key={question.id}>
+                        <summary>Question {i + 1}: {answers[question.id] === question.correctIndex ? "Correct" : "Review needed"} — {question.prompt}</summary>
+                        <p><strong>Correct answer:</strong> {question.options[question.correctIndex]}</p>
+                        <p>{question.explanation}</p>
+                      </details>
+                    ))}
+                  </div>
+                  <div className="course-actions">
+                    <button type="button" className="course-secondary" onClick={() => { setExamStarted(false); setFeedback(false); }}>
+                      View attempt history
+                    </button>
+                    {attempts.length < MAX_PRACTICE_ATTEMPTS &&
+                      <button type="button" className="course-primary" onClick={startPractice}>Try practice again</button>}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+        </section>
+      </div>
+      <footer className="course-footer">
+        <p>No course certificates, tuition, student accounts or TABC reporting are available in the studio. Progress is stored only in your current browser and is not proof of attendance.</p>
+        {!resetConfirm ?
+          <button type="button" className="course-secondary" onClick={() => setResetConfirm(true)}>Reset local demo progress</button> :
+          <div className="course-actions"><span>Erase all local review and practice history?</span>
+            <button type="button" className="course-secondary" onClick={clearLocalPreview}>Yes, reset</button>
+            <button type="button" className="course-secondary" onClick={() => setResetConfirm(false)}>Cancel</button>
+          </div>}
+        <p className="fine-print">Reviewer content v{COURSE_VERSION} · Planned allocation {TOTAL_PLANNED_MINUTES} minutes · Minimum practice score {PRACTICE_PASS_PERCENT}% · Regulatory review unresolved</p>
+      </footer>
+    </div>
+  );
+}

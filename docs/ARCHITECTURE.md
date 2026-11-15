@@ -1,8 +1,8 @@
 # Technical architecture — proposed, not yet approved to implement
 
-## Today: pre-approval starter
+## Today: pre-approval app and separately gated reviewer studio
 - Next.js 16+ App Router, TypeScript strict, React.
-- No database, authentication, external API, payment provider, analytics, or student records.
+- Existing server-only employer research Airtable integration, disabled pending deployed configuration.\n- Private course studio: environment-disabled by default, password + signed httpOnly preview cookie when explicitly configured; local-only practice progress. This is **not production learner authentication** and has no student records, payment, certificate or reporting.
 - Public page is explicitly pre-launch and set `noindex` during private preparation.
 - One process / one repository. No unnecessary service mesh.
 
@@ -33,3 +33,9 @@ No production personal data until privacy and threat model review. Secrets stay 
 
 ## Minimal deployment gate
 A passing build does **not** mean regulatory approval. This starter may only be previewed as pre-launch information.
+
+## Preapproval internal course preview
+
+Course authoring data live in `lib/course/curriculum.ts` and `lib/course/practice-exam.ts`. Private route and reviewer UI live at `app/course-preview/`. `app/api/course-preview/session` provides password-gated 8-hour HMAC sessions only when `FIRSTCERT_COURSE_PREVIEW_ENABLED=true` plus strong server-only secrets. Both the API and protected route fail closed. This capability is for internal educational review, **not regulated learners**. Do not turn on publicly without additional edge access restriction, brute-force protection and runtime QA.
+
+Future production course needs a separately reviewed threat model, auth/identity checks, tamper-resistant learning progress, defensible attendance-time evidence and accommodations, locked exam item bank, approved instructor supervision, retention/audit trail, support/refunds, regulatory authorization, and verifiable state roster delivery. Browser localStorage and a browser-visible quiz are insufficient for any of these.

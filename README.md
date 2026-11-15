@@ -27,7 +27,7 @@ npm run build
 
 ## Project map
 
-- `app/` — Next.js App Router; prelaunch pages, printable LOI, and gated employer research form/API. No regulated training, enrollment or payments
+- `app/` — Next.js App Router; prelaunch pages, printable LOI, gated employer research form/API, and a **disabled-by-default private course studio**. No regulated training, enrollment, official exams or payments
 - `components/` — shared UI components (reserved)
 - `lib/` — future application utilities (reserved)
 - `docs/PRODUCT-SPEC.md` — scope, user journeys and requirement boundaries
@@ -58,3 +58,9 @@ payment data or enrolls a learner. Without explicit server configuration and
 See `.env.example` and `docs/FC005-FORM-DEPLOYMENT.md` for the correct
 workspace/table, privacy requirements, deployment checks and evidence verification.
 The Airtable table exists, but that alone is not a live public form or a validated purchase.
+
+## Internal course studio — not an approved course
+
+The owner-requested education prototype lives at `/course-preview` (8 draft modules, practical scenarios, 40 original practice questions, locally stored non-credit reviews). **It is disabled by default** and returns 404 without the required server environment setup. See [studio and acceptance instructions](docs/COURSE-STUDIO.md).
+
+Its 230 minutes are a proposed editorial allocation, not actual time served. A published Tennessee rule conflict still needs TABC clarification, and provider/instructor approval, secure learner records, assessed curriculum and official reporting must be verified before launch. No preview score is a course completion, TABC certificate or state permit. Real student enrollment/payments remain disabled.

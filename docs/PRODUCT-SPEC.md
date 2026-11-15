@@ -27,5 +27,5 @@ Public information → clear eligibility and official-process explanation → ac
 - Run demand validation and unit-economics checks without taking pre-approval payments.
 - Prepare a testable architecture and a scoped launch decision; no production student data.
 
-## Out of scope until approval
+## Internal studio permitted only for educational review\nOwner requested a preapproval course draft on 2026-11-15. An opt-in, password-protected reviewer-only studio may contain mock modules, practice questions, and local progress **without credit, certificates, real learner accounts, payments, or TABC transmissions**. This design exception does not change regulatory gates or the separate verified Spec v2.0.\n\n## Out of scope until approval
 Live paid enrollment, course modules, exams, pass/fail certificates, government reporting, state-integration claims, and advertising as an approved provider.
