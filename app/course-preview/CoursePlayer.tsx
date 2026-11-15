@@ -286,8 +286,8 @@ export default function CoursePlayer() {
                       onClick={() => setQuestionIndex((i) => Math.max(0, i - 1))}>Previous</button>
                     {questionIndex < PRACTICE_QUESTIONS.length - 1 ?
                       <button type="button" className="course-primary" onClick={() => setQuestionIndex((i) => Math.min(PRACTICE_QUESTIONS.length - 1, i + 1))}>Next question</button> :
-                      <button type="button" className="course-primary" disabled={completedAnswers !== PRACTICE_QUESTIONS.length}
-                        onClick={submitPractice} disabled={busy}>Grade practice check</button>}
+                      <button type="button" className="course-primary" disabled={completedAnswers !== PRACTICE_QUESTIONS.length || busy}
+                        onClick={submitPractice}>Grade practice check</button>}
                   </div>
                   {questionIndex === PRACTICE_QUESTIONS.length - 1 && completedAnswers < PRACTICE_QUESTIONS.length &&
                     <p className="fine-print">Use Previous to answer any skipped questions before submitting.</p>}
