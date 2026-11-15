@@ -43,7 +43,7 @@ export default async function InstructorManualPage() {
         <section className="manual-intro">
           <h2>Editorial instructions</h2>
           <p>Review every legal statement against the latest authoritative source; obtain an approved training program and instructor before delivering a credit-bearing session. For the draft, model each agenda segment with explanation, discussion, scenario practice and debrief, but do not imply actual instruction was delivered. Offer accessibility accommodations and do not collect real student or patron information in this preview.</p>
-          <p>Do not display any TABC approval statement before actual certification. The printed materials required by Tennessee's rules will need official approval and the correct certification cover statement *only then*. This version contains no false endorsement.</p>
+          <p>Do not display any TABC approval statement before actual certification. The printed materials required under Tennessee regulations will need official approval and the correct certification cover statement <em>only then</em>. This version contains no false endorsement.</p>
           <h2>Contents</h2>
           <ol>{COURSE_LESSONS.map((lesson, index) =>
             <li key={lesson.id}><a href={"#lesson-" + lesson.id}>{index + 1}. {lesson.title} — {lesson.plannedMinutes} planned minutes</a></li>)}
