@@ -15,13 +15,13 @@ function loadTs(path, imports = {}) {
       esModuleInterop: true,
     },
   }).outputText;
-  const module = { exports: {} };
+  const loadedModule = { exports: {} };
   const req = (name) => {
     if (Object.hasOwn(imports, name)) return imports[name];
     throw new Error("Unexpected import in " + path + ": " + name);
   };
-  new Function("require", "module", "exports", compiled)(req, module, module.exports);
-  return module.exports;
+  new Function("require", "module", "exports", compiled)(req, loadedModule, loadedModule.exports);
+  return loadedModule.exports;
 }
 
 const curriculum = loadTs("lib/course/curriculum.ts");
