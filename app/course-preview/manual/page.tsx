@@ -1,0 +1,108 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../../lib/course/curriculum";
+import { INSTRUCTOR_AGENDA, TOTAL_AGENDA_MINUTES } from "../../../lib/course/instructor-agenda";
+import { PRACTICE_QUESTIONS } from "../../../lib/course/practice-exam";
+import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
+import PrintWorkbookButton from "./PrintWorkbookButton";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Private Instructor Draft Manual | FirstCert",
+  robots: { index: false, follow: false },
+};
+
+export default async function InstructorManualPage() {
+  if (!coursePreviewReady()) notFound();
+  const token = (await cookies()).get(PREVIEW_COOKIE_NAME)?.value;
+  if (!validPreviewSession(token)) notFound();
+
+  return (
+    <main className="page course-manual">
+      <div className="container">
+        <div className="course-manual-toolbar">
+          <Link href="/course-preview">← Back to course studio</Link>
+          <PrintWorkbookButton />
+        </div>
+        <header className="course-manual-cover">
+          <p className="eyebrow">FirstCert · Private instructional draft</p>
+          <h1>Tennessee Responsible Alcohol Service</h1>
+          <p className="lead">Reviewer manual, lesson outlines, discussion exercises and practice answer key.</p>
+          <p><strong>Version:</strong> {COURSE_VERSION} · <strong>Planned:</strong> {TOTAL_PLANNED_MINUTES} minutes in {COURSE_LESSONS.length} modules · <strong>Draft agenda:</strong> {TOTAL_AGENDA_MINUTES} minutes</p>
+          <div className="course-warning">
+            <strong>NOT TABC APPROVED. NON-CREDIT DRAFT.</strong>
+            This manual is an editorial prototype for review and is not a training completion,
+            official examination, permit, certificate, or approved learning experience.
+            Planned agenda minutes are not documented attendance. A published five-hour versus 3½-hour rule discrepancy
+            and online instructor requirements still need written Tennessee Alcoholic Beverage Commission clarification.
+          </div>
+        </header>
+
+        <section className="manual-intro">
+          <h2>Editorial instructions</h2>
+          <p>Review every legal statement against the latest authoritative source; obtain an approved training program and instructor before delivering a credit-bearing session. For the draft, model each agenda segment with explanation, discussion, scenario practice and debrief, but do not imply actual instruction was delivered. Offer accessibility accommodations and do not collect real student or patron information in this preview.</p>
+          <p>Do not display any TABC approval statement before actual certification. The printed materials required by Tennessee's rules will need official approval and the correct certification cover statement *only then*. This version contains no false endorsement.</p>
+          <h2>Contents</h2>
+          <ol>{COURSE_LESSONS.map((lesson, index) =>
+            <li key={lesson.id}><a href={"#lesson-" + lesson.id}>{index + 1}. {lesson.title} — {lesson.plannedMinutes} planned minutes</a></li>)}
+            <li><a href="#manual-questions">Practice questions and reviewer answer key</a></li>
+          </ol>
+        </section>
+
+        {COURSE_LESSONS.map((lesson, index) => {
+          const agenda = INSTRUCTOR_AGENDA.find((a) => a.lessonId === lesson.id);
+          return (
+            <article className="manual-lesson" id={"lesson-" + lesson.id} key={lesson.id}>
+              <p className="eyebrow">Lesson {index + 1} · {lesson.plannedMinutes} planned minutes</p>
+              <h2>{lesson.title}</h2>
+              <p><strong>Learning objective:</strong> {lesson.objective}</p>
+
+              <h3>Instructor run-of-show (draft)</h3>
+              <table className="manual-agenda">
+                <thead><tr><th>Min</th><th>Teaching segment</th><th>Instructor & learner activity</th></tr></thead>
+                <tbody>{agenda?.segments.map((segment, i) =>
+                  <tr key={i}><td>{segment.minutes}</td><td><strong>{segment.title}</strong><span>{segment.mode}</span></td>
+                    <td><p><strong>Instructor:</strong> {segment.instructorActions}</p><p><strong>Learner:</strong> {segment.learnerActions}</p></td></tr>)}</tbody>
+              </table>
+
+              <h3>Instructional content</h3>
+              {lesson.sections.map((section) =>
+                <section className="manual-article-section" key={section.heading}>
+                  <h4>{section.heading}</h4><p>{section.body}</p>
+                </section>)}
+
+              <div className="course-exercise">
+                <h3>Applied scenario & discussion key</h3>
+                <p><strong>Prompt:</strong> {lesson.exercise.prompt}</p>
+                <p><strong>Suggested response:</strong> {lesson.exercise.modelResponse}</p>
+              </div>
+
+              <h3>Reviewer sources</h3>
+              <ul>{lesson.sources.map((url) =>
+                <li key={url}><a href={url}>{url}</a></li>)}</ul>
+            </article>
+          );
+        })}
+
+        <section className="manual-lesson" id="manual-questions">
+          <p className="eyebrow">Reviewer-only practice bank</p>
+          <h2>40 practice questions & answer key</h2>
+          <p>Questions below are intentionally available to the reviewer and are <strong>not</strong> a qualifying, secure or proctored exam. The 70% score is only a demonstration threshold.</p>
+          <ol className="manual-questions">{PRACTICE_QUESTIONS.map((q) =>
+            <li key={q.id}>
+              <strong>{q.prompt}</strong>
+              <ol type="A">{q.options.map((option, i) => <li key={i}>{option}</li>)}</ol>
+              <p><strong>Reviewer key: {String.fromCharCode(65 + q.correctIndex)}.</strong> {q.explanation}</p>
+            </li>)}</ol>
+        </section>
+
+        <footer>
+          FirstCert · Confidential instructor draft · {COURSE_VERSION} · No state training credit,
+          exam, permit, roster transmission, or certificate. Review required before actual instruction.
+        </footer>
+      </div>
+    </main>
+  );
+}
