@@ -21,7 +21,7 @@ No one should publicly enable submissions before confirmed end-to-end Airtable w
 
 Research submissions and survey praise do not count as sales. During pre-approval, ask employers for a **written, expressly conditional letter of intent** describing hypothetical seat count and target $34.99/seat terms, without deposits, charges, reservations, or guarantees. An LOI is a stronger demand signal than survey enthusiasm, but **not a purchase**. Only count genuine paid transactions after all provider, curriculum, reporting, privacy, payment, and consumer-launch gates have cleared and there is an authorized course to deliver.
 
-Potential employer questions:
+**Ready-to-run interview protocol:** [FC-005 three-manager buying test](FC005-THREE-MANAGER-TEST.md). This is an initial qualified-buyer screen before the larger 15–20-prospect test; no customer responses have been entered.\n\nPotential employer questions:
 1. Roughly how many alcohol-serving employees do you onboard per month?
 2. Have you experienced processing uncertainty or disrupted staffing due to training or permit timing?
 3. Who actually chooses and pays for training — employer or employee?
