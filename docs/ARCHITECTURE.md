@@ -2,7 +2,7 @@
 
 ## Today: pre-approval app and separately gated reviewer studio
 - Next.js 16+ App Router, TypeScript strict, React.
-- Existing server-only employer research Airtable integration, disabled pending deployed configuration.\n- Private course studio: environment-disabled by default, password + signed httpOnly preview cookie when explicitly configured; local-only practice progress. This is **not production learner authentication** and has no student records, payment, certificate or reporting.
+- Existing server-only employer research Airtable integration, disabled pending deployed configuration.\n- Private course studio: environment-disabled by default, password + signed httpOnly preview cookie when explicitly configured; local lesson reviews plus server-calculated practice scores in session-bound signed cookies. This is **not production learner authentication** and has no student records, payment, certificate or reporting.
 - Public page is explicitly pre-launch and set `noindex` during private preparation.
 - One process / one repository. No unnecessary service mesh.
 
