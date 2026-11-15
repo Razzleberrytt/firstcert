@@ -1,0 +1,64 @@
+# FirstCert internal course studio — build & test plan
+
+**Draft version:** draft-2026-11-15  
+**Code:** `app/course-preview/`, `app/api/course-preview/session/`, `lib/course/`  
+**Regulatory status:** NOT approved; no state-recognized training, course enrollment, exam, certificate, payment, or reporting is enabled.
+
+## Included in this build
+
+- Eight original, source-linked instructor-draft learning modules with objectives, short explanations, applied scenarios and discussion prompts.
+- A **proposed** 230-minute lesson allocation (20 + 35 + 30 + 30 + 35 + 35 + 30 + 15). These allocations do **not** prove that the content constitutes 230 minutes of instruction, let alone a state-approved online training program.
+- Forty original, single-answer multiple-choice **practice questions**, five per module. The practice benchmark is 70% (28/40), with explanations and at most two simulated attempts until local-demo reset. Answers are intentionally bundled in the browser; this is not a secure final exam.
+- Responsive, keyboard-usable lesson navigation, objective disclosures, printable draft sections and per-device progress in localStorage. Local progress is not verified attendance or student identity.
+- **Disabled-by-default reviewer gate**: the route 404s unless explicitly configured. If enabled, it requires a private password and signed, httpOnly, sameSite Strict 8-hour session cookie. No production user accounts or learner data.
+- No payment, no official certification claims, no certificate printing, no TABC network integration.
+
+## Compliance source map
+
+- Tennessee Chapter 0100-08: [official rules PDF](https://publications.tnsosfiles.com/rules/0100/0100-08.20240509.pdf)
+  - .04(1)(c): BAC, absorption, behavioral effects, drug interactions, problem drinking, intervention, non-confrontational support, intoxicated/underage refusal, Tennessee law, identification
+  - .04(1)(d): format, instructional time, materials, instructor supervision, beginning-of-course eligibility notice, examination
+  - .04(1)(h)-(i): reviewable materials and reporting of successful trainees with $15 per person
+  - .05(2): 70% pass; scheduling a second exam within 30 days; retraining when the second is not scheduled in time
+- [TABC Server Training Programs](https://www.tn.gov/abc/alcohol-awareness/server-training-program.html): a public program requires Commission certification.
+- [TABC Server Permit](https://www.tn.gov/abc/permitting/server.html): eligibility, RLPS/state permit distinction, two-year permit validity beginning Jan 1, 2025.
+- [TABC FAQ](https://www.tn.gov/abc/public-information-and-forms/frequently-asked-questions.html): state application and certificate/permit distinction.
+- [NIAAA alcohol processing](https://www.niaaa.nih.gov/health-professionals-communities/core-resource-on-alcohol/basics-defining-how-much-alcohol-too-much) and [alcohol overdose](https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-dangers-of-alcohol-overdose): biology, absorption, BAC, health emergencies.
+
+## Compliance contradiction — MUST resolve before public instruction
+
+The state published May 2024 Chapter 0100-08 text says in **.02(7)** that successful program completion means **five hours of classroom instruction**, but **.04(1)(d)(1)** prescribes a complete program with **at least three and one-half hours of instruction, excluding breaks**. The independent FirstCert Spec v2.0 earmarks 230 minutes, but **the official accepted online instructional length is unknown** pending explicit TABC guidance. Also clarify supervisory/instructor requirements in self-paced online delivery, presentation materials, permitted online examination/retake implementation, identity/progress evidence, refunds and state submission mechanics. Do not claim either published number is the final approval standard without the Commission's written interpretation.
+
+## Local developer / reviewer setup
+
+1. Have Node.js >= 22, npm and repository access. Install and verify: `npm install`, `npm run check`.
+2. Copy `.env.example` to `.env.local`, keep existing employer research intake disabled. Configure:
+   - `FIRSTCERT_COURSE_PREVIEW_ENABLED=true`
+   - `FIRSTCERT_COURSE_PREVIEW_PASSWORD`: unique passphrase of at least 12 characters (prefer randomly generated longer secret)
+   - `FIRSTCERT_COURSE_PREVIEW_SESSION_SECRET`: unique random secret at least 32 characters (prefer >= 32 random bytes)
+3. Start `npm run dev` and visit `http://localhost:3000/course-preview`; unlock with the configured private password.
+4. With flag set to false, route must return **404**; API must also return 404. Without all three variables valid, the preview fails closed. Do not add credentials to Git, screenshots, support tickets, or client-visible `NEXT_PUBLIC_` variables.
+5. If deployed to a host, keep it **private**, with TLS and additional host-edge protection/rate limits against brute-force attempts. No secure hosting environment or public deployment was verified during this work.
+
+## Test acceptance
+
+- Eight unique IDs, all topics from .04(1)(c) mapped, `TOTAL_PLANNED_MINUTES === 230`, exactly 40 unique practice items, five per lesson.
+- Scoring: 27/40 fails and 28/40 meets the **practice** benchmark; no state completion/certificate action.
+- Lesson review and limited practice attempts restore after refresh on the same device; resets actually clear local data.
+- Mobile layout, keyboard focus, accessible radio fieldset/legend, screen-reader progress, no browser console errors.
+- Password/flag/session tests; wrong or missing credentials yield no course content. Verify expiration and server-secret change invalidates sessions.
+- Site's existing employer form safeguards continue to pass `npm run check`.
+
+## What remains before a legally operating course
+
+**Regulatory:** written TABC guidance, approved provider and instructor credentials where required, reviewed/accepted actual curriculum and teaching materials, accepted instruction length and online teaching/supervision/assessment model, lawful class roster/fee workflow, privacy/records obligations.
+
+**Content:** edit/review all legal statements with Tennessee subject expert, build robust instructional media and active instruction exercises, verify accessibility and adequate instructional duration via real cohort testing, finalize instructor scripts and required printed materials; this initial draft is a scaffold, not a finished 230-minute class.
+
+**Production software:** learner identity/authentication, accessibility accommodations, real course enrollment, server-enforced session and instructional time, event-backed progress/audit, secure exam item delivery and anti-cheating, state-compliant attempt controls, operator dashboard and reporting reconciliation, payment/refund controls, secure databases and retention, threat model, independent QA and hosting. None of these are simulated as if complete in this studio.
+
+**Commercial:** evaluate the optional $34.99 proposal and launch readiness separately. No funds taken and no false sales counted.
+
+## Reviewer change log
+
+- 2026-11-15 — Initial 8-module, 40-question private educational preview prepared for CI; approval and field testing outstanding.
