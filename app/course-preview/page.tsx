@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import {
@@ -24,7 +25,7 @@ export default async function CoursePreviewPage() {
     <main className="page course-page">
       <div className="container">
         <header className="brandbar">
-          <a className="brand brandlink" href="/">First<span>Cert</span></a>
+          <Link className="brand brandlink" href="/">First<span>Cert</span></Link>
           <span className="status">Private non-credit preview</span>
         </header>
         {unlocked ? <CoursePlayer /> : <PreviewGate />}
