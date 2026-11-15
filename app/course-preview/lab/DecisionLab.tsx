@@ -1,0 +1,165 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { COURSE_VERSION } from "../../../lib/course/curriculum";
+import { COURSE_SCENARIOS, gradeScenarioChoice, SCENARIO_DECISION_COUNT } from "../../../lib/course/decision-lab";
+
+const STORE_KEY = "firstcert:decision-lab:" + COURSE_VERSION;
+const MAX_SAVED_IDS = COURSE_SCENARIOS.length;
+
+export default function DecisionLab() {
+  const [active, setActive] = useState(0);
+  const [step, setStep] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [reviewed, setReviewed] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const scenario = COURSE_SCENARIOS[active];
+  const decision = scenario.decisions[step];
+
+  useEffect(() => {
+    const restore = window.setTimeout(() => {
+      try {
+        const stored: unknown = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null");
+        if (Array.isArray(stored)) {
+          const ids = new Set(stored.filter((v): v is string => typeof v === "string"));
+          setReviewed(COURSE_SCENARIOS.filter((s) => ids.has(s.id)).map((s) => s.id).slice(0, MAX_SAVED_IDS));
+        }
+      } catch {
+        // Optional local preview state may be unavailable.
+      } finally {
+        setLoaded(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(reviewed)); } catch { /* no local storage */ }
+  }, [reviewed, loaded]);
+
+  const outcome = useMemo(() => {
+    if (!revealed || selected === null) return null;
+    return gradeScenarioChoice(decision, selected);
+  }, [revealed, selected, decision]);
+
+  function chooseScenario(index: number) {
+    setActive(index);
+    setStep(0);
+    setSelected(null);
+    setRevealed(false);
+    setFinished(false);
+    setCorrectCount(0);
+  }
+
+  function evaluate() {
+    if (selected === null || revealed || finished) return;
+    const outcome = gradeScenarioChoice(decision, selected);
+    if (outcome.correct) setCorrectCount((count) => count + 1);
+    setRevealed(true);
+  }
+
+  function next() {
+    if (!revealed) return;
+    if (step + 1 < scenario.decisions.length) {
+      setStep((index) => index + 1);
+      setSelected(null);
+      setRevealed(false);
+    } else {
+      setFinished(true);
+      setReviewed((current) => current.includes(scenario.id) ? current : [...current, scenario.id]);
+    }
+  }
+
+  return (
+    <div className="decision-lab">
+      <div className="course-intro">
+        <p className="eyebrow">FirstCert · Applied decisions · {COURSE_VERSION}</p>
+        <h1>Service decision lab</h1>
+        <p className="lead">{COURSE_SCENARIOS.length} case studies, {SCENARIO_DECISION_COUNT} decision points. Practice recognizing risk and choosing safer responses.</p>
+        <Link className="course-manual-link" href="/course-preview">← Return to the lesson player</Link>
+        <div className="course-warning" role="note"><strong>Practice only — no state credit.</strong>
+          These fictional scenarios are reviewer education, not an official TABC exam. Browser review state does not prove attendance, comprehension, or certification.
+        </div>
+      </div>
+      <div className="course-progress-panel">
+        <div><strong>{reviewed.length} of {COURSE_SCENARIOS.length} cases reviewed</strong><span>Private, local device storage only</span></div>
+        <progress value={reviewed.length} max={COURSE_SCENARIOS.length} aria-label="Cases reviewed" />
+        <span>{Math.round(100 * reviewed.length / COURSE_SCENARIOS.length)}%</span>
+      </div>
+      <div className="course-grid">
+        <nav className="course-sidebar" aria-label="Scenario selection">
+          <h2>Choose a case</h2>
+          {COURSE_SCENARIOS.map((item, index) =>
+            <button type="button" key={item.id}
+              aria-current={index === active ? "step" : undefined}
+              className={"course-nav-item" + (index === active ? " selected" : "")}
+              onClick={() => chooseScenario(index)}>
+              <span className="course-nav-number">{String(index + 1).padStart(2, "0")}</span>
+              <span><strong>{item.title}</strong><small>{reviewed.includes(item.id) ? "Reviewed" : "Not reviewed"} · 2 decisions</small></span>
+            </button>)}
+        </nav>
+        <section className="course-content" aria-live="polite" aria-atomic="false">
+          <p className="eyebrow">Case {active + 1} of {COURSE_SCENARIOS.length} · {scenario.lessonId}</p>
+          <h2>{scenario.title}</h2>
+          <p className="decision-setup">{scenario.setup}</p>
+          {!finished ? (
+            <section className="decision-question">
+              <p className="fine-print">Decision {step + 1} of {scenario.decisions.length}</p>
+              <fieldset disabled={revealed}>
+                <legend>{decision.prompt}</legend>
+                {decision.choices.map((choice, index) =>
+                  <label className={"course-answer" + (revealed && index === decision.correctIndex ? " recommended" : "")} key={index}>
+                    <input type="radio" name={"decision-" + scenario.id + "-" + step}
+                      checked={selected === index} onChange={() => setSelected(index)} />
+                    <span>{choice.label}</span>
+                  </label>)}
+              </fieldset>
+              {outcome && <div className="decision-feedback" role="status">
+                <h3>{outcome.correct ? "Good decision" : "Review this choice"}</h3>
+                <p>{outcome.explanation}</p>
+                {!outcome.correct && <p><strong>Preferred action:</strong> {outcome.recommended}</p>}
+              </div>}
+              <div className="course-actions">
+                {!revealed ?
+                  <button type="button" className="course-primary" disabled={selected === null} onClick={evaluate}>Check decision</button> :
+                  <button type="button" className="course-primary" onClick={next}>
+                    {step + 1 === scenario.decisions.length ? "Finish case and review" : "Next decision"}
+                  </button>}
+              </div>
+            </section>
+          ) : (
+            <section className="decision-complete" role="status">
+              <p className="eyebrow">Case reviewed</p>
+              <h3>{correctCount} of {scenario.decisions.length} preferred responses selected</h3>
+              <p><strong>Takeaway:</strong> {scenario.takeaway}</p>
+              <p className="fine-print">This is feedback on two fictional decisions, not a pass/fail exam or attendance record.</p>
+              <div className="course-actions">
+                <button type="button" className="course-secondary" onClick={() => chooseScenario(active)}>Review this case again</button>
+                {active < COURSE_SCENARIOS.length - 1 &&
+                  <button type="button" className="course-primary" onClick={() => chooseScenario(active + 1)}>Next case</button>}
+                {active === COURSE_SCENARIOS.length - 1 && <Link className="course-primary" href="/course-preview">Back to modules</Link>}
+              </div>
+            </section>
+          )}
+          <div className="course-sources">
+            <h3>Editorial source</h3>
+            <ul>{scenario.sources.map((url) =>
+              <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></li>)}</ul>
+          </div>
+        </section>
+      </div>
+      <footer className="course-footer">
+        <p>The decision lab does not save personal information or contact any state systems.</p>
+        <button type="button" className="course-secondary"
+          onClick={() => { if (window.confirm("Clear only this device's scenario-review status?")) setReviewed([]); }}>
+          Reset scenario reviews
+        </button>
+      </footer>
+    </div>
+  );
+}
