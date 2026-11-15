@@ -246,13 +246,13 @@ export default function CoursePlayer() {
             <section className="course-practice">
               <p className="eyebrow">Internal assessment preview</p>
               <h2>40-question practice knowledge check</h2>
-              <p>The preview answers live in the browser and the score is not secure, proctored, reported, or officially recognized. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
+              <p>Answers are visible in the browser; submissions are graded on the server for demo consistency, not as a secure, proctored, or officially recognized exam. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
 
               {!complete && <p className="form-pending">Review all eight draft lessons before opening the practice check.</p>}
               {!attemptsReady && <p role="status">Loading private practice grading…</p>}
               {error && <p role="alert" className="form-message">{error}</p>}
               {attempts.length > 0 && <div className="course-attempts">
-                <h3>Practice attempt history (local only)</h3>
+                <h3>Practice attempt history (session-bound demo only)</h3>
                 <ol>{attempts.map((attempt, i) =>
                   <li key={attempt.submittedAt + i}>Attempt {i + 1}: {attempt.correct}/{attempt.total} correct ({attempt.percent}%) — {attempt.passed ? "Practice benchmark met" : "Needs review"}</li>)}
                 </ol>
@@ -262,7 +262,7 @@ export default function CoursePlayer() {
                 <button type="button" className="course-primary" onClick={startPractice}>Start practice attempt {attempts.length + 1} of {MAX_PRACTICE_ATTEMPTS}</button>}
 
               {attempts.length >= MAX_PRACTICE_ATTEMPTS && !examStarted &&
-                <p className="form-pending">Two sample attempts have been used on this device. These attempts are not a real re-examination record. Review the lessons or reset the local demo.</p>}
+                <p className="form-pending">Two sample attempts have been used in this reviewer session. These attempts are not a real re-examination record and can be reset in this demo.</p>}
 
               {examStarted && !feedback && (
                 <div className="course-question">
@@ -324,7 +324,7 @@ export default function CoursePlayer() {
         <p>No course certificates, tuition, student accounts or TABC reporting are available in the studio. Lesson reviews stay in your browser; practice demo attempts use signed session-bound cookies. Neither is proof of attendance.</p>
         {!resetConfirm ?
           <button type="button" className="course-secondary" onClick={() => setResetConfirm(true)}>Reset local demo progress</button> :
-          <div className="course-actions"><span>Erase all local review and practice history?</span>
+          <div className="course-actions"><span>Reset local lesson reviews and this session's practice demonstration attempts?</span>
             <button type="button" className="course-secondary" disabled={busy} onClick={clearLocalPreview}>Yes, reset</button>
             <button type="button" className="course-secondary" onClick={() => setResetConfirm(false)}>Cancel</button>
           </div>}
