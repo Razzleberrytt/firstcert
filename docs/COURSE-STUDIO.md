@@ -62,3 +62,7 @@ The state published May 2024 Chapter 0100-08 text says in **.02(7)** that succes
 ## Reviewer change log
 
 - 2026-11-15 — Initial 8-module, 40-question private educational preview prepared for CI; approval and field testing outstanding.
+
+## Future learner platform staging
+
+The isolated `lib/learner/lifecycle.ts` and `design/learner-storage-draft.sql` prepare documented business rules for an approved enrollment system; neither is connected to the preview or applied to Supabase. See [learner contract](../design/LEARNER-CONTRACT.md). Only the current private noncredit studio is runnable with manually supplied preview credentials. No actual student identity or verified instructional time is stored.
