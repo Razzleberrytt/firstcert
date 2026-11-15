@@ -6,7 +6,7 @@
 
 ## Included in this build
 
-- Eight original, source-linked instructor-draft learning modules with objectives, short explanations, applied scenarios and discussion prompts.
+- Eight original, source-linked instructor-draft learning modules with objectives, short explanations, applied scenarios and discussion prompts.\n- A reviewer-only [printable instructor manual](/course-preview/manual) with all course text, an original guided activity run-of-show for each section, source links and a non-credit answer key; use the browser print control to save a draft PDF.
 - A **proposed** 230-minute lesson allocation (20 + 35 + 30 + 30 + 35 + 35 + 30 + 15). These allocations do **not** prove that the content constitutes 230 minutes of instruction, let alone a state-approved online training program.
 - Forty original, single-answer multiple-choice **practice questions**, five per module. The practice benchmark is 70% (28/40), with explanations and at most two simulated attempts until local-demo reset. Answers are intentionally bundled in the browser; this is not a secure final exam.
 - Responsive, keyboard-usable lesson navigation, objective disclosures, printable draft sections and per-device progress in localStorage. Local progress is not verified attendance or student identity.
