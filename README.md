@@ -81,3 +81,7 @@ The project includes `npm run smoke:course` after `npm run build`. It launches a
 ### Runtime reviewer security tests
 
 The production HTTP smoke test verifies real `Origin` matching against the HTTP `Host` header, including the login and practice grading routes. If deploying a private preview, optionally configure `FIRSTCERT_CANONICAL_ORIGIN` to the exact trusted HTTPS origin. The private preview must also be restricted and rate-limited at the host edge; an application password is not public-grade authentication.
+
+### Facilitator workbook (noncredit)
+
+The private lesson player and printable instructor manual now include **eight original guided demonstrations, 16 two-person restaurant role-play scripts, and 24 misconception/correction exercises**. Reviewer-only response drafts remain in component memory (not persisted or submitted). This is substantive editorial teaching material, not automatic additional qualifying minutes, authenticated instruction, or proof of state course approval.
