@@ -133,3 +133,7 @@ The offline learner read gateway (`lib/learner/read-gateway.ts`) now links signa
 ### Synthetic active-session authority (not deployed)
 
 The offline `lib/learner/session-liveness.ts` adapter now checks a *signed learner session ID* against a **separate, narrowly restricted** PostgreSQL Auth session reader with a read-only transaction. Expired, removed or mismatched sessions and database failures are denied; failed pooled connections are discarded. `design/learner-session-access-draft.sql` remains unapplied. Both the disposable PostgreSQL tests and signed-token-to-learner mock integration tests exercise the end-to-end access decision. It still needs validation against real hosted Supabase Auth semantics and an approved nonproduction environment before any use with accounts or students. See [learner contract](design/LEARNER-CONTRACT.md).
+
+### Real PostgreSQL driver integration in disposable CI
+
+The CI database lane now exercises a **real `pg` driver and single-connection pools** against its temporary PostgreSQL container, signing fictitious learner JWTs and running the actual Auth-session checker plus the learner-data read gateway through disjoint backend logins and RLS policies. It verifies two-user isolation, concurrent reads, session deletion/expiry, role/claim reset, forged-token rejection and tainted-connection disposal after a forced failure. This is stronger than the previous mock pool tests but **still not hosted Supabase compatibility or public learner access**; see [learner contract](design/LEARNER-CONTRACT.md).

@@ -63,6 +63,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install real-driver test dependencies
+        run: npm ci --no-audit --no-fund
       - name: Ensure PostgreSQL client
         run: |
           if ! command -v psql >/dev/null 2>&1; then
@@ -72,3 +74,5 @@ jobs:
           psql --version
       - name: Exercise learner SQL privacy and constraint contract
         run: node scripts/learner-db-smoke.mjs
+      - name: Verify signed learner identity through real pooled PostgreSQL
+        run: node scripts/learner-real-pg-integration.mjs

@@ -416,4 +416,48 @@ assert.deepEqual(scopedAuthRole, ["t","postgres","postgres"],
   "local Auth session reader role must reset after COMMIT on one connection");
 console.log("PASS: auth session checker live, expired, revoked, mismatched and isolated SQL access");
 
+// Disposable CI-only backend logins for the actual Node pg driver test.
+// Both have NOINHERIT and receive authority to SET ROLE to one reader only.
+// Credentials are fixed TEST DUMMIES, never accepted outside this loopback DB.
+// Roles are created after every prior security assertion to preserve coverage.
+query(`create role firstcert_ci_session_login login noinherit
+  password 'ci-test-session-only-NOT-PROD'`);
+query(`create role firstcert_ci_learner_login login noinherit
+  password 'ci-test-learner-only-NOT-PROD'`);
+query("grant firstcert_auth_session_reader to firstcert_ci_session_login with inherit false");
+query("grant firstcert_learner_reader to firstcert_ci_learner_login with inherit false");
+for (const login of ["firstcert_ci_session_login","firstcert_ci_learner_login"]) {
+  expect(`select rolcanlogin::text || ':' || rolbypassrls::text || ':' || rolsuper::text
+    from pg_roles where rolname='${login}'`,
+    "true:false:false", login + " must be nonprivileged login");
+}
+expect(`select has_schema_privilege('firstcert_ci_session_login',
+  'firstcert_private', 'USAGE')`, "f",
+  "session login has no inherited learner schema access");
+expect(`select has_schema_privilege('firstcert_ci_learner_login',
+  'auth', 'USAGE')`, "f",
+  "learner login has no inherited Auth session access");
+reject(`set role firstcert_ci_session_login; select id from auth.sessions`,
+  "session login cannot directly read Auth without SET LOCAL ROLE");
+reject(`set role firstcert_ci_learner_login;
+  select user_id from firstcert_private.learner_accounts`,
+  "learner login cannot directly read learner records without SET LOCAL ROLE");
+// Using SET ROLE from a postgres SUPERUSER cannot simulate login role
+// membership: the original session_user remains postgres and can assume
+// any role. Inspect membership here, and exercise the actual login over TCP
+// in the real node-postgres integration test.
+expect(`select pg_has_role('firstcert_ci_learner_login',
+  'firstcert_auth_session_reader', 'SET')`, "f",
+  "learner login has no SET authority for Auth reader");
+expect(`select pg_has_role('firstcert_ci_session_login',
+  'firstcert_learner_reader', 'SET')`, "f",
+  "session login has no SET authority for learner reader");
+expect(`select pg_has_role('firstcert_ci_learner_login',
+  'firstcert_learner_reader', 'SET')`, "t",
+  "learner login may SET only its reader");
+expect(`select pg_has_role('firstcert_ci_session_login',
+  'firstcert_auth_session_reader', 'SET')`, "t",
+  "Auth login may SET only its reader");
+console.log("PASS: two disjoint backend test logins enforce narrow role boundaries");
+
 console.log("SUCCESS: disposable Postgres learner schema contract (NO live database, official learners or approval)");
