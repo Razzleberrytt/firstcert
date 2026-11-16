@@ -442,12 +442,22 @@ reject(`set role firstcert_ci_session_login; select id from auth.sessions`,
 reject(`set role firstcert_ci_learner_login;
   select user_id from firstcert_private.learner_accounts`,
   "learner login cannot directly read learner records without SET LOCAL ROLE");
-reject(`set role firstcert_ci_learner_login;
-  set role firstcert_auth_session_reader`,
-  "learner login cannot assume the Auth session reader role");
-reject(`set role firstcert_ci_session_login;
-  set role firstcert_learner_reader`,
-  "session login cannot assume the private learner reader role");
+// Using SET ROLE from a postgres SUPERUSER cannot simulate login role
+// membership: the original session_user remains postgres and can assume
+// any role. Inspect membership here, and exercise the actual login over TCP
+// in the real node-postgres integration test.
+expect(`select pg_has_role('firstcert_ci_learner_login',
+  'firstcert_auth_session_reader', 'SET')`, "f",
+  "learner login has no SET authority for Auth reader");
+expect(`select pg_has_role('firstcert_ci_session_login',
+  'firstcert_learner_reader', 'SET')`, "f",
+  "session login has no SET authority for learner reader");
+expect(`select pg_has_role('firstcert_ci_learner_login',
+  'firstcert_learner_reader', 'SET')`, "t",
+  "learner login may SET only its reader");
+expect(`select pg_has_role('firstcert_ci_session_login',
+  'firstcert_auth_session_reader', 'SET')`, "t",
+  "Auth login may SET only its reader");
 console.log("PASS: two disjoint backend test logins enforce narrow role boundaries");
 
 console.log("SUCCESS: disposable Postgres learner schema contract (NO live database, official learners or approval)");
