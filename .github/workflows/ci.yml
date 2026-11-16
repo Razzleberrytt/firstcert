@@ -19,6 +19,22 @@ jobs:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: package-lock.json
+      - name: TEMPORARY resolve and inspect new pg lock entries
+        run: |
+          cp package-lock.json /tmp/firstcert-lock-before.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const before = JSON.parse(fs.readFileSync('/tmp/firstcert-lock-before.json','utf8'));
+          const after = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const delta = {};
+          for (const [name, entry] of Object.entries(after.packages)) {
+            if (JSON.stringify(entry) !== JSON.stringify(before.packages[name])) delta[name] = entry;
+          }
+          console.log('FIRSTCERT_LOCK_DELTA_BEGIN');
+          console.log(JSON.stringify(delta));
+          console.log('FIRSTCERT_LOCK_DELTA_END');
+          NODE
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Type check
@@ -63,6 +79,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: TEMPORARY resolve node-postgres package lock for CI
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install real-driver test dependencies
+        run: npm ci --no-audit --no-fund
       - name: Ensure PostgreSQL client
         run: |
           if ! command -v psql >/dev/null 2>&1; then
@@ -72,3 +92,5 @@ jobs:
           psql --version
       - name: Exercise learner SQL privacy and constraint contract
         run: node scripts/learner-db-smoke.mjs
+      - name: Verify signed learner identity through real pooled PostgreSQL
+        run: node scripts/learner-real-pg-integration.mjs
