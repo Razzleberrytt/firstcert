@@ -99,3 +99,7 @@ The session-gated `/course-preview/rehearsal` gives an instructor/editor a stopw
 ### Practice navigation and review
 
 The private 40-question noncredit practice demo includes a keyboard-usable jump menu to revisit any item and identify unanswered questions. **After the server confirms a practice grading receipt**, the player presents the selected answer, preferred answer, explanation and a per-module breakdown. Reviewers can jump straight back to any module that needs work. The client summary cross-checks the server's confirmed number-correct count; it is not a separate official grade. No learner history or detailed answers are stored in a database.
+
+### Fictional identification verification lab
+
+The gated `/course-preview/id-lab` offers 12 original noncredit decision exercises covering exact 21st-birthday date arithmetic, document expiry, ordinary phone screenshots, portrait mismatches, suspected alteration, no ID, third-party service, impairment, and inter-server handoffs. All synthetic cards are conspicuously marked **FICTIONAL TRAINING SAMPLE — NOT ID**; no government document template, state seal, scanning/camera access, upload, student identity or official permit is produced. Reviewers receive explanatory feedback, and the protected printable manual includes all case prompts and the instructor key. Progress is limited to local device case-reviewed markers.

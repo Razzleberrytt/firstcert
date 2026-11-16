@@ -82,6 +82,7 @@ export default function DecisionLab() {
         <h1>Service decision lab</h1>
         <p className="lead">{COURSE_SCENARIOS.length} case studies, {SCENARIO_DECISION_COUNT} decision points. Practice recognizing risk and choosing safer responses.</p>
         <Link className="course-manual-link" href="/course-preview">← Return to the lesson player</Link>
+        <Link className="course-manual-link" href="/course-preview/id-lab">Fictional ID verification practice →</Link>
         <div className="course-warning" role="note"><strong>Practice only — no state credit.</strong>
           These fictional scenarios are reviewer education, not an official TABC exam. Browser review state does not prove attendance, comprehension, or certification.
         </div>

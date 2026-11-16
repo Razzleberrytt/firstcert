@@ -347,3 +347,20 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .course-remediation-grid p { margin: 10px 0; }
 .course-remediation-grid button { margin-top: 7px; }
 @media print { .course-question-jump { display: none; } .course-remediation { break-inside: auto; } }
+
+/* Explicitly fictional ID verification lab — NEVER authentic document graphics */
+.id-lab-card { margin: 18px 0; padding: 17px; background: #f6f4e9; border: 2px solid #b7b29e; border-radius: 12px; color: #1d2d32; max-width: 650px; }
+.id-lab-watermark { font-size: .79rem; font-weight: 850; letter-spacing: .045em; border: 2px dashed #b16756; background: #fff0eb; color: #8a3127; padding: 9px 11px; margin: 0 0 12px; }
+.id-lab-card-kind { font-weight: 700; margin: 8px 0 16px; }
+.id-lab-card-details { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 11px; }
+.id-lab-card-details span { display: flex; flex-direction: column; gap: 4px; font-variant-numeric: tabular-nums; }
+.id-lab-card-details strong { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: #53615c; }
+.id-lab-visual-note { padding: 10px 12px; border-left: 3px solid #9f9a7d; margin: 16px 0; background: #fffdf7; line-height: 1.6; }
+.id-lab-math { display: flex; flex-wrap: wrap; gap: 9px 20px; padding-top: 13px; border-top: 1px solid #c5c2af; font-size: .89rem; }
+.id-lab-no-card { margin: 20px 0; border: 2px dashed #b49f88; background: #fcf7ef; padding: 22px; border-radius: 12px; }
+.id-lab-decisions { padding: 14px 0; margin: 16px 0; border: 0; }
+.id-lab-decisions legend { font-weight: 750; font-size: 1.05rem; }
+.id-lab-feedback { margin: 18px 0; border: 1px solid #b8d4ce; background: #f0f8f5; padding: 18px; border-radius: 10px; line-height: 1.6; }
+.id-lab-feedback h3 { margin-top: 0; }
+.id-lab .course-actions { margin-top: 20px; }
+@media print { .id-lab-card { break-inside: avoid; border-color: #7c7c7c; } }
