@@ -31,3 +31,44 @@ jobs:
         run: npm run build
       - name: Production HTTP course smoke
         run: npm run smoke:course
+
+  learner-db-contract:
+    # This database exists only for this CI job and is never connected to
+    # Supabase, customers or the preview app. Contract SQL stays unapplied.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-disposable-postgres-only
+          POSTGRES_DB: firstcert_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d firstcert_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      FIRSTCERT_ALLOW_DISPOSABLE_DB_CONTRACT: "yes"
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: ci-disposable-postgres-only
+      PGDATABASE: firstcert_contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ensure PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y postgresql-client
+          fi
+          psql --version
+      - name: Exercise learner SQL privacy and constraint contract
+        run: node scripts/learner-db-smoke.mjs
