@@ -190,4 +190,116 @@ reject(`set role rls_probe; insert into firstcert_private.course_versions
 expect("select count(*) from firstcert_private.course_versions", 1, "unauthorized insert did not persist");
 console.log("PASS: runtime RLS denies table-granted non-bypass role");
 
+// FUTURE READ-ONLY ROLE EXPERIMENT — separate, unapplied access-design SQL.
+// The fake auth.uid() above is driven by a synthetic SQL claim. A real app must
+// use independently verified auth sessions and must NEVER let callers choose
+// the claim or obtain this database connection/role.
+const readerSql = "design/learner-read-access-draft.sql";
+psql(["-f", readerSql], "future learner reader role and RLS design");
+expect(`select rolcanlogin::text || ':' || rolbypassrls::text || ':' || rolsuper::text
+  from pg_roles where rolname='firstcert_learner_reader'`,
+  "false:false:false", "reader cannot login, bypass RLS or become superuser");
+expect(`select count(*) from pg_policies where schemaname='firstcert_private'
+  and policyname like 'fc_reader_own_%'`, 3, "three read-only ownership policies");
+expect(`select count(*) from pg_policies where schemaname='firstcert_private'
+  and cmd != 'SELECT'`, 0, "no mutation policies exist");
+
+for (const role of ["anon", "authenticated"]) {
+  expect(`select has_schema_privilege('${role}','firstcert_private','USAGE')`, "f",
+    role + " still cannot access the private schema");
+  expect(`select has_table_privilege('${role}', 'firstcert_private.enrollments', 'SELECT')`,
+    "f", role + " still has no enrollment table grant");
+}
+for (const [table,readable] of [
+  ["learner_accounts", true],
+  ["enrollments", true],
+  ["lesson_reviews", true],
+  ["course_versions", false],
+  ["instruction_events", false],
+  ["exam_attempts", false],
+  ["provider_reporting", false],
+  ["audit_events", false],
+]) {
+  expect(`select has_table_privilege('firstcert_learner_reader',
+    'firstcert_private.${table}','INSERT,UPDATE,DELETE,TRUNCATE')`,
+    "f", "reader must not mutate " + table);
+  if (!readable) expect(`select has_table_privilege('firstcert_learner_reader',
+    'firstcert_private.${table}','SELECT')`,
+    "f", "reader may not select " + table);
+}
+for (const [table,allowed,hidden] of [
+  ["learner_accounts","user_id",""],
+  ["enrollments","learner_id","verified_by"],
+  ["lesson_reviews","lesson_id","observed_by"],
+]) {
+  expect(`select has_column_privilege('firstcert_learner_reader',
+    'firstcert_private.${table}','${allowed}','SELECT')`, "t",
+    table + " selected safe column granted");
+  if (hidden) expect(`select has_column_privilege('firstcert_learner_reader',
+    'firstcert_private.${table}','${hidden}','SELECT')`, "f",
+    table + " unneeded sensitive column hidden");
+}
+
+// Add exactly one more synthetic user after earlier one-record assertions.
+// All identifiers are fixed dummy UUIDs in CI; not personal information.
+const user2 = "'00000000-0000-4000-8000-000000000002'";
+const enrollment2 = "'10000000-0000-4000-8000-000000000002'";
+query(`insert into firstcert_private.learner_accounts(user_id) values(${user2})`);
+query(`insert into firstcert_private.enrollments(id,learner_id,course_version)
+  values(${enrollment2},${user2},'ci-draft')`);
+query(`insert into firstcert_private.lesson_reviews(enrollment_id,lesson_id,source)
+  values(${enrollment2},'bac','verified_server_session')`);
+
+function asReader(claim, sql) {
+  // psql opens a fresh connection for each call; never reuse cross-identity
+  // session state. The current code is CI-only and not a reusable auth helper.
+  const source = claim === null ? "" :
+    "set request.jwt.claim.sub = '" + claim + "'; ";
+  return "set role firstcert_learner_reader; " + source + sql;
+}
+const ids = [
+  "00000000-0000-4000-8000-000000000001",
+  "00000000-0000-4000-8000-000000000002",
+];
+for (const id of ids) {
+  const other = ids.find(v => v !== id);
+  expect(asReader(id,
+    "select count(*) from firstcert_private.learner_accounts"), 1,
+    "reader sees exactly its own account");
+  expect(asReader(id,
+    "select count(*) from firstcert_private.enrollments"), 1,
+    "reader sees exactly its own enrollment");
+  expect(asReader(id,
+    "select count(*) from firstcert_private.lesson_reviews"), 1,
+    "reader sees exactly its own lesson review");
+  expect(asReader(id,
+    "select count(*) from firstcert_private.enrollments where learner_id='" + other + "'"),
+    0, "reader cannot see the other learner via an explicit filter");
+  expect(asReader(id,
+    "select count(*) from firstcert_private.lesson_reviews where enrollment_id='" +
+      (other === ids[0] ? "10000000-0000-4000-8000-000000000001" :
+        "10000000-0000-4000-8000-000000000002") + "'"),
+    0, "reader cannot enumerate another learner's lesson review");
+  expect(asReader(id,
+    "select user_id from firstcert_private.learner_accounts"), id,
+    "reader returns only matching subject");
+}
+for (const table of ["learner_accounts", "enrollments", "lesson_reviews"]) {
+  expect(asReader(null, "select count(*) from firstcert_private." + table), 0,
+    table + " fails closed without a verified subject claim");
+}
+reject(asReader(ids[0], "select verified_by from firstcert_private.enrollments"),
+  "reader cannot fetch restricted verification actor column");
+reject(asReader(ids[0], "select * from firstcert_private.enrollments"),
+  "reader cannot SELECT * and accidentally expose omitted columns");
+reject(asReader(ids[0], "select * from firstcert_private.exam_attempts"),
+  "reader cannot fetch qualifying exam attempts");
+reject(asReader(ids[0],
+  "update firstcert_private.enrollments set state='course_completion_verified'"),
+  "reader cannot mutate enrollment status");
+reject(asReader(ids[0],
+  "delete from firstcert_private.lesson_reviews"),
+  "reader cannot delete its own or another learner's reviews");
+console.log("PASS: server-only hypothetical reader role, column limits and two-learner RLS isolation");
+
 console.log("SUCCESS: disposable Postgres learner schema contract (NO live database, official learners or approval)");
