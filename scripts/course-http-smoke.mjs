@@ -117,6 +117,10 @@ async function disabledGateSmoke() {
       body: JSON.stringify({ password: PREVIEW_PASSWORD }),
     });
     assert.equal(login.status, 404);
+    const logout = await request(base, "/course-preview/api/session", {
+      method: "DELETE", headers: { Origin: base },
+    });
+    assert.equal(logout.status, 404);
     console.log("PASS: every private page and endpoint is closed by default");
   } finally {
     await stopServer(child);
@@ -159,6 +163,13 @@ async function gatedCourseSmoke() {
     assert.equal(authorized.status, 200);
     assert.match(authorized.headers.get("set-cookie") || "", /HttpOnly/i);
     const auth = sessionCookie(authorized);
+    assert.match(auth, /^firstcert_course_preview=\\d{13}\\.[0-9a-f]{32}\\.[0-9a-f]{64}$/);
+
+    const secondLogin = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: jsonHeaders, body: JSON.stringify({ password: PREVIEW_PASSWORD }),
+    });
+    assert.equal(secondLogin.status, 200);
+    assert.notEqual(sessionCookie(secondLogin), auth, "new logins must use unique signed nonce tokens");
 
     const player = await request(base, "/course-preview", { headers: { Cookie: auth } });
     assert.equal(player.status, 200);
@@ -249,7 +260,41 @@ async function gatedCourseSmoke() {
       headers: { Cookie: auth },
     });
     assert.deepEqual((await cleared.json()).attempts, []);
-    console.log("PASS: signed reviewer login; manual/lab authorization; 40Q server grading; attempt limit; reset");
+
+    const crossSiteLogout = await request(base, "/course-preview/api/session", {
+      method: "DELETE", headers: { Origin: "https://outside.example", Cookie: auth },
+    });
+    assert.equal(crossSiteLogout.status, 403);
+    assert.equal(crossSiteLogout.headers.get("set-cookie"), null);
+
+    const signout = await request(base, "/course-preview/api/session", {
+      method: "DELETE", headers: { Origin: base, Cookie: auth + "; " + attempt2 },
+    });
+    assert.equal(signout.status, 200);
+    const clearedCookies = signout.headers.getSetCookie().join("\\n");
+    assert.match(clearedCookies, /firstcert_course_preview=/);
+    assert.match(clearedCookies, /firstcert_practice_demo=/);
+    assert.match(clearedCookies, /Path=\\/course-preview(?:;|$)/i);
+    assert.match(clearedCookies, /Path=\\/course-preview\\/api\\/practice(?:;|$)/i);
+    assert.equal((clearedCookies.match(/Max-Age=0/gi) || []).length, 2);
+    assert.equal((clearedCookies.match(/HttpOnly/gi) || []).length, 2);
+    assert.equal((await request(base, "/course-preview/manual")).status, 404);
+
+    // Single-process throttle smoke. A successful login above reset the
+    // earlier one bad-password attempt. No IP header is used for lockout.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const wrongAttempt = await request(base, "/api/course-preview/session", {
+        method: "POST", headers: jsonHeaders, body: JSON.stringify({ password: "wrong-" + attempt }),
+      });
+      assert.equal(wrongAttempt.status, 403);
+    }
+    const throttled = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: jsonHeaders, body: JSON.stringify({ password: PREVIEW_PASSWORD }),
+    });
+    assert.equal(throttled.status, 429);
+    assert.ok(Number(throttled.headers.get("retry-after")) > 0);
+    assert.equal(throttled.headers.get("set-cookie"), null);
+    console.log("PASS: private reviewer login, unique sessions, signed demo grades, logout cookies and per-process lockout");
   } finally {
     await stopServer(child);
   }
