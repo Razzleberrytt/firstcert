@@ -9,6 +9,7 @@ import {
 } from "../../lib/course/practice-exam";
 import type { PracticeAttempt } from "../../lib/course/practice-session";
 import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
+import LessonPracticeWorkbook from "./LessonPracticeWorkbook";
 import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
 
 // New local-only preview checkpoint version intentionally does not inherit
@@ -237,6 +238,7 @@ export default function CoursePlayer() {
                   <p>{section.body}</p>
                 </section>
               ))}
+              <LessonPracticeWorkbook key={activeLesson.id} lessonId={activeLesson.id} />
               <section className="course-exercise">
                 <h3>Applied scenario</h3>
                 <p>{activeLesson.exercise.prompt}</p>
