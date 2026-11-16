@@ -188,9 +188,7 @@ test("failed query triggers rollback, discards the pooled connection and returns
   const reader = gateway(pool);
   await assert.rejects(reader(await signed(USER_A, SESSION_A)), /synthetic database read error/);
   const c = pool.clients[0];
-  assert.deepEqual(c.trace.slice(-2).map(x => x.sql), [
-    "ROLLBACK",
-  ].length === 2 ? [] : [c.trace.at(-2).sql,"ROLLBACK"]);
+  assert.match(c.trace.at(-2).sql, /from firstcert_private\\.lesson_reviews/);
   assert.equal(c.trace.at(-1).sql, "ROLLBACK");
   assert.ok(c.releaseError instanceof Error);
   assert.equal(c.released, true);
