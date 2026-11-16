@@ -338,4 +338,82 @@ assert.deepEqual(sessionReadOutputs, [
 ], "identity and SELECT-only role must reset after each transaction on one physical connection");
 console.log("PASS: same PostgreSQL connection resets both learner identity and read role across sequential transactions");
 
+// OFFLINE AUTH SESSION-LIVENESS EXPERIMENT. This is NOT the hosted Auth
+// schema. Check actual database permissions and timestamps on synthetic rows.
+psql(["-f", "design/learner-session-access-draft.sql"],
+  "separate non-login session reader role");
+expect(`select rolcanlogin::text || ':' || rolbypassrls::text || ':' || rolsuper::text
+  from pg_roles where rolname='firstcert_auth_session_reader'`,
+  "false:false:false", "session checker cannot login or bypass database restrictions");
+expect(`select has_schema_privilege('firstcert_auth_session_reader',
+  'auth','USAGE')`, "t", "session checker can use auth schema");
+expect(`select has_schema_privilege('firstcert_auth_session_reader',
+  'firstcert_private','USAGE')`, "f", "session checker cannot enter learner schema");
+expect(`select has_table_privilege('firstcert_auth_session_reader',
+  'auth.users','SELECT')`, "f", "session checker cannot access auth user secrets");
+expect(`select has_table_privilege('firstcert_auth_session_reader',
+  'auth.sessions','INSERT,UPDATE,DELETE,TRUNCATE')`, "f",
+  "session checker cannot mutate authentication sessions");
+expect(`select has_table_privilege('firstcert_auth_session_reader',
+  'auth.sessions','SELECT')`, "f", "only column-select privileges granted, not blanket select");
+for (const col of ["id", "user_id", "not_after"]) {
+  expect(`select has_column_privilege('firstcert_auth_session_reader',
+    'auth.sessions','${col}','SELECT')`, "t", col + " lookup field allowed");
+}
+expect(`select has_column_privilege('firstcert_auth_session_reader',
+  'auth.sessions','private_test_only','SELECT')`, "f",
+  "session checker cannot inspect unrelated private columns");
+for (const role of ["anon","authenticated","firstcert_learner_reader"]) {
+  expect(`select has_table_privilege('${role}', 'auth.sessions', 'SELECT')`, "f",
+    role + " cannot directly select Auth sessions");
+}
+
+const liveSessionA = "30000000-0000-4000-8000-000000000001";
+const liveSessionB = "30000000-0000-4000-8000-000000000002";
+const expiredSessionA = "30000000-0000-4000-8000-000000000003";
+const revokedSessionA = "30000000-0000-4000-8000-000000000004";
+query(`insert into auth.sessions(id,user_id,not_after) values
+  ('${liveSessionA}', '${ids[0]}', null),
+  ('${liveSessionB}', '${ids[1]}', now() + interval '1 hour'),
+  ('${expiredSessionA}', '${ids[0]}', now() - interval '1 hour'),
+  ('${revokedSessionA}', '${ids[0]}', now() + interval '1 hour')`);
+query(`delete from auth.sessions where id='${revokedSessionA}'`);
+function checkSession(sessionId, userId) {
+  // Only test-generated UUIDs are interpolated by this disposable harness.
+  return `begin transaction read only;
+    set local role firstcert_auth_session_reader;
+    select exists (
+      select 1 from auth.sessions s
+      where s.id='${sessionId}'::uuid
+        and s.user_id='${userId}'::uuid
+        and (s.not_after is null or s.not_after > statement_timestamp())
+    ) as active;
+    commit;`;
+}
+expect(checkSession(liveSessionA, ids[0]), "t", "active session for matching learner A");
+expect(checkSession(liveSessionB, ids[1]), "t", "active session for matching learner B");
+expect(checkSession(liveSessionA, ids[1]), "f", "mismatched learner owner denied");
+expect(checkSession(expiredSessionA, ids[0]), "f", "expired session denied");
+expect(checkSession(revokedSessionA, ids[0]), "f", "deleted/revoked session denied");
+expect(checkSession("30000000-0000-4000-8000-000000000099", ids[0]), "f",
+  "unknown session denied");
+expect(checkSession(liveSessionA, "00000000-0000-4000-8000-000000000099"), "f",
+  "unknown user denied");
+reject(`begin transaction read only; set local role firstcert_auth_session_reader;
+  select private_test_only from auth.sessions`,
+  "no private Auth columns may be selected");
+reject(`begin transaction read only; set local role firstcert_auth_session_reader;
+  delete from auth.sessions`, "no session deletion through checker role");
+reject(`begin transaction read only; set local role firstcert_auth_session_reader;
+  select id from auth.users`, "no user lookup through checker role");
+reject(`begin transaction read only; set local role firstcert_auth_session_reader;
+  select user_id from firstcert_private.learner_accounts`,
+  "session checker cannot read learner records");
+const scopedAuthRole = query(checkSession(liveSessionA, ids[0]) +
+  "select current_user; select current_role;",
+  "auth session reader transaction scope").split("\n");
+assert.deepEqual(scopedAuthRole, ["t","postgres","postgres"],
+  "local Auth session reader role must reset after COMMIT on one connection");
+console.log("PASS: auth session checker live, expired, revoked, mismatched and isolated SQL access");
+
 console.log("SUCCESS: disposable Postgres learner schema contract (NO live database, official learners or approval)");

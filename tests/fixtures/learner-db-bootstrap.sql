@@ -23,3 +23,12 @@ set search_path = ''
 as $firstcert_ci_uid$
   select nullif(pg_catalog.current_setting('request.jwt.claim.sub', true), '')::uuid;
 $firstcert_ci_uid$;
+
+-- Disposable approximation of Supabase's auth.sessions identity/expiry fields.
+-- NEVER assume this local stub proves hosted Auth compatibility or revocation.
+create table auth.sessions (
+  id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  not_after timestamptz,
+  private_test_only text not null default 'no-exposure'
+);
