@@ -10,14 +10,14 @@ function loadTs(path, imports) {
   const compiled = ts.transpileModule(readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const module = { exports: {} };
+  const holder = { exports: {} };
   new Function("require", "module", "exports", compiled)(
     name => {
       if (!Object.hasOwn(imports, name)) throw new Error("Unexpected module: " + name);
       return imports[name];
-    }, module, module.exports,
+    }, holder, holder.exports,
   );
-  return module.exports;
+  return holder.exports;
 }
 const identity = loadTs("lib/learner/verified-session.ts", { jose: await import("jose") });
 const gatewayLib = loadTs("lib/learner/read-gateway.ts", { "./verified-session": identity });
