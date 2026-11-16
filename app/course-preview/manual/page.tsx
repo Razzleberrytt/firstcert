@@ -6,6 +6,7 @@ import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../../
 import { INSTRUCTOR_AGENDA, TOTAL_AGENDA_MINUTES } from "../../../lib/course/instructor-agenda";
 import { PRACTICE_QUESTIONS } from "../../../lib/course/practice-exam";
 import { LESSON_CHECKS } from "../../../lib/course/lesson-checks";
+import { FACILITATOR_GUIDES } from "../../../lib/course/facilitator-guides";
 import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
 import PrintWorkbookButton from "./PrintWorkbookButton";
 
@@ -55,6 +56,7 @@ export default async function InstructorManualPage() {
         {COURSE_LESSONS.map((lesson, index) => {
           const agenda = INSTRUCTOR_AGENDA.find((a) => a.lessonId === lesson.id);
           const checkpoint = LESSON_CHECKS.find((check) => check.lessonId === lesson.id);
+          const guide = FACILITATOR_GUIDES.find((item) => item.lessonId === lesson.id);
           return (
             <article className="manual-lesson" id={"lesson-" + lesson.id} key={lesson.id}>
               <p className="eyebrow">Lesson {index + 1} · {lesson.plannedMinutes} planned minutes</p>
@@ -80,6 +82,35 @@ export default async function InstructorManualPage() {
                 <p><strong>Prompt:</strong> {lesson.exercise.prompt}</p>
                 <p><strong>Suggested response:</strong> {lesson.exercise.modelResponse}</p>
               </div>
+
+              <section className="manual-article-section facilitator-print-guide">
+                <h3>Facilitator practice workbook</h3>
+                <p><strong>Opening prompt:</strong> {guide?.warmup}</p>
+                <h4>Guided demonstration: {guide?.demonstration.title}</h4>
+                <p>{guide?.demonstration.setup}</p>
+                <ol>{guide?.demonstration.steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
+                <p><strong>Debrief:</strong> {guide?.demonstration.debrief}</p>
+                <h4>Two workplace role-plays</h4>
+                {guide?.roleplays.map((roleplay, i) => (
+                  <div className="manual-roleplay" key={roleplay.title}>
+                    <h4>{i + 1}. {roleplay.title}</h4>
+                    <p><strong>Roles:</strong> {roleplay.roles.join(" and ")}</p>
+                    <p><strong>Setup:</strong> {roleplay.scene}</p>
+                    <p><strong>Opening line:</strong> {roleplay.opening}</p>
+                    <p><strong>Escalation:</strong> {roleplay.escalation}</p>
+                    <p><strong>Facilitator response:</strong> {roleplay.modelResponse}</p>
+                    <strong>Debrief questions</strong>
+                    <ol>{roleplay.debriefQuestions.map((q, j) => <li key={j}>{q}</li>)}</ol>
+                  </div>
+                ))}
+                <h4>Correct three misunderstandings</h4>
+                <ol>{guide?.misconceptions.map((myth, i) => (
+                  <li key={i}>
+                    <strong>Claim:</strong> {myth.claim}
+                    <p><strong>Correction:</strong> {myth.correction}</p>
+                  </li>
+                ))}</ol>
+              </section>
 
               <section className="manual-article-section">
                 <h3>Formative lesson questions (reviewer key)</h3>
