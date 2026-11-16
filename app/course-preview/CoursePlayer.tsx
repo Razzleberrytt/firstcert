@@ -11,6 +11,7 @@ import type { PracticeAttempt } from "../../lib/course/practice-session";
 import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
 import LessonPracticeWorkbook from "./LessonPracticeWorkbook";
 import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
+import { buildPracticeReview, unansweredPracticePositions } from "../../lib/course/practice-review";
 
 // New local-only preview checkpoint version intentionally does not inherit
 // prior click-through review flags as completed formative activities.
@@ -37,9 +38,10 @@ export default function CoursePlayer() {
   const activeLesson = COURSE_LESSONS.find((lesson) => lesson.id === selectedId);
   const lessonIndex = COURSE_LESSONS.findIndex((lesson) => lesson.id === selectedId);
   const complete = completed.length === COURSE_LESSONS.length;
-  const completedAnswers = PRACTICE_QUESTIONS.filter(
-    (question) => Number.isInteger(answers[question.id]),
-  ).length;
+  const unansweredPositions = unansweredPracticePositions(answers);
+  const completedAnswers = PRACTICE_QUESTIONS.length - unansweredPositions.length;
+  // Never show answer-key remediation until a server-confirmed practice receipt.
+  const review = feedback && latestResult ? buildPracticeReview(answers) : null;
 
   useEffect(() => {
     // Restore after hydration, not synchronously inside an effect body.
@@ -295,6 +297,20 @@ export default function CoursePlayer() {
                     <span>{completedAnswers} answered</span>
                   </div>
                   <progress value={completedAnswers} max={PRACTICE_QUESTIONS.length} aria-label="Practice questions answered" />
+                  <details className="course-question-jump">
+                    <summary>Jump to any question · {unansweredPositions.length} unanswered</summary>
+                    <div className="course-question-jump-grid" aria-label="Practice question navigation">
+                      {PRACTICE_QUESTIONS.map((question, index) => {
+                        const answered = !unansweredPositions.includes(index);
+                        return <button type="button" key={question.id}
+                          className={"course-question-jump-item" + (answered ? " answered" : "")}
+                          aria-label={"Question " + (index + 1) + (answered ? ", answered" : ", unanswered")}
+                          aria-current={index === questionIndex ? "step" : undefined}
+                          onClick={() => setQuestionIndex(index)}>{index + 1}</button>;
+                      })}
+                    </div>
+                    <p className="fine-print">Outlined items are unanswered. This is a navigation aid for the noncredit practice check.</p>
+                  </details>
                   <fieldset>
                     <legend>{currentQuestion.prompt}</legend>
                     {currentQuestion.options.map((option, index) => (
@@ -314,7 +330,7 @@ export default function CoursePlayer() {
                         onClick={submitPractice}>Grade practice check</button>}
                   </div>
                   {questionIndex === PRACTICE_QUESTIONS.length - 1 && completedAnswers < PRACTICE_QUESTIONS.length &&
-                    <p className="fine-print">Use Previous to answer any skipped questions before submitting.</p>}
+                    <p className="fine-print">Open “Jump to any question” above to answer skipped questions before submitting.</p>}
                 </div>
               )}
 
@@ -322,15 +338,48 @@ export default function CoursePlayer() {
                 <div className="course-results" role="status">
                   <h3>Practice score: {latestResult.percent}% ({latestResult.correct}/{latestResult.total})</h3>
                   <p>{latestResult.passed ? "You met the practice knowledge benchmark." : "Review the lessons and explanations below before another practice attempt."} No official completion credit is awarded.</p>
-                  <div className="course-review">
-                    {PRACTICE_QUESTIONS.map((question, i) => (
-                      <details key={question.id}>
-                        <summary>Question {i + 1}: {answers[question.id] === question.correctIndex ? "Correct" : "Review needed"} — {question.prompt}</summary>
-                        <p><strong>Correct answer:</strong> {question.options[question.correctIndex]}</p>
-                        <p>{question.explanation}</p>
-                      </details>
-                    ))}
-                  </div>
+                  {review?.ready && review.correct === latestResult.correct && review.total === latestResult.total ? (
+                    <>
+                      <section className="course-remediation" aria-labelledby="practice-remediation-title">
+                        <h4 id="practice-remediation-title">Your topic-by-topic learning review</h4>
+                        <p>{review.missed === 0 ?
+                          "All practice questions matched the suggested answers." :
+                          review.missed + " question(s) need review across the modules below."}
+                          {" "}These are noncredit study suggestions; only the server-confirmed receipt records a demo score.</p>
+                        <div className="course-remediation-grid">
+                          {review.lessons.map(lesson => (
+                            <article key={lesson.lessonId} className={lesson.needsReview ? "remediation-needed" : ""}>
+                              <h5>{lesson.title}</h5>
+                              <p>{lesson.correct}/{lesson.total} correct
+                                {lesson.needsReview ? " · Review this topic" : " · No mistakes"}</p>
+                              {lesson.needsReview && <p className="fine-print">
+                                Revisit question{lesson.missedQuestionIds.length === 1 ? "" : "s"} {lesson.missedQuestionIds.join(", ")}.
+                              </p>}
+                              <button type="button" className="course-secondary"
+                                onClick={() => { setSelectedId(lesson.lessonId); setError(""); }}>
+                                Review this lesson
+                              </button>
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                      <div className="course-review">
+                        <h4>Review each answer and its explanation</h4>
+                        {review.questions.map((item, i) => (
+                          <details key={item.id} defaultOpen={!item.correct}>
+                            <summary>Question {i + 1}: {item.correct ? "Correct" : "Review needed"} — {item.prompt}</summary>
+                            <p><strong>Your selected answer:</strong> {item.selectedAnswer}</p>
+                            {!item.correct && <p><strong>Preferred answer:</strong> {item.correctAnswer}</p>}
+                            <p>{item.explanation}</p>
+                          </details>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <p role="alert" className="form-message">The confirmed practice score and local answers
+                      could not be reconciled. Refresh the page to check the recorded practice attempt
+                      before proceeding; no official credit exists in this preview.</p>
+                  )}
                   <div className="course-actions">
                     <button type="button" className="course-secondary" onClick={() => { setExamStarted(false); setFeedback(false); }}>
                       View attempt history
