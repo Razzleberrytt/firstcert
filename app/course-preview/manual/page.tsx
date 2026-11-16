@@ -7,6 +7,7 @@ import { INSTRUCTOR_AGENDA, TOTAL_AGENDA_MINUTES } from "../../../lib/course/ins
 import { PRACTICE_QUESTIONS } from "../../../lib/course/practice-exam";
 import { LESSON_CHECKS } from "../../../lib/course/lesson-checks";
 import { FACILITATOR_GUIDES } from "../../../lib/course/facilitator-guides";
+import { ID_PRACTICE_CASES, ID_LAB_DATE, ageOnDate, expiredBeforeDate } from "../../../lib/course/id-practice";
 import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
 import PrintWorkbookButton from "./PrintWorkbookButton";
 
@@ -52,6 +53,7 @@ export default async function InstructorManualPage() {
           <ol>{COURSE_LESSONS.map((lesson, index) =>
             <li key={lesson.id}><a href={"#lesson-" + lesson.id}>{index + 1}. {lesson.title} — {lesson.plannedMinutes} planned minutes</a></li>)}
             <li><a href="#manual-questions">Practice questions and reviewer answer key</a></li>
+            <li><a href="#manual-idlab">Fictional ID practice scenario key</a></li>
           </ol>
         </section>
 
@@ -143,6 +145,35 @@ export default async function InstructorManualPage() {
               <ol type="A">{q.options.map((option, i) => <li key={i}>{option}</li>)}</ol>
               <p><strong>Reviewer key: {String.fromCharCode(65 + q.correctIndex)}.</strong> {q.explanation}</p>
             </li>)}</ol>
+        </section>
+
+        <section className="manual-lesson" id="manual-idlab">
+          <p className="eyebrow">Fictional ID practice — instructor key</p>
+          <h2>12 identification and service-safety decisions</h2>
+          <p><strong>TRAINING ONLY — NOT GOVERNMENT ID.</strong> These examples are synthetic,
+            not actual or legally recognized document templates. They do not establish which
+            forms of identification Tennessee currently accepts. Exercise date: {ID_LAB_DATE}.
+            Validate all real document policies with the appropriate authority.</p>
+          <ol className="manual-questions">{ID_PRACTICE_CASES.map((item) => (
+            <li key={item.id}>
+              <h3>{item.title}</h3>
+              {item.doc ? (
+                <p><strong>Fictional printed dates:</strong> DOB {item.doc.birthDate}
+                  {" "}(age arithmetic {ageOnDate(item.doc.birthDate, ID_LAB_DATE)}),
+                  expiry {item.doc.expirationDate}
+                  {" "}({expiredBeforeDate(item.doc.expirationDate, ID_LAB_DATE) ?
+                    "before exercise date" : "not yet passed"}).
+                  <strong> Observation:</strong> {item.doc.visualNote}</p>
+              ) : <p>There is no ID to examine in this scenario.</p>}
+              <p><strong>Scenario:</strong> {item.scene}</p>
+              <ol type="A">{item.choices.map((choice, index) =>
+                <li key={index}>{choice}</li>)}</ol>
+              <p><strong>Preferred action: {String.fromCharCode(65+item.preferred)}.</strong>
+                {" "}{item.choices[item.preferred]}</p>
+              <p><strong>Why:</strong> {item.feedback[item.preferred]}</p>
+              <p><strong>Teaching takeaway:</strong> {item.takeaway}</p>
+            </li>
+          ))}</ol>
         </section>
 
         <footer>
