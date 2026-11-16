@@ -85,3 +85,9 @@ The production HTTP smoke test verifies real `Origin` matching against the HTTP 
 ### Facilitator workbook (noncredit)
 
 The private lesson player and printable instructor manual now include **eight original guided demonstrations, 16 two-person restaurant role-play scripts, and 24 misconception/correction exercises**. Reviewer-only response drafts remain in component memory (not persisted or submitted). This is substantive editorial teaching material, not automatic additional qualifying minutes, authenticated instruction, or proof of state course approval.
+
+### Curriculum evidence audit (private, noncredit)
+
+The gated `/course-preview/audit` route computes a reproducible content inventory from the actual eight lessons, 24 formative checks, 40 practice questions, 16 role-plays and 12 decision-lab scenarios. A 14-topic editorial crosswalk links proposed topics to exact lesson section headings and associated bibliography links. Structural matches are not source validation or a complete official TABC requirements review. The report shows **eight release blockers**, all explicitly unresolved, and clearly distinguishes 230 **planned** agenda minutes from unverified instructional time.
+
+Reviewers can annotate each topic in browser-local storage and export a JSON copy containing the audit and review notes. No records are transmitted, no real learner data is collected and no approval can be asserted by changing a status. Requires the existing private session; missing configuration and unapproved access fail closed.

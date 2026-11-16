@@ -194,6 +194,7 @@ export default function CoursePlayer() {
         <div className="course-intro-links">
           <Link className="course-manual-link" href="/course-preview/manual">Open printable instructor manual →</Link>
           <Link className="course-manual-link" href="/course-preview/lab">Practice 12 interactive service scenarios →</Link>
+          <Link className="course-manual-link" href="/course-preview/audit">Open curriculum evidence audit →</Link>
         </div>
         <div className="course-warning" role="note">
           <strong>Non-credit draft: not TABC-approved.</strong> This private studio does not enroll students, verify identity or instruction time,
