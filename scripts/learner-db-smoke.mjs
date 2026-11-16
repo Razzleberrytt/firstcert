@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+
+/**
+ * Disposable PostgreSQL-only contract test.
+ * Runs ONLY against an isolated test database; deliberately refuses an
+ * unsafely named target even if someone sets production credentials.
+ * This does not apply a Supabase migration, create learner accounts or
+ * establish regulatory approval.
+ */
+const db = process.env.PGDATABASE;
+const host = process.env.PGHOST;
+if (process.env.FIRSTCERT_ALLOW_DISPOSABLE_DB_CONTRACT !== "yes" ||
+    db !== "firstcert_contract" ||
+    !["127.0.0.1", "localhost"].includes(host) ||
+    process.env.PGUSER !== "postgres" ||
+    !process.env.PGPASSWORD) {
+  throw new Error("Refusing database smoke outside explicitly configured local disposable firstcert_contract database");
+}
+
+function psql(args, label, expectedSuccess = true) {
+  const result = spawnSync("psql", [
+    "-X", "--no-psqlrc", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", ...args,
+  ], { encoding: "utf8", env: process.env, timeout: 15000, maxBuffer: 2 * 1024 * 1024 });
+  if (result.error) throw result.error;
+  if (expectedSuccess && result.status !== 0) {
+    throw new Error(label + " failed: " + (result.stderr || result.stdout));
+  }
+  if (!expectedSuccess && result.status === 0) {
+    throw new Error(label + " unexpectedly succeeded");
+  }
+  return { out: result.stdout.trim(), err: result.stderr.trim() };
+}
+function query(sql, label = sql) {
+  return psql(["-c", sql], label).out;
+}
+function reject(sql, label) {
+  const result = psql(["-c", sql], label, false);
+  assert.match(result.err, /ERROR:|FATAL:/, label + " should fail at the database, not in a shell");
+}
+function expect(sql, expected, label) {
+  assert.equal(query(sql, label).split("\n").at(-1), String(expected), label);
+}
+
+console.log("Checking disposable PostgreSQL service...");
+expect("select current_database()", "firstcert_contract", "test database identity");
+expect("select current_user", "postgres", "test superuser identity");
+
+psql(["-f", "tests/fixtures/learner-db-bootstrap.sql"], "synthetic Auth and role bootstrap");
+psql(["-f", "design/learner-storage-draft.sql"], "unapplied private learner schema design");
+console.log("PASS: private schema SQL executes in PostgreSQL");
+
+// Reject silent schema drifts, inadvertent public exposure and client grants.
+expect(`select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='firstcert_private' and c.relkind in ('r','p')`, 8, "eight private learner tables");
+expect(`select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname='firstcert_private' and c.relkind in ('r','p') and c.relrowsecurity`, 8, "RLS on all eight tables");
+expect("select count(*) from pg_policies where schemaname='firstcert_private'", 0, "no client RLS policies");
+expect("select has_schema_privilege('anon','firstcert_private','USAGE')", "f", "anonymous schema access revoked");
+expect("select has_schema_privilege('authenticated','firstcert_private','USAGE')", "f", "authenticated schema access revoked");
+for (const role of ["anon", "authenticated"]) {
+  expect(`select count(*) from information_schema.role_table_grants
+    where grantee='${role}' and table_schema='firstcert_private'`, 0, role + " table grants absent");
+  expect(`select has_table_privilege('${role}', 'firstcert_private.course_versions','SELECT')`, "f", role + " direct select forbidden");
+  expect(`select has_sequence_privilege('${role}','firstcert_private.audit_events_id_seq','USAGE')`, "f", role + " sequence access forbidden");
+  reject(`set role ${role}; select * from firstcert_private.course_versions`, role + " direct SQL denied");
+}
+console.log("PASS: RLS, private schema, no exposed client grants/policies or sequence access");
+
+// All identifiers are made-up fixtures. They are not connected to any real person.
+const digest = "repeat('a',64)";
+const user = "'00000000-0000-4000-8000-000000000001'";
+const enrollment = "'10000000-0000-4000-8000-000000000001'";
+reject(`insert into firstcert_private.course_versions(id,content_digest_sha256,state)
+  values('bad-authorization',${digest},'authorized')`, "program approval requires documentary fields");
+reject(`insert into firstcert_private.course_versions(id,content_digest_sha256,state)
+  values('bad-digest','invalid','draft')`, "content digests must be SHA256");
+query(`insert into firstcert_private.course_versions(id,content_digest_sha256,state)
+  values('ci-draft',${digest},'draft')`);
+query(`insert into firstcert_private.learner_accounts(user_id) values(${user})`);
+reject(`insert into firstcert_private.learner_accounts(user_id)
+  values('00000000-0000-4000-8000-000000000099')`, "orphan learner Auth FK blocked");
+query(`insert into firstcert_private.enrollments(id,learner_id,course_version)
+  values(${enrollment},${user},'ci-draft')`);
+reject(`update firstcert_private.enrollments set state='course_completion_verified'
+  where id=${enrollment}`, "unverified course completion blocked");
+reject(`update firstcert_private.enrollments set verified_completion_at=now()
+  where id=${enrollment}`, "verified completion fields cannot be partially set");
+reject(`insert into firstcert_private.enrollments(learner_id,course_version)
+  values('00000000-0000-4000-8000-000000000002','missing-version')`, "course version FK must exist");
+
+query(`insert into firstcert_private.lesson_reviews(enrollment_id,lesson_id,source)
+  values(${enrollment},'responsibility','verified_server_session')`);
+reject(`insert into firstcert_private.lesson_reviews(enrollment_id,lesson_id,source)
+  values(${enrollment},'responsibility','authorized_instructor')`, "duplicate lesson review rejected");
+reject(`insert into firstcert_private.lesson_reviews(enrollment_id,lesson_id,source)
+  values(${enrollment},'bad lesson id','verified_server_session')`, "lesson identifier validation");
+
+query(`insert into firstcert_private.instruction_events(enrollment_id,event_type,evidence_source,metadata)
+  values(${enrollment},'activity_acknowledged','trusted_server','{}')`);
+reject(`insert into firstcert_private.instruction_events(enrollment_id,event_type,evidence_source,metadata)
+  values(${enrollment},'session_started','trusted_server','[]')`, "metadata must be object");
+reject(`insert into firstcert_private.instruction_events(enrollment_id,event_type,evidence_source,evidence_digest_sha256)
+  values(${enrollment},'session_ended','trusted_server','broken')`, "event SHA digest validation");
+
+query(`insert into firstcert_private.exam_attempts(enrollment_id,attempt_no,exam_blueprint_digest_sha256)
+  values(${enrollment},1,${digest})`);
+reject(`insert into firstcert_private.exam_attempts(enrollment_id,attempt_no,exam_blueprint_digest_sha256)
+  values(${enrollment},3,${digest})`, "attempt limit 1–2");
+reject(`insert into firstcert_private.exam_attempts(enrollment_id,attempt_no,exam_blueprint_digest_sha256)
+  values(${enrollment},1,${digest})`, "duplicate attempt number");
+reject(`update firstcert_private.exam_attempts set state='graded' where enrollment_id=${enrollment}`,
+  "graded requires submitted/graded evidence");
+
+query(`insert into firstcert_private.provider_reporting(enrollment_id) values(${enrollment})`);
+reject(`update firstcert_private.provider_reporting set state='accepted' where enrollment_id=${enrollment}`,
+  "accepted roster requires transmission, date and state receipt");
+reject(`update firstcert_private.provider_reporting set state='transmitted' where enrollment_id=${enrollment}`,
+  "roster transmitted requires timestamp");
+
+query(`insert into firstcert_private.audit_events(enrollment_id,action,event_data)
+  values(${enrollment},'ci_smoke_event','{}')`);
+reject(`insert into firstcert_private.audit_events(enrollment_id,action,event_data)
+  values(${enrollment},'x','{}')`, "audit action validation");
+expect("select count(*) from firstcert_private.enrollments", 1, "synthetic enrollment is not claimed complete");
+expect("select state from firstcert_private.course_versions where id='ci-draft'", "draft", "course not authorized");
+console.log("PASS: synthetic FK, lifecycle, attempt, receipt and metadata constraints");
+
+// With no schema privileges, anon/authenticated cannot reach these records.
+// Grant a distinct disposable role SELECT/INSERT to prove RLS still denies
+// reads and inserts even when a direct table grant was mistakenly added.
+query("grant usage on schema firstcert_private to rls_probe");
+query("grant select, insert on firstcert_private.course_versions to rls_probe");
+expect("set role rls_probe; select count(*) from firstcert_private.course_versions", 0,
+  "RLS hides synthetic course version from a table-granted non-bypass role");
+reject(`set role rls_probe; insert into firstcert_private.course_versions
+  (id,content_digest_sha256,state) values('probe-insert',${digest},'draft')`,
+  "RLS denies non-privileged insert");
+expect("select count(*) from firstcert_private.course_versions", 1, "unauthorized insert did not persist");
+console.log("PASS: runtime RLS denies table-granted non-bypass role");
+
+console.log("SUCCESS: disposable Postgres learner schema contract (NO live database, official learners or approval)");
