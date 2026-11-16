@@ -1,6 +1,6 @@
 id,title,phase,state,estimate_hours,dependencies,done_when,blocked_by
 FC-001,Create starter repo architecture and task system,0-1,done,2,none,Scaffold and docs merged with structural test,none
-FC-002,Confirm CI dependency lock and reproducibility,0-1,ready,2,FC-001,Lockfile committed and clean install CI passes,none
+FC-002,Confirm CI dependency lock and reproducibility,0-1,done,2,FC-001,Lockfile committed and clean install CI passes,none
 FC-003,Index verified Spec v2.0 requirements and evidence,0-1,ready,3,FC-001,Traceability table published with sources and no invented claims,none
 FC-004,Log 18 TABC questions and decision impacts,0-1,ready,2,FC-003,Single question register and follow-up criteria documented,TABC written response
 FC-005,Run demand-validation competitor and pricing study,0-1,ready,4,FC-001,Document evidence and numeric go or no-go thresholds,none
