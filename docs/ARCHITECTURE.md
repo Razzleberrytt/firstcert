@@ -2,7 +2,8 @@
 
 ## Today: pre-approval app and separately gated reviewer studio
 - Next.js 16+ App Router, TypeScript strict, React.
-- Existing server-only employer research Airtable integration, disabled pending deployed configuration.\n- Private course studio: environment-disabled by default, password + signed httpOnly preview cookie when explicitly configured; local lesson reviews plus server-calculated practice scores in session-bound signed cookies. This is **not production learner authentication** and has no student records, payment, certificate or reporting.
+- Existing server-only employer research Airtable integration, disabled pending deployed configuration.
+- Private course studio: environment-disabled by default, password + signed httpOnly preview cookie when explicitly configured; local lesson reviews plus server-calculated practice scores in session-bound signed cookies. This is **not production learner authentication** and has no student records, payment, certificate or reporting.
 - Public page is explicitly pre-launch and set `noindex` during private preparation.
 - One process / one repository. No unnecessary service mesh.
 
@@ -29,7 +30,7 @@ Possible future layers **after** approval:
 Hosting, DB, auth, payment processor, event schema, delivery and reporting interface, TABC-specific flows, backup/retention, accessibility testing regime, incident-response and approved course requirements.
 
 ## Security and quality baseline
-No production personal data until privacy and threat model review. Secrets stay server-side. CI checks TypeScript, lint, unit/safety checks and production build. Dependency lockfile and reproducible installation are **an initial card**, not yet delivered by this commit.
+No production personal data until privacy and threat model review. Secrets stay server-side. CI checks TypeScript, lint, unit/safety checks and production build. The npm dependency lockfile is committed. CI uses `npm ci` on Node 22 to fail if the lockfile and manifest drift; this controls dependency resolution but does not replace security auditing, patch reviews or runtime testing.
 
 ## Minimal deployment gate
 A passing build does **not** mean regulatory approval. This starter may only be previewed as pre-launch information.
