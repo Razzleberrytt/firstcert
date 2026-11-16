@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
+import { courseEditorialAudit } from "../../../lib/course/editorial-audit";
+import EditorialReviewWorksheet from "./EditorialReviewWorksheet";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Private Curriculum Audit | FirstCert",
+  robots: { index: false, follow: false },
+};
+
+export default async function CourseEditorialAuditPage() {
+  if (!coursePreviewReady()) notFound();
+  const token = (await cookies()).get(PREVIEW_COOKIE_NAME)?.value;
+  if (!validPreviewSession(token)) notFound();
+
+  const audit = courseEditorialAudit();
+  return (
+    <main className="page course-page editorial-audit">
+      <div className="container">
+        <header className="brandbar">
+          <Link className="brand brandlink" href="/">First<span>Cert</span></Link>
+          <span className="status">Private editorial review · No course credit</span>
+        </header>
+        <section className="course-intro">
+          <p className="eyebrow">Draft curriculum v{audit.version}</p>
+          <h1>Course editorial audit</h1>
+          <p className="lead">Inspectable lesson inventory and topic crosswalk. This is a reviewer aid,
+            not an assertion that Tennessee has approved any part of the course.</p>
+          <Link className="course-manual-link" href="/course-preview">← Return to private course</Link>
+          <div className="course-warning" role="note">
+            <strong>Not TABC approved — regulatory and instructional verification are unresolved.</strong>
+            Planned classroom minutes are an editorial allocation, not actual supervised attendance.
+            A topic mapped to a section does not prove that the source supports every claim or
+            that the lesson satisfies Tennessee rules. An independent reviewer must check each source.
+          </div>
+        </section>
+
+        <section aria-labelledby="editorial-audit-stats">
+          <h2 id="editorial-audit-stats">Draft content inventory</h2>
+          <div className="audit-stat-grid">
+            <div><strong>{audit.metrics.lessonCount}</strong><span>Draft lessons</span></div>
+            <div><strong>{audit.metrics.teachingSectionCount}</strong><span>Teaching sections</span></div>
+            <div><strong>{audit.metrics.coreWrittenWords.toLocaleString()}</strong><span>Core instructional words</span></div>
+            <div><strong>{audit.metrics.knowledgeCheckCount}</strong><span>Formative questions</span></div>
+            <div><strong>{audit.metrics.practiceQuestionCount}</strong><span>Noncredit practice questions</span></div>
+            <div><strong>{audit.metrics.facilitatorRoleplays}</strong><span>Facilitator role-plays</span></div>
+            <div><strong>{audit.metrics.decisionLabCases}</strong><span>Decision-lab cases</span></div>
+            <div><strong>{audit.metrics.crosswalkMapped}/{audit.metrics.crosswalkTotal}</strong><span>Section references found</span></div>
+          </div>
+          <p className="fine-print">Planned instructor agenda: {audit.plannedAgendaMinutes} minutes.
+            <strong> Verified instructional minutes: none.</strong> A rough silent-reading estimate
+            cannot substitute for a real observed class, self-paced accessibility testing or TABC approval.</p>
+          {audit.structuralAlerts.length > 0 &&
+            <div className="course-warning" role="alert"><strong>Structural alerts:</strong>
+              <ul>{audit.structuralAlerts.map(alert => <li key={alert}>{alert}</li>)}</ul>
+            </div>}
+          <div className="audit-table-scroll">
+            <table className="audit-table">
+              <caption>Draft module coverage and planned time — no training time verified</caption>
+              <thead><tr>
+                <th scope="col">Module</th><th scope="col">Planned min</th>
+                <th scope="col">Written words</th><th scope="col">Core silent read est.</th>
+                <th scope="col">Sections</th><th scope="col">Activities</th><th scope="col">Citations</th>
+              </tr></thead>
+              <tbody>{audit.inventory.map(unit => <tr key={unit.lessonId}>
+                <th scope="row">{unit.title}</th>
+                <td>{unit.plannedMinutes}</td><td>{unit.coreWrittenWords}</td>
+                <td>{unit.estimatedSilentReadingMinutes} min</td><td>{unit.teachingSections}</td>
+                <td>{unit.roleplays} role-plays, {unit.knowledgeChecks} checks, {unit.decisionLabCases} lab cases</td>
+                <td>{unit.sourceCount} source links</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+          <p className="fine-print">Silent-reading estimate assumes 180 words/minute for core lesson text only.
+            It excludes role-plays, feedback, instructor teaching and discussion; it is not a quality score.</p>
+        </section>
+
+        <section aria-labelledby="editorial-audit-crosswalk">
+          <h2 id="editorial-audit-crosswalk">Topic-to-lesson crosswalk</h2>
+          <p>Each row identifies actual section headings and their associated lesson bibliography.
+            These are <strong>editorial pointers only</strong>, not a legal compliance opinion.
+            Every topic remains unverified by TABC.</p>
+          <div className="audit-table-scroll">
+            <table className="audit-table">
+              <thead><tr><th scope="col">Draft topic</th><th scope="col">Evidence pointers</th><th scope="col">Editorial state</th></tr></thead>
+              <tbody>{audit.crosswalk.map(item => <tr key={item.id}>
+                <th scope="row"><span>{item.topic}</span><small>{item.group}</small></th>
+                <td><ul>{item.anchors.map(anchor =>
+                  <li key={anchor.lessonId + anchor.heading}>
+                    <strong>{anchor.title || anchor.lessonId}:</strong> {anchor.heading}
+                    {anchor.found ? "" : " — missing section"}
+                    {anchor.sourceUrls.length > 0 && <div className="audit-citations">
+                      {anchor.sourceUrls.map((url,index) =>
+                        <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                          Lesson source {index+1}</a>)}
+                    </div>}
+                  </li>)}</ul></td>
+                <td>{item.mapped ? "Mapped, unverified" : "Broken section reference"}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="editorial-audit-blockers">
+          <h2 id="editorial-audit-blockers">Non-negotiable approval blockers</h2>
+          <p>These are open requirements. Neither a complete source crosswalk nor the contents
+            of this page clears any regulatory or commercial release gate.</p>
+          <ol className="audit-blockers">{audit.blockers.map(item =>
+            <li key={item.title}>
+              <h3>{item.gate} — {item.title}</h3>
+              <p>{item.detail}</p>
+              <strong>Unresolved</strong>
+            </li>)}</ol>
+        </section>
+
+        <EditorialReviewWorksheet audit={audit} />
+
+        <footer className="course-footer">
+          <p>FirstCert · Private reviewer-only material. No learner authentication, official attendance,
+            TABC-accredited examination, certification, state permit, or commercial enrollment is provided.</p>
+        </footer>
+      </div>
+    </main>
+  );
+}
