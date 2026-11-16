@@ -9,6 +9,7 @@ import {
 } from "../../lib/course/preview-auth";
 import PreviewGate from "./PreviewGate";
 import CoursePlayer from "./CoursePlayer";
+import PreviewSignOut from "./PreviewSignOut";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default async function CoursePreviewPage() {
           <Link className="brand brandlink" href="/">First<span>Cert</span></Link>
           <span className="status">Private non-credit preview</span>
         </header>
+        {unlocked && <PreviewSignOut />}
         {unlocked ? <CoursePlayer /> : <PreviewGate />}
       </div>
     </main>
