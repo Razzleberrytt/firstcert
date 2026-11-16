@@ -44,7 +44,8 @@ export default function EditorialReviewWorksheet({ audit }: { audit: Audit }) {
           const candidate = json as Record<string, unknown>;
           const restored: ReviewState = {};
           for (const topic of audit.crosswalk) {
-            if (validEntry(candidate[topic.id])) restored[topic.id] = candidate[topic.id];
+            const value = candidate[topic.id];
+            if (validEntry(value)) restored[topic.id] = value;
           }
           setEntries(restored);
         }
