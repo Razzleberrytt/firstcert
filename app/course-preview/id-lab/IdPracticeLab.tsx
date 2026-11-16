@@ -120,7 +120,7 @@ export default function IdPracticeLab() {
               </div>
             ) : (
               <div className="id-lab-no-card"><strong>No document presented.</strong>
-                Only the fictional guest's statements are available in this case.</div>
+                Only the fictional guest&apos;s statements are available in this case.</div>
             )}
             <section className="course-exercise">
               <h3>Restaurant situation</h3>
