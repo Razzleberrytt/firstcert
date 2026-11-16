@@ -44,3 +44,7 @@ Future production course needs a separately reviewed threat model, auth/identity
 ## Future production learner data — contract drafted, not deployed
 
 The new [learner contract](../design/LEARNER-CONTRACT.md) describes a deny-by-default private Postgres schema and tested pure state transitions for authentic learner enrollment, attendance evidence, qualifying exams, independent signoff and provider roster receipts. The SQL is **unapplied** and no database, Supabase Auth, learner account, or real course-progress record exists. The preview practice grades remain a separate noncredit cookie-only demonstration.
+
+## Internal editorial review and evidence crosswalk
+
+The private [editorial audit](../app/course-preview/audit/page.tsx) derives an inspectable 14-topic section-to-source pointer matrix and content inventory from versioned lesson files; reviewer notes are optional browser-local JSON exports. This is not an official curriculum approval dossier or an independent validation of legal/source accuracy. Eight unresolved gates are displayed with no mechanism to mark them state-approved. Preview-only, no persistent learner data.
