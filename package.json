@@ -13,6 +13,7 @@
     "smoke:course": "node scripts/course-http-smoke.mjs"
   },
   "dependencies": {
+    "jose": "6.2.16",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
