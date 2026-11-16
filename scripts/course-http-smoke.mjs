@@ -163,7 +163,7 @@ async function gatedCourseSmoke() {
     assert.equal(authorized.status, 200);
     assert.match(authorized.headers.get("set-cookie") || "", /HttpOnly/i);
     const auth = sessionCookie(authorized);
-    assert.match(auth, /^firstcert_course_preview=\\d{13}\\.[0-9a-f]{32}\\.[0-9a-f]{64}$/);
+    assert.match(auth, /^firstcert_course_preview=\d{13}\.[0-9a-f]{32}\.[0-9a-f]{64}$/);
 
     const secondLogin = await request(base, "/api/course-preview/session", {
       method: "POST", headers: jsonHeaders, body: JSON.stringify({ password: PREVIEW_PASSWORD }),
@@ -271,11 +271,11 @@ async function gatedCourseSmoke() {
       method: "DELETE", headers: { Origin: base, Cookie: auth + "; " + attempt2 },
     });
     assert.equal(signout.status, 200);
-    const clearedCookies = signout.headers.getSetCookie().join("\\n");
+    const clearedCookies = signout.headers.getSetCookie().join(" | ");
     assert.match(clearedCookies, /firstcert_course_preview=/);
     assert.match(clearedCookies, /firstcert_practice_demo=/);
-    assert.match(clearedCookies, /Path=\\/course-preview(?:;|$)/i);
-    assert.match(clearedCookies, /Path=\\/course-preview\\/api\\/practice(?:;|$)/i);
+    assert.ok(clearedCookies.toLowerCase().includes("path=/course-preview;"));
+    assert.ok(clearedCookies.toLowerCase().includes("path=/course-preview/api/practice;"));
     assert.equal((clearedCookies.match(/Max-Age=0/gi) || []).length, 2);
     assert.equal((clearedCookies.match(/HttpOnly/gi) || []).length, 2);
     assert.equal((await request(base, "/course-preview/manual")).status, 404);
