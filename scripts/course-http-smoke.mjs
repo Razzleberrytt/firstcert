@@ -106,7 +106,7 @@ async function disabledGateSmoke() {
   const { child, base } = await startServer(false);
   try {
     for (const path of [
-      "/course-preview", "/course-preview/manual", "/course-preview/lab", "/course-preview/audit",
+      "/course-preview", "/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal",
       "/course-preview/api/practice",
     ]) {
       const response = await request(base, path);
@@ -133,7 +133,7 @@ async function gatedCourseSmoke() {
     assert.match(lockedHtml, /Private course studio/i);
     assert.doesNotMatch(lockedHtml, /40-question practice knowledge check/i);
 
-    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit"]) {
+    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal"]) {
       assert.equal((await request(base, path)).status, 404, "unlocked? " + path);
     }
     assert.equal((await request(base, "/course-preview/api/practice")).status, 401);
@@ -163,7 +163,7 @@ async function gatedCourseSmoke() {
     const player = await request(base, "/course-preview", { headers: { Cookie: auth } });
     assert.equal(player.status, 200);
     assert.match(await player.text(), /Tennessee responsible alcohol service/i);
-    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit"]) {
+    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal"]) {
       assert.equal((await request(base, path, { headers: { Cookie: auth } })).status, 200, path);
     }
 
@@ -173,6 +173,12 @@ async function gatedCourseSmoke() {
     assert.match(auditHtml, /Course editorial audit/i);
     assert.match(auditHtml, /Not TABC approved/i);
     assert.match(auditHtml, /Topic-to-lesson crosswalk/i);
+
+    const rehearsalPage = await request(base, "/course-preview/rehearsal", { headers: { Cookie: auth } });
+    assert.equal(rehearsalPage.status, 200);
+    const rehearsalHtml = await rehearsalPage.text();
+    assert.match(rehearsalHtml, /Facilitator rehearsal timer/i);
+    assert.match(rehearsalHtml, /not a state-recognized attendance system/i);
 
     const firstState = await request(base, "/course-preview/api/practice", {
       headers: { Cookie: auth },
