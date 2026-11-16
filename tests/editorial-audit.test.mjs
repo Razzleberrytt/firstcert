@@ -8,15 +8,15 @@ function load(path, imports = {}) {
   const compiled = ts.transpileModule(read(path), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
-  const module = { exports: {} };
+  const loadedModule = { exports: {} };
   new Function("require", "module", "exports", compiled)(
     (name) => {
       if (!Object.hasOwn(imports, name)) throw Error("Unexpected TypeScript import: " + name);
       return imports[name];
     },
-    module, module.exports,
+    loadedModule, loadedModule.exports,
   );
-  return module.exports;
+  return loadedModule.exports;
 }
 const curriculum = load("lib/course/curriculum.ts");
 const agenda = load("lib/course/instructor-agenda.ts", { "./curriculum": curriculum });
