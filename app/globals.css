@@ -307,3 +307,24 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .audit-review-item textarea { min-height: 88px; resize: vertical; }
 .audit-review-item select:focus-visible, .audit-review-item textarea:focus-visible { outline: 3px solid #167d7b; outline-offset: 2px; }
 @media print { .audit-review-worksheet, .audit-review-item { break-inside: avoid; } .audit-table-scroll { overflow: visible; } .audit-table { min-width: auto; font-size: 8pt; } .audit-table td, .audit-table th { padding: 5pt; } }
+
+/* Internal instructor rehearsal: browser stopwatch, not certified attendance */
+.rehearsal-page section { margin-bottom: 26px; }
+.rehearsal-overview { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; margin: 16px 0; }
+.rehearsal-overview > div { display: flex; flex-direction: column; gap: 7px; background: #f0f6f4; border: 1px solid #cde0d9; border-radius: 11px; padding: 16px; }
+.rehearsal-overview strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.rehearsal-overview span { font-size: .87rem; line-height: 1.35; }
+.rehearsal-page progress { width: 100%; height: 14px; accent-color: #147d7a; }
+.rehearsal-editor { border: 1px solid #c8d9d6; border-radius: 13px; padding: clamp(17px, 3vw, 25px); background: #fff; }
+.rehearsal-editor label { display: block; font-weight: 650; margin: 16px 0 7px; }
+.rehearsal-editor select, .rehearsal-editor textarea { display: block; width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #9fb3ae; color: inherit; background: #fff; font: inherit; }
+.rehearsal-editor textarea { min-height: 100px; resize: vertical; }
+.rehearsal-editor select:focus-visible, .rehearsal-editor textarea:focus-visible { outline: 3px solid #247c7c; outline-offset: 2px; }
+.rehearsal-plan { margin: 20px 0; background: #f4f7f3; border: 1px solid #d6e2d8; padding: 17px; border-radius: 10px; }
+.rehearsal-plan p { line-height: 1.65; }
+.rehearsal-clock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 22px; border: 1px solid #afd3d1; border-radius: 10px; background: #edf8f6; }
+.rehearsal-clock strong { font-variant-numeric: tabular-nums; font-size: clamp(2rem, 7vw, 3.7rem); line-height: 1.1; letter-spacing: .02em; }
+.rehearsal-clock span { font-size: .9rem; text-align: center; }
+.rehearsal-saved { padding: 13px; border-left: 3px solid #167d7a; background: #edf7f4; }
+.rehearsal-page .course-actions { margin-top: 17px; }
+@media print { .rehearsal-clock { break-inside: avoid; } .rehearsal-editor textarea, .rehearsal-editor button { display: none; } }

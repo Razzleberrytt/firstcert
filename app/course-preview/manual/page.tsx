@@ -27,6 +27,7 @@ export default async function InstructorManualPage() {
         <div className="course-manual-toolbar">
           <Link href="/course-preview">← Back to course studio</Link>
           <Link href="/course-preview/audit">Open editorial audit</Link>
+          <Link href="/course-preview/rehearsal">Rehearse the agenda</Link>
           <PrintWorkbookButton />
         </div>
         <header className="course-manual-cover">
