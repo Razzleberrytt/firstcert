@@ -109,7 +109,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
         ],
         "scene": "A guest has consumed two strong cocktails rapidly and believes a meal means another round is automatically safe.",
         "opening": "I just ate, so the alcohol is canceled out. Bring another double.",
-        "escalation": "The guest starts speaking more slowly and drops a menu.",
+        "escalation": "The guest begins speaking more slowly, drops a menu on the floor and requests another drink.",
         "modelResponse": "Avoid estimating BAC or shaming the guest. Explain that a meal does not undo alcohol already consumed; pause further service, describe observations to the manager and offer nonalcoholic options.",
         "debriefQuestions": [
           "Which observed facts matter more than the guest's confidence?",
@@ -124,10 +124,10 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
         ],
         "scene": "A guest arrives from an event, says they had several drinks, and requests another one immediately.",
         "opening": "You haven't served me anything yet, so I should be fine.",
-        "escalation": "The guest sways while reaching for a bar stool.",
+        "escalation": "The guest sways while reaching for a bar stool and asks the bartender to serve immediately.",
         "modelResponse": "Assess the guest's present behavior and disclosed earlier drinking; do not treat zero drinks on this venue's receipt as a clean safety baseline. Consult management and decline or pause service when unsafe.",
         "debriefQuestions": [
-          "Why is the current tab incomplete evidence?",
+          "Why is the current restaurant tab incomplete evidence of alcohol the guest may already have consumed?",
           "What specific observations could be documented without guessing a BAC?"
         ]
       }
@@ -135,7 +135,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
     "misconceptions": [
       {
         "claim": "Two cocktails always equal two standard drinks.",
-        "correction": "The amount of ethanol depends on the volume and proof of each pour."
+        "correction": "The amount of ethanol depends on the volume and proof of each pour, which can vary widely between cocktails."
       },
       {
         "claim": "Coffee, food or a cold shower removes alcohol from the bloodstream immediately.",
@@ -229,7 +229,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
         ],
         "scene": "A guest presents a high-resolution phone image of a license and insists a friend can confirm the guest's age.",
         "opening": "My real wallet was stolen. This picture is clearer than the plastic.",
-        "escalation": "The guest asks the server to make a one-time exception.",
+        "escalation": "The guest asks the server to make a one-time exception even though the original document is unavailable.",
         "modelResponse": "Explain that a photograph and companion reassurance are not automatically acceptable identification. Apply the actual approved document policy and seek management guidance; offer nonalcoholic service if age cannot be verified.",
         "debriefQuestions": [
           "Why doesn't a high-quality image automatically establish an acceptable ID?",
@@ -292,7 +292,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
         "escalation": "The server must make a decision before there is any venue-specific order history.",
         "modelResponse": "Pause the order, state neutral observations to management and apply responsible-service policies based on the whole situation. Offer safer alternatives as appropriate; do not rely on 'first drink here' as proof of fitness for service.",
         "debriefQuestions": [
-          "What counts as a useful baseline on arrival?",
+          "What observable behaviors and arrival details count as a useful baseline before service starts?",
           "Which facts would you share discretely with the manager?"
         ]
       },
@@ -304,7 +304,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
         ],
         "scene": "A guest who has been refused service moves tables. The outgoing server is leaving before the incoming bartender arrives.",
         "opening": "Table seven moved to the bar. Are we starting them fresh?",
-        "escalation": "No one else heard the first refusal.",
+        "escalation": "No one else heard the initial refusal, and the arriving bartender is preparing a new round.",
         "modelResponse": "Communicate the observed signs, the precise refusal and who was informed, using a clear and discreet handoff. Confirm that the manager and next bartender know the existing safety concern.",
         "debriefQuestions": [
           "Why is a partial or gossip-based note unreliable?",
@@ -349,7 +349,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
         ],
         "scene": "A familiar patron claims special treatment and asks staff to ignore an earlier refusal.",
         "opening": "I'm here every week. My usual bartender would never say no.",
-        "escalation": "The customer raises their voice and demands an exception.",
+        "escalation": "The customer raises their voice, points at the server and insists the bar must make an exception.",
         "modelResponse": "Repeat a brief, respectful no-further-alcohol decision, offer a nonalcoholic option and call the manager. Avoid debating the customer's character or making a one-drink compromise.",
         "debriefQuestions": [
           "How does familiarity affect—not replace—service rules?",
@@ -363,11 +363,11 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
           "Server"
         ],
         "scene": "After an initial refusal, the customer threatens physical harm and moves toward staff.",
-        "opening": "Serve me now or you'll regret it.",
-        "escalation": "A credible physical threat is made.",
+        "opening": "Serve me right now or you'll regret it when I come around the bar.",
+        "escalation": "A credible physical threat is made as the guest steps toward the server and reaches across the bar.",
         "modelResponse": "Disengage, move to a safe location, alert security and management, and request emergency help if appropriate. Do not attempt to physically restrain or overpower the guest as a routine server response.",
         "debriefQuestions": [
-          "When should the conversation end?",
+          "At what point should the server stop discussing the decision and move to safety?",
           "What information does security or an emergency dispatcher need?"
         ]
       }
@@ -375,7 +375,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
     "misconceptions": [
       {
         "claim": "One last drink is acceptable if the customer promises not to drive.",
-        "correction": "A promise does not make an otherwise unsafe alcohol sale appropriate."
+        "correction": "A promise about future behavior does not make an otherwise unsafe alcohol sale appropriate or remove immediate risk."
       },
       {
         "claim": "Personal accusations are the strongest way to end a service dispute.",
@@ -499,7 +499,7 @@ export const FACILITATOR_GUIDES: readonly FacilitatorGuide[] = [
       },
       {
         "claim": "A service crisis can wait until the shift handoff or bill is finished.",
-        "correction": "Potentially life-threatening signs require immediate emergency response."
+        "correction": "Potentially life-threatening signs require immediate emergency response, even when routine service tasks remain unfinished."
       },
       {
         "claim": "Finishing all draft activities proves a learner served the proposed 230 minutes.",
