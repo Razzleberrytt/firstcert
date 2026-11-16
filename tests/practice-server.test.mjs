@@ -50,7 +50,7 @@ test("private grader validates every answer and uses server-owned scoring", () =
   const player = read("app/course-preview/CoursePlayer.tsx");
   assert.match(route, /coursePreviewReady\(\)/);
   assert.match(route, /validPreviewSession\(session\)/);
-  assert.match(route, /request\.headers\.get\("origin"\)/);
+  assert.match(route, /sameOriginRequest\(request\)/);
   assert.match(route, /Object\.keys\(received\)\.length !== PRACTICE_QUESTIONS\.length/);
   assert.match(route, /PRACTICE_QUESTIONS\.every/);
   assert.match(route, /scorePractice\(received as Record<string, number>\)/);
