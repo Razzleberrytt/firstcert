@@ -164,12 +164,12 @@ create or replace function firstcert_private.reject_evidence_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $firstcert_guard$
 begin
   raise exception 'FirstCert append-only evidence cannot be %: %', tg_op, tg_table_name
     using errcode = '55000';
 end;
-$;
+$firstcert_guard$;
 
 revoke all privileges on function firstcert_private.reject_evidence_mutation()
   from public, anon, authenticated;
