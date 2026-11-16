@@ -23,6 +23,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run smoke:course   # requires a successful production build
 ```
 
 ## Project map
@@ -72,3 +73,7 @@ A future learner lifecycle contract and private Postgres storage **draft** are t
 ### Formative lesson checks
 
 Each of the eight private draft lessons now includes **three original, self-correcting noncredit knowledge questions**. Reviewers must answer all three correctly before marking that lesson reviewed in their local preview; prior click-only preview progress does not automatically count. These are deliberately browser-visible teaching aids, not a secure examination or verified instruction/attendance. The protected instructor manual includes the prompts and reviewer answer key.
+
+### Private-course HTTP verification
+
+The project includes `npm run smoke:course` after `npm run build`. It launches a real production Next.js server twice on an ephemeral loopback port, first with the preview disabled and then with synthetic CI-only reviewer credentials. It verifies 404-by-default private routes, password/session gating, manual/decision-lab isolation, server-graded 40-question demonstration receipts, rejection of a third in-session attempt, and clearing demo attempts. It exercises **no official enrollment, payment, exams or TABC reporting** and writes no student data. GitHub CI runs it automatically.
