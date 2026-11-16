@@ -9,7 +9,7 @@ A modern, compliance-focused training platform. Initial focus: Tennessee alcohol
 Prerequisites: Node.js 22+ and npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -38,7 +38,7 @@ npm run build
 - `tasks/` — estimated completion cards, progress rules, and ordered backlog
 - `.github/ISSUE_TEMPLATE/task.md` — reusable GitHub task card
 - `tests/` — initial safety/scaffolding tests
-- `.github/workflows/ci.yml` — automated checks
+- `.github/workflows/ci.yml` — reproducible `npm ci` checks using the committed `package-lock.json`
 
 ## Governance
 
