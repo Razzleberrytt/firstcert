@@ -67,3 +67,11 @@ The state published May 2024 Chapter 0100-08 text says in **.02(7)** that succes
 ## Future learner platform staging
 
 The isolated `lib/learner/lifecycle.ts` and `design/learner-storage-draft.sql` prepare documented business rules for an approved enrollment system; neither is connected to the preview or applied to Supabase. See [learner contract](../design/LEARNER-CONTRACT.md). Only the current private noncredit studio is runnable with manually supplied preview credentials. No actual student identity or verified instructional time is stored.
+
+## Production HTTP regression test (automatic)
+
+After `npm run build`, run `npm run smoke:course`. The smoke tester uses only localhost, randomly selected ports and synthetic secrets. It starts the built production server with the private preview disabled, then restarts with controlled test credentials. It verifies the live HTTP status codes and cookie behavior for course, instructor manual, decision lab, login and server-side quiz endpoints. It grades real 40-answer payloads, rejects invalid answers and cross-origin submissions, rejects a third simulated attempt in the same signed session, and tests reset. This is a functional HTTP test, not an accessibility, browser UI, penetration or official training certification audit.
+
+## Reviewer write-endpoint CSRF/origin protection
+
+Reviewer login and private grading POST/DELETE now compare the browser `Origin` with the routed request `Host` instead of relying on `NextRequest.nextUrl.origin`, which may be normalized to an internal hostname. Plain HTTP is accepted only for loopback development; external requests must use HTTPS. Optionally set `FIRSTCERT_CANONICAL_ORIGIN` to a trusted exact HTTPS origin (without trailing slash) for a private deployed host. This is not protection against brute-force guesses or an alternative to the required private edge gate, real user identity, secure deployment and audit controls.

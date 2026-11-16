@@ -104,7 +104,7 @@ test("server preview gate fails closed and uses signed, expiring, HTTP-only sess
   const route = text("app/api/course-preview/session/route.ts");
   assert.match(route, /httpOnly: true/);
   assert.match(route, /sameSite: "strict"/);
-  assert.match(route, /request\.headers\.get\("origin"\)/);
+  assert.match(route, /sameOriginRequest\(request\)/);
   assert.match(route, /createPreviewSession\(\)/);
   assert.match(route, /return response\("Not found\.", 404\)/);
 });

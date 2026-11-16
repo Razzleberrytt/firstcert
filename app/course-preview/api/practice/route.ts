@@ -8,6 +8,8 @@ import {
   signPracticeAttempts,
 } from "../../../../lib/course/practice-session";
 
+import { sameOriginRequest } from "../../../../lib/course/request-origin";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -22,7 +24,7 @@ function getSession(request: NextRequest) {
 }
 
 function isSameOrigin(request: NextRequest) {
-  return request.headers.get("origin") === request.nextUrl.origin;
+  return sameOriginRequest(request);
 }
 
 function clearPracticeCookie(response: NextResponse) {

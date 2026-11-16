@@ -1,0 +1,240 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+const PREVIEW_PASSWORD = "ci-reviewer-password-that-is-not-a-real-secret";
+const PREVIEW_SECRET = "ci-only-synthetic-hmac-secret-never-used-on-a-real-host-12345";
+
+function loadTs(path, imports = {}) {
+  const output = ts.transpileModule(readFileSync(path, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const loaded = { exports: {} };
+  new Function("require", "module", "exports", output)(
+    (name) => {
+      if (!Object.hasOwn(imports, name)) throw new Error("Unexpected import: " + name);
+      return imports[name];
+    },
+    loaded, loaded.exports,
+  );
+  return loaded.exports;
+}
+
+const curriculum = loadTs("lib/course/curriculum.ts");
+const practice = loadTs("lib/course/practice-exam.ts", { "./curriculum": curriculum });
+
+async function freePort() {
+  const server = createServer();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = server.address();
+  if (!address || typeof address === "string") throw Error("Missing local test port");
+  const port = address.port;
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  return port;
+}
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function startServer(enabled) {
+  const port = await freePort();
+  const base = "http://127.0.0.1:" + port;
+  const env = {
+    ...process.env,
+    NODE_ENV: "production",
+    FIRSTCERT_COURSE_PREVIEW_ENABLED: String(enabled),
+    FIRSTCERT_COURSE_PREVIEW_PASSWORD: PREVIEW_PASSWORD,
+    FIRSTCERT_COURSE_PREVIEW_SESSION_SECRET: PREVIEW_SECRET,
+    FIRSTCERT_FORM_ENABLED: "false",
+  };
+  const child = spawn(process.execPath, [
+    "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port),
+  ], { env, stdio: ["ignore", "pipe", "pipe"] });
+  let recentLog = "";
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.on("data", (chunk) => {
+      recentLog = (recentLog + chunk.toString("utf8")).slice(-3500);
+    });
+  }
+  let ready = false;
+  for (let i = 0; i < 100; i++) {
+    if (child.exitCode !== null) break;
+    try {
+      const response = await fetch(base + "/", { signal: AbortSignal.timeout(1500) });
+      if (response.status < 500) {
+        ready = true;
+        break;
+      }
+    } catch { /* next is still binding its listening socket */ }
+    await delay(250);
+  }
+  if (!ready) {
+    child.kill("SIGTERM");
+    throw new Error("Next.js production server failed to start: " + recentLog);
+  }
+  return { child, base };
+}
+
+async function stopServer(child) {
+  if (child.exitCode !== null) return;
+  child.kill("SIGTERM");
+  const exited = once(child, "exit");
+  await Promise.race([exited, delay(3000)]);
+  if (child.exitCode === null) child.kill("SIGKILL");
+}
+
+function sessionCookie(response) {
+  const value = response.headers.get("set-cookie")?.split(";")[0];
+  assert.ok(value?.startsWith("firstcert_course_preview="), "missing httpOnly reviewer session");
+  return value;
+}
+
+function practiceCookie(response) {
+  const value = response.headers.get("set-cookie")?.split(";")[0];
+  assert.ok(value?.startsWith("firstcert_practice_demo="), "missing signed attempt state");
+  return value;
+}
+
+async function request(base, path, config = {}) {
+  return fetch(base + path, { redirect: "manual", cache: "no-store", ...config });
+}
+
+async function disabledGateSmoke() {
+  const { child, base } = await startServer(false);
+  try {
+    for (const path of [
+      "/course-preview", "/course-preview/manual", "/course-preview/lab",
+      "/course-preview/api/practice",
+    ]) {
+      const response = await request(base, path);
+      assert.equal(response.status, 404, path + " must be inaccessible without opt-in");
+    }
+    const login = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: { "Origin": base, "Content-Type": "application/json" },
+      body: JSON.stringify({ password: PREVIEW_PASSWORD }),
+    });
+    assert.equal(login.status, 404);
+    console.log("PASS: every private page and endpoint is closed by default");
+  } finally {
+    await stopServer(child);
+  }
+}
+
+async function gatedCourseSmoke() {
+  const { child, base } = await startServer(true);
+  const jsonHeaders = { "Origin": base, "Content-Type": "application/json" };
+  try {
+    const locked = await request(base, "/course-preview");
+    assert.equal(locked.status, 200);
+    const lockedHtml = await locked.text();
+    assert.match(lockedHtml, /Private course studio/i);
+    assert.doesNotMatch(lockedHtml, /40-question practice knowledge check/i);
+
+    for (const path of ["/course-preview/manual", "/course-preview/lab"]) {
+      assert.equal((await request(base, path)).status, 404, "unlocked? " + path);
+    }
+    assert.equal((await request(base, "/course-preview/api/practice")).status, 401);
+
+    const wrong = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: jsonHeaders, body: JSON.stringify({ password: "incorrect-password" }),
+    });
+    assert.equal(wrong.status, 403);
+    const wrongOrigin = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: { ...jsonHeaders, Origin: "https://outside.example" },
+      body: JSON.stringify({ password: PREVIEW_PASSWORD }),
+    });
+    assert.equal(wrongOrigin.status, 403);
+    const malformed = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: { Origin: base, "Content-Type": "text/plain" },
+      body: PREVIEW_PASSWORD,
+    });
+    assert.equal(malformed.status, 415);
+
+    const authorized = await request(base, "/api/course-preview/session", {
+      method: "POST", headers: jsonHeaders, body: JSON.stringify({ password: PREVIEW_PASSWORD }),
+    });
+    assert.equal(authorized.status, 200);
+    assert.match(authorized.headers.get("set-cookie") || "", /HttpOnly/i);
+    const auth = sessionCookie(authorized);
+
+    const player = await request(base, "/course-preview", { headers: { Cookie: auth } });
+    assert.equal(player.status, 200);
+    assert.match(await player.text(), /Tennessee responsible alcohol service/i);
+    for (const path of ["/course-preview/manual", "/course-preview/lab"]) {
+      assert.equal((await request(base, path, { headers: { Cookie: auth } })).status, 200, path);
+    }
+
+    const firstState = await request(base, "/course-preview/api/practice", {
+      headers: { Cookie: auth },
+    });
+    assert.equal(firstState.status, 200);
+    assert.deepEqual((await firstState.json()).attempts, []);
+
+    const answerBank = practice.PRACTICE_QUESTIONS;
+    assert.equal(answerBank.length, 40);
+    const correct = Object.fromEntries(answerBank.map((q) => [q.id, q.correctIndex]));
+    const incorrect = Object.fromEntries(answerBank.map((q) => [q.id, (q.correctIndex + 1) % q.options.length]));
+    assert.equal((await request(base, "/course-preview/api/practice", {
+      method: "POST", headers: { ...jsonHeaders, Cookie: auth },
+      body: JSON.stringify({ answers: { ...correct, invalid_key: 0 } }),
+    })).status, 400, "extraneous answers must fail");
+
+    assert.equal((await request(base, "/course-preview/api/practice", {
+      method: "POST", headers: { ...jsonHeaders, Origin: "https://outside.example", Cookie: auth },
+      body: JSON.stringify({ answers: correct }),
+    })).status, 403);
+
+    const first = await request(base, "/course-preview/api/practice", {
+      method: "POST", headers: { ...jsonHeaders, Cookie: auth },
+      body: JSON.stringify({ answers: correct }),
+    });
+    assert.equal(first.status, 201);
+    const firstBody = await first.json();
+    assert.equal(firstBody.officialCredit, false);
+    assert.deepEqual([firstBody.attempt.correct, firstBody.attempt.percent, firstBody.attempt.passed], [40, 100, true]);
+    const attempt1 = practiceCookie(first);
+    assert.match(first.headers.get("set-cookie") || "", /HttpOnly/i);
+
+    const second = await request(base, "/course-preview/api/practice", {
+      method: "POST", headers: { ...jsonHeaders, Cookie: auth + "; " + attempt1 },
+      body: JSON.stringify({ answers: incorrect }),
+    });
+    assert.equal(second.status, 201);
+    const secondBody = await second.json();
+    assert.equal(secondBody.attempt.correct, 0);
+    assert.equal(secondBody.attempt.passed, false);
+    assert.equal(secondBody.attempts.length, 2);
+    const attempt2 = practiceCookie(second);
+
+    const twice = await request(base, "/course-preview/api/practice", {
+      headers: { Cookie: auth + "; " + attempt2 },
+    });
+    assert.equal(twice.status, 200);
+    assert.equal((await twice.json()).attempts.length, 2);
+
+    const third = await request(base, "/course-preview/api/practice", {
+      method: "POST", headers: { ...jsonHeaders, Cookie: auth + "; " + attempt2 },
+      body: JSON.stringify({ answers: correct }),
+    });
+    assert.equal(third.status, 429, "third in-session practice attempt must be rejected");
+
+    const reset = await request(base, "/course-preview/api/practice", {
+      method: "DELETE", headers: { Origin: base, Cookie: auth + "; " + attempt2 },
+    });
+    assert.equal(reset.status, 200);
+    const cleared = await request(base, "/course-preview/api/practice", {
+      headers: { Cookie: auth },
+    });
+    assert.deepEqual((await cleared.json()).attempts, []);
+    console.log("PASS: signed reviewer login; manual/lab authorization; 40Q server grading; attempt limit; reset");
+  } finally {
+    await stopServer(child);
+  }
+}
+
+await disabledGateSmoke();
+await gatedCourseSmoke();
+console.log("PASS: production HTTP smoke checks (private noncredit course only)");
