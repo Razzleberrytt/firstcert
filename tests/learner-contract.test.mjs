@@ -153,3 +153,26 @@ test("future authorization contract does not activate public enrollment or state
   assert.match(note, /independent regulatory approval/i);
   assert.doesNotMatch(read("lib/learner/lifecycle.ts"), /createCertificate|issuePermit|chargeCard/);
 });
+
+test("draft event evidence has invoker-only append restrictions including TRUNCATE", () => {
+  const sql = read("design/learner-storage-draft.sql");
+  const smoke = read("scripts/learner-db-smoke.mjs");
+  assert.match(sql, /function firstcert_private\.reject_evidence_mutation\(\)/);
+  assert.match(sql, /language plpgsql/);
+  assert.match(sql, /set search_path = ''/);
+  assert.match(sql, /revoke all privileges on function firstcert_private\.reject_evidence_mutation\(\)/);
+  assert.match(sql, /fc_instruction_events_no_modify/);
+  assert.match(sql, /fc_instruction_events_no_truncate/);
+  assert.match(sql, /fc_audit_events_no_modify/);
+  assert.match(sql, /fc_audit_events_no_truncate/);
+  assert.match(sql, /before update or delete on firstcert_private\.instruction_events/);
+  assert.match(sql, /before update or delete on firstcert_private\.audit_events/);
+  assert.match(sql, /before truncate on firstcert_private\.instruction_events/);
+  assert.match(sql, /before truncate on firstcert_private\.audit_events/);
+  assert.doesNotMatch(sql, /security definer/);
+  assert.match(smoke, /append-only update blocked/);
+  assert.match(smoke, /append-only delete blocked/);
+  assert.match(smoke, /append-only truncate blocked/);
+  assert.match(smoke, /valid new instruction event can be appended/);
+  assert.match(smoke, /valid new audit event can be appended/);
+});
