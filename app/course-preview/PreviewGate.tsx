@@ -20,7 +20,9 @@ export default function PreviewGate() {
         cache: "no-store",
       });
       if (!result.ok) {
-        setError("Could not unlock. Check the preview password.");
+        setError(result.status === 429
+          ? "Too many failed preview login attempts. Please retry after the temporary lockout."
+          : "Could not unlock. Check the preview password.");
         return;
       }
       window.location.reload();

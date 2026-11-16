@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const PREVIEW_COOKIE_NAME = "firstcert_course_preview";
 export const PREVIEW_SESSION_SECONDS = 8 * 60 * 60;
@@ -13,25 +13,30 @@ export function coursePreviewReady() {
     signingSecret().length >= 32;
 }
 
-function signature(expiry: string) {
-  return createHmac("sha256", signingSecret()).update(expiry).digest("hex");
+function signature(expiry: string, nonce: string) {
+  return createHmac("sha256", signingSecret())
+    .update(expiry + "." + nonce).digest("hex");
 }
 
+// Each reviewer sign-in receives a fresh unpredictable token. The HMAC signs
+// both the expiry and nonce; no account or state-recognized identity is asserted.
 export function createPreviewSession() {
   if (!coursePreviewReady()) throw new Error("Course preview not configured");
   const expiry = String(Date.now() + PREVIEW_SESSION_SECONDS * 1000);
-  return expiry + "." + signature(expiry);
+  const nonce = randomBytes(16).toString("hex");
+  return expiry + "." + nonce + "." + signature(expiry, nonce);
 }
 
 export function validPreviewSession(token?: string) {
   if (!coursePreviewReady() || typeof token !== "string") return false;
-  const match = /^(\d{13})\.([0-9a-f]{64})$/.exec(token);
+  const match = /^(\d{13})\.([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(token);
   if (!match) return false;
   const expiry = Number(match[1]);
-  if (!Number.isSafeInteger(expiry) || expiry <= Date.now() ||
-      expiry > Date.now() + PREVIEW_SESSION_SECONDS * 1000) return false;
-  const expected = Buffer.from(signature(match[1]), "hex");
-  const supplied = Buffer.from(match[2], "hex");
+  const now = Date.now();
+  if (!Number.isSafeInteger(expiry) || expiry <= now ||
+      expiry > now + PREVIEW_SESSION_SECONDS * 1000) return false;
+  const expected = Buffer.from(signature(match[1], match[2]), "hex");
+  const supplied = Buffer.from(match[3], "hex");
   return expected.length === supplied.length && timingSafeEqual(expected, supplied);
 }
 
