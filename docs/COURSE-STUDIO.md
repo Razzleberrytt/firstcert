@@ -32,7 +32,7 @@ The state published May 2024 Chapter 0100-08 text says in **.02(7)** that succes
 
 ## Local developer / reviewer setup
 
-1. Have Node.js >= 22, npm and repository access. Install and verify: `npm install`, `npm run check`.
+1. Have Node.js >= 22, npm and repository access. Install and verify: `npm ci`, `npm run check`.
 2. Copy `.env.example` to `.env.local`, keep existing employer research intake disabled. Configure:
    - `FIRSTCERT_COURSE_PREVIEW_ENABLED=true`
    - `FIRSTCERT_COURSE_PREVIEW_PASSWORD`: unique passphrase of at least 12 characters (prefer randomly generated longer secret)
