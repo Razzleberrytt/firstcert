@@ -77,3 +77,7 @@ Each of the eight private draft lessons now includes **three original, self-corr
 ### Private-course HTTP verification
 
 The project includes `npm run smoke:course` after `npm run build`. It launches a real production Next.js server twice on an ephemeral loopback port, first with the preview disabled and then with synthetic CI-only reviewer credentials. It verifies 404-by-default private routes, password/session gating, manual/decision-lab isolation, server-graded 40-question demonstration receipts, rejection of a third in-session attempt, and clearing demo attempts. It exercises **no official enrollment, payment, exams or TABC reporting** and writes no student data. GitHub CI runs it automatically.
+
+### Runtime reviewer security tests
+
+The production HTTP smoke test verifies real `Origin` matching against the HTTP `Host` header, including the login and practice grading routes. If deploying a private preview, optionally configure `FIRSTCERT_CANONICAL_ORIGIN` to the exact trusted HTTPS origin. The private preview must also be restricted and rate-limited at the host edge; an application password is not public-grade authentication.
