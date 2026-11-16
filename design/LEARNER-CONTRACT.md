@@ -42,3 +42,20 @@ Sources consulted:
 - https://supabase.com/docs/guides/api/securing-your-api
 - https://supabase.com/changelog.md
 - Tennessee Chapter 0100-08 and the project's separate regulatory gate register.
+ 
+
+## Disposable PostgreSQL execution test (2026-11-16)
+
+The draft schema is now exercised **without provisioning any hosted database** in a separate GitHub Actions job (`learner-db-contract`). The job launches a throwaway PostgreSQL 16 container, creates synthetic `auth.users` and minimal role stubs, executes `design/learner-storage-draft.sql`, then performs actual database queries. It asserts eight private tables, RLS on each table, no browser client policies/grants, denied anonymous/authenticated SQL access, denied inserts/reads for a deliberately table-granted non-bypass role under RLS, and checked constraints for approval references, FK integrity, verified completion, exams, evidence JSON and state reporting receipts.
+
+Run locally **only** against a disposable database named exactly `firstcert_contract` on loopback with a dedicated throwaway PostgreSQL superuser and `FIRSTCERT_ALLOW_DISPOSABLE_DB_CONTRACT=yes`:
+
+```shell
+node scripts/learner-db-smoke.mjs
+```
+
+The script refuses a target with any other database name, host, user or missing opt-in, and **creates test roles and a synthetic auth table**. Do not run it against a shared PostgreSQL instance. The CI container and its records are discarded after the job.
+
+**What this proves:** the checked schema and constraints work in disposable vanilla PostgreSQL 16, and client access is closed under the synthetic role model.
+
+**What it does not prove:** hosted Supabase compatibility (extensions, built-in roles, ownership/default grants, Data API settings, version differences), secure future service-role endpoints, least-privilege app access, authoritative approval evidence, immutable audit records, a privacy/retention policy, or backup/restore. These still require independent verification and a separately approved nonproduction hosted project before any live learner storage. The draft is *not* a versioned Supabase migration and was **not applied** to any real account. Supabase CLI v3 changed local/hosted defaults in November 2026; follow current CLI help rather than copying old v2 migration instructions verbatim.
