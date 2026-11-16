@@ -137,8 +137,8 @@ async function pidAndReset(pool, expectedUser) {
 
 try {
   console.log("Exercising real pooled PostgreSQL connections with signed fictional learner tokens...");
-  const originalAuthPid = await pidAndReset(authPg, "firstcert_ci_session_login");
-  const originalLearnerPid = await pidAndReset(learnerPg, "firstcert_ci_learner_login");
+  await pidAndReset(authPg, "firstcert_ci_session_login");
+  await pidAndReset(learnerPg, "firstcert_ci_learner_login");
 
   // The two login roles have no direct table privileges, even if a DB
   // connection leaks. The gateway must assume its specific read-only role.
@@ -151,6 +151,12 @@ try {
   await assert.rejects(authPg.query("set role firstcert_learner_reader"),
     /permission denied/);
   console.log("PASS: actual pg logins cannot read tables or cross-assume the other role");
+
+  // pg-pool deliberately destroys a connection after pool.query() raises
+  // a permission error, even without a surrounding transaction. Establish
+  // the physical-backend reuse baseline AFTER those intentional failures.
+  const originalAuthPid = await pidAndReset(authPg, "firstcert_ci_session_login");
+  const originalLearnerPid = await pidAndReset(learnerPg, "firstcert_ci_learner_login");
 
   for (let i = 0; i < USERS.length; i++) {
     const snapshot = await verifyAndRead(await bearer(USERS[i], SESSIONS[i]));
