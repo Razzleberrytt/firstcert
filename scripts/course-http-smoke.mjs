@@ -106,7 +106,7 @@ async function disabledGateSmoke() {
   const { child, base } = await startServer(false);
   try {
     for (const path of [
-      "/course-preview", "/course-preview/manual", "/course-preview/lab",
+      "/course-preview", "/course-preview/manual", "/course-preview/lab", "/course-preview/audit",
       "/course-preview/api/practice",
     ]) {
       const response = await request(base, path);
@@ -133,7 +133,7 @@ async function gatedCourseSmoke() {
     assert.match(lockedHtml, /Private course studio/i);
     assert.doesNotMatch(lockedHtml, /40-question practice knowledge check/i);
 
-    for (const path of ["/course-preview/manual", "/course-preview/lab"]) {
+    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit"]) {
       assert.equal((await request(base, path)).status, 404, "unlocked? " + path);
     }
     assert.equal((await request(base, "/course-preview/api/practice")).status, 401);
@@ -163,9 +163,16 @@ async function gatedCourseSmoke() {
     const player = await request(base, "/course-preview", { headers: { Cookie: auth } });
     assert.equal(player.status, 200);
     assert.match(await player.text(), /Tennessee responsible alcohol service/i);
-    for (const path of ["/course-preview/manual", "/course-preview/lab"]) {
+    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit"]) {
       assert.equal((await request(base, path, { headers: { Cookie: auth } })).status, 200, path);
     }
+
+    const auditPage = await request(base, "/course-preview/audit", { headers: { Cookie: auth } });
+    assert.equal(auditPage.status, 200);
+    const auditHtml = await auditPage.text();
+    assert.match(auditHtml, /Course editorial audit/i);
+    assert.match(auditHtml, /Not TABC approved/i);
+    assert.match(auditHtml, /Topic-to-lesson crosswalk/i);
 
     const firstState = await request(base, "/course-preview/api/practice", {
       headers: { Cookie: auth },
