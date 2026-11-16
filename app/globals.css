@@ -328,3 +328,22 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .rehearsal-saved { padding: 13px; border-left: 3px solid #167d7a; background: #edf7f4; }
 .rehearsal-page .course-actions { margin-top: 17px; }
 @media print { .rehearsal-clock { break-inside: avoid; } .rehearsal-editor textarea, .rehearsal-editor button { display: none; } }
+
+/* Private practice item navigation and post-receipt teaching feedback */
+.course-question-jump { margin: 16px 0 20px; border: 1px solid #cbdcd5; padding: 12px 16px; border-radius: 10px; background: #f6faf8; }
+.course-question-jump > summary { cursor: pointer; font-weight: 650; line-height: 1.5; }
+.course-question-jump > summary:focus-visible { outline: 3px solid #196a72; outline-offset: 5px; }
+.course-question-jump-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(43px,1fr)); gap: 8px; margin: 17px 0; }
+.course-question-jump-item { min-height: 44px; min-width: 40px; padding: 7px; border: 2px solid #a9a9a9; border-radius: 8px; background: #fff; color: #23342d; cursor: pointer; font: inherit; font-variant-numeric: tabular-nums; font-weight: 650; }
+.course-question-jump-item.answered { background: #e6f4ef; border-color: #3f8e79; }
+.course-question-jump-item[aria-current="step"] { outline: 3px solid #275e94; outline-offset: 2px; }
+.course-question-jump-item:focus-visible { outline: 3px solid #155c81; outline-offset: 4px; }
+.course-remediation { margin: 25px 0; border: 1px solid #d4e1de; border-radius: 12px; padding: 20px; background: #f4f9f7; }
+.course-remediation > h4 { margin: 0 0 12px; }
+.course-remediation-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 12px; margin: 16px 0; }
+.course-remediation-grid article { padding: 14px; border-radius: 9px; border: 1px solid #bed8cb; background: #fff; }
+.course-remediation-grid article.remediation-needed { border-color: #d9b891; background: #fff8ed; }
+.course-remediation-grid h5 { font-size: 1rem; margin: 0 0 10px; }
+.course-remediation-grid p { margin: 10px 0; }
+.course-remediation-grid button { margin-top: 7px; }
+@media print { .course-question-jump { display: none; } .course-remediation { break-inside: auto; } }
