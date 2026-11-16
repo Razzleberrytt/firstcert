@@ -99,7 +99,7 @@ export const ID_PRACTICE_CASES: readonly IdPracticeCase[] = [
     ],
     "preferred": 2,
     "feedback": [
-      "Other venues' decisions are not proof of eligibility.",
+      "Other venues' past decisions are not proof of legal eligibility or acceptable identification at this venue.",
       "A friend's assurance does not change the actual birthdate.",
       "The fictional customer is 20 on November 15, 2026, and must not be served alcohol."
     ],
@@ -250,7 +250,7 @@ export const ID_PRACTICE_CASES: readonly IdPracticeCase[] = [
     "preferred": 2,
     "feedback": [
       "Age eligibility alone does not establish fitness for another alcoholic beverage.",
-      "No reliable safe-service limit follows from age alone.",
+      "No reliable safe-service limit follows from the person's age or from a printed birthdate alone.",
       "Service decisions must separately consider possible impairment and involve appropriate support."
     ],
     "takeaway": "Age verification and intoxication assessment are independent safety checks."
