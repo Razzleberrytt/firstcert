@@ -7,6 +7,8 @@ import {
   validPreviewPassword,
 } from "../../../../lib/course/preview-auth";
 
+import { sameOriginRequest } from "../../../../lib/course/request-origin";
+
 export const runtime = "nodejs";
 
 function response(message: string, status: number) {
@@ -18,7 +20,7 @@ function response(message: string, status: number) {
 
 export async function POST(request: NextRequest) {
   if (!coursePreviewReady()) return response("Not found.", 404);
-  if (request.headers.get("origin") !== request.nextUrl.origin) {
+  if (!sameOriginRequest(request)) {
     return response("Access denied.", 403);
   }
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
