@@ -8,6 +8,7 @@ import {
 } from "../../../../lib/course/preview-auth";
 
 import { sameOriginRequest } from "../../../../lib/course/request-origin";
+import { previewLoginThrottle } from "../../../../lib/course/preview-login-throttle";
 
 export const runtime = "nodejs";
 
@@ -22,6 +23,13 @@ export async function POST(request: NextRequest) {
   if (!coursePreviewReady()) return response("Not found.", 404);
   if (!sameOriginRequest(request)) {
     return response("Access denied.", 403);
+  }
+  const retryAfter = previewLoginThrottle.retryAfterSeconds();
+  if (retryAfter > 0) {
+    return NextResponse.json({ message: "Too many attempts. Retry later." }, {
+      status: 429,
+      headers: { "Cache-Control": "no-store", "Retry-After": String(retryAfter) },
+    });
   }
   if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
     return response("Invalid request.", 415);
@@ -38,7 +46,11 @@ export async function POST(request: NextRequest) {
   } catch {
     return response("Invalid request.", 400);
   }
-  if (!validPreviewPassword(password)) return response("Access denied.", 403);
+  if (!validPreviewPassword(password)) {
+    previewLoginThrottle.recordFailure();
+    return response("Access denied.", 403);
+  }
+  previewLoginThrottle.resetAfterSuccess();
 
   const success = response("Preview unlocked.", 200);
   success.cookies.set(PREVIEW_COOKIE_NAME, createPreviewSession(), {
