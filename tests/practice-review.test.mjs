@@ -88,7 +88,7 @@ test("review is shown only after confirmed server grading, with no official comp
   assert.match(player, /Review this lesson/);
   assert.match(player, /setSelectedId\(lesson\.lessonId\)/);
   assert.match(player, /Your selected answer:/);
-  assert.match(player, /defaultOpen=\{!item\.correct\}/);
+  assert.match(player, /open=\{!item\.correct\}/);
   assert.match(code, /NONCREDIT remediation summary/);
   assert.doesNotMatch(code, /issueCertificate|submitRoster|officialCredit|realTrainingRecord|approvedCourse:/);
 });
