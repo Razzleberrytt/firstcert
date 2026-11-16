@@ -196,6 +196,7 @@ export default function CoursePlayer() {
         <div className="course-intro-links">
           <Link className="course-manual-link" href="/course-preview/manual">Open printable instructor manual →</Link>
           <Link className="course-manual-link" href="/course-preview/lab">Practice 12 interactive service scenarios →</Link>
+          <Link className="course-manual-link" href="/course-preview/id-lab">Practice fictional ID verification decisions →</Link>
           <Link className="course-manual-link" href="/course-preview/audit">Open curriculum evidence audit →</Link>
           <Link className="course-manual-link" href="/course-preview/rehearsal">Rehearse and time the instructor agenda →</Link>
         </div>
