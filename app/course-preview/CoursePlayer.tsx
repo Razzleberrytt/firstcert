@@ -366,7 +366,7 @@ export default function CoursePlayer() {
                       <div className="course-review">
                         <h4>Review each answer and its explanation</h4>
                         {review.questions.map((item, i) => (
-                          <details key={item.id} defaultOpen={!item.correct}>
+                          <details key={item.id} open={!item.correct}>
                             <summary>Question {i + 1}: {item.correct ? "Correct" : "Review needed"} — {item.prompt}</summary>
                             <p><strong>Your selected answer:</strong> {item.selectedAnswer}</p>
                             {!item.correct && <p><strong>Preferred answer:</strong> {item.correctAnswer}</p>}
