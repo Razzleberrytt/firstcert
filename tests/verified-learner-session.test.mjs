@@ -158,3 +158,16 @@ test("JWKS source is project-derived, never caller-supplied or a user_metadata k
   assert.doesNotMatch(source, /signingSecret|verify\(.*user_metadata|api\/enroll|service_role.*grant/);
   assert.doesNotMatch(readFileSync("app/page.tsx", "utf8"), /signup|login\/learner/);
 });
+
+test("accepts properly verified synthetic RS256 signatures from pinned issuer keys", async () => {
+  const rsa = await generateKeyPair("RS256", { modulusLength: 2048 });
+  const jwk = { ...await exportJWK(rsa.publicKey), kid: "rsa-synthetic-1", alg: "RS256", use: "sig" };
+  const rsaKeys = createLocalJWKSet({ keys: [jwk] });
+  const verified = verifier({ keyResolver: rsaKeys });
+  const jwt = await token({
+    header: { alg: "RS256", kid: "rsa-synthetic-1" },
+    signingKey: rsa.privateKey,
+  });
+  assert.equal((await verified("Bearer " + jwt)).userId, USER);
+  assert.equal(await verifier()("Bearer " + jwt), null);
+});
