@@ -15,6 +15,10 @@
 - **Disabled-by-default reviewer gate**: the route 404s unless explicitly configured. If enabled, it requires a private password and signed, httpOnly, sameSite Strict 8-hour session cookie. No production user accounts or learner data.
 - A **server-side non-credit practice grader** under \`/course-preview/api/practice\` with signed, httpOnly, session-bound demo attempt cookies; results are calculated from the server's original question bank. No database, student account or identity evidence.\n- No payment, no official certification claims, no certificate printing, no TABC network integration.
 
+## Private editorial coverage audit
+
+The reviewer-only `/course-preview/audit` route generates an inspectable 14-topic section-level crosswalk to eight lessons, a per-lesson content inventory (word counts, source links, exercise counts, planning minutes) and an explicit list of eight unresolved legal/operational launch blockers. Topic references are structurally validated but no source has been certified as accurate solely by being present in the code. Reviewers may annotate each topic in browser-local storage and explicitly export a JSON worksheet; neither annotations nor a complete crosswalk grant authorization. Silence about a required rule does not imply compliance: the official requirements need independent full-rule comparison and written TABC review.
+
 ## Compliance source map
 
 - Tennessee Chapter 0100-08: [official rules PDF](https://publications.tnsosfiles.com/rules/0100/0100-08.20240509.pdf)
