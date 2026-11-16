@@ -103,3 +103,9 @@ The private 40-question noncredit practice demo includes a keyboard-usable jump 
 ### Fictional identification verification lab
 
 The gated `/course-preview/id-lab` offers 12 original noncredit decision exercises covering exact 21st-birthday date arithmetic, document expiry, ordinary phone screenshots, portrait mismatches, suspected alteration, no ID, third-party service, impairment, and inter-server handoffs. All synthetic cards are conspicuously marked **FICTIONAL TRAINING SAMPLE — NOT ID**; no government document template, state seal, scanning/camera access, upload, student identity or official permit is produced. Reviewers receive explanatory feedback, and the protected printable manual includes all case prompts and the instructor key. Progress is limited to local device case-reviewed markers.
+
+### Private reviewer session security
+
+Reviewing `/course-preview` now uses **unique random-nonce, HMAC-signed eight-hour cookies**. The unlocked course page includes **Lock private preview**, which clears its review-session cookie and demo practice-attempt cookie. Existing browser-local notes and lesson progress are retained. Locking a browser does not revoke a copied stateless token or other independent sessions; rotating the server session secret invalidates all tokens.
+
+The login handler also includes a **12-failures-per-five-minutes global budget per Node.js process**, returning HTTP 429 with `Retry-After`. This is only an extra safeguard for a single-instance reviewer preview: state resets on restart/serverless cold start, is not shared between servers, and a malicious visitor could temporarily block other reviewers. Before any Internet exposure, restrict the host with an independent **edge access-control layer and distributed rate limit**. This does **not** implement production learner authentication or approve regulated training.
