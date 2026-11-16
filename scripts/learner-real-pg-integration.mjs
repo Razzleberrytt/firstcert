@@ -11,7 +11,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import ts from "typescript";
-import { Pool } from "pg";
+import pg from "pg";
+const { Pool } = pg;
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 
 if (process.env.CI !== "true" ||
