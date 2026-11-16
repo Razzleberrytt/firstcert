@@ -95,3 +95,7 @@ Reviewers can annotate each topic in browser-local storage and export a JSON cop
 ### Facilitator pacing rehearsal (noncredit)
 
 The session-gated `/course-preview/rehearsal` gives an instructor/editor a stopwatch for each of the **38 draft agenda segments** (230 planned minutes total). A reviewer can start/pause, record measured practice-run seconds, note what needs revision, see variance **only for completed segments**, and export a JSON observation. Results stay in browser localStorage until explicitly exported. In-progress unrecorded time does not survive refresh. This is an editorial timing exercise: **no verified learner instructional time, identity, qualified instructor presence, or TABC approval** is produced. The production HTTP smoke checks closed and unlocked rehearsal access.
+
+### Practice navigation and review
+
+The private 40-question noncredit practice demo includes a keyboard-usable jump menu to revisit any item and identify unanswered questions. **After the server confirms a practice grading receipt**, the player presents the selected answer, preferred answer, explanation and a per-module breakdown. Reviewers can jump straight back to any module that needs work. The client summary cross-checks the server's confirmed number-correct count; it is not a separate official grade. No learner history or detailed answers are stored in a database.
