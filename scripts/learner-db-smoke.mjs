@@ -302,4 +302,40 @@ reject(asReader(ids[0],
   "reader cannot delete its own or another learner's reviews");
 console.log("PASS: server-only hypothetical reader role, column limits and two-learner RLS isolation");
 
+// Exercise the SAME PostgreSQL connection across consecutive learner reads.
+// SET LOCAL ROLE and set_config(..., true) must BOTH disappear at COMMIT.
+// This is the DB-level contract for read-gateway.ts; a real driver/pool is
+// intentionally not connected until an owner-approved nonproduction project.
+function scopedReadSql(id) {
+  return `
+    begin transaction read only;
+    set local role firstcert_learner_reader;
+    select set_config('request.jwt.claim.sub', '${id}', true);
+    select (select count(*) from firstcert_private.learner_accounts)::text || ':' ||
+           (select count(*) from firstcert_private.enrollments)::text || ':' ||
+           (select count(*) from firstcert_private.lesson_reviews)::text;
+    commit;
+    select current_user;
+    select coalesce(nullif(current_setting('request.jwt.claim.sub', true),''), 'UNSET');
+  `;
+}
+const reusedSessionSql = scopedReadSql(ids[0]) +
+  `
+    begin transaction read only;
+    set local role firstcert_learner_reader;
+    select (select count(*) from firstcert_private.learner_accounts)::text || ':' ||
+           (select count(*) from firstcert_private.enrollments)::text || ':' ||
+           (select count(*) from firstcert_private.lesson_reviews)::text;
+    commit;
+  ` +
+  scopedReadSql(ids[1]);
+const sessionReadOutputs = query(reusedSessionSql, "transaction-local learner identity isolation")
+  .split("\n");
+assert.deepEqual(sessionReadOutputs, [
+  ids[0], "1:1:1", "postgres", "UNSET",
+  "0:0:0",
+  ids[1], "1:1:1", "postgres", "UNSET",
+], "identity and SELECT-only role must reset after each transaction on one physical connection");
+console.log("PASS: same PostgreSQL connection resets both learner identity and read role across sequential transactions");
+
 console.log("SUCCESS: disposable Postgres learner schema contract (NO live database, official learners or approval)");
