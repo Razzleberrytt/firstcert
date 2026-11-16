@@ -4,7 +4,7 @@
 
 ## Deliverables in this change
 
-- `design/learner-storage-draft.sql`: draft Postgres layout for versioned course programs, minimal authenticated user references, enrollments, lesson reviews, instructor/server evidence, exam attempts, separate roster submissions, and append-only-intended audit records.
+- `design/learner-storage-draft.sql`: draft Postgres layout for versioned course programs, minimal authenticated user references, enrollments, lesson reviews, instructor/server evidence, exam attempts, separate roster submissions, and audit records with SQL trigger-enforced append-only ordinary DML.
 - `lib/learner/lifecycle.ts`: pure transition contracts for a future trusted backend; refuses enroll/start/verify without a version-matching, positively authorized program and independent verification references.
 - `tests/learner-contract.test.mjs`: executable gates for invalid transitions, missing authorizations, unverified instruction, practice-vs-exam distinctions, report acceptance without state receipt, and closed client access.
 
@@ -18,7 +18,7 @@ Nothing in this contract authenticates users, verifies a record against an autho
 
 **Minimization:** do not duplicate names, birth dates, SSNs, address or payment details in the draft learner account. Confirm if TABC needs additional identification before adding sensitive columns. Obtain data retention, deletion, inspection and rights requirements before a live record is written.
 
-**Durability:** use a real database, transactions and backup/restore testing. A browser counter or signed cookie is not a durable, independently audited record. Append-only *intent* in this draft is not enforced against privileged modifications; production requires controlled write roles, immutable evidence design, rigorous audit protection and reliable migrations.
+**Durability:** use a real database, transactions and backup/restore testing. A browser counter or signed cookie is not a durable, independently audited record. Append-only **ordinary SQL DML** is now enforced by private-schema trigger functions on `instruction_events` and `audit_events`: UPDATE, DELETE and TRUNCATE are rejected, while INSERT remains allowed. Even a superuser's normal UPDATE/DELETE/TRUNCATE is rejected in the disposable test. This is **not tamper-proof**: table owners and superusers can disable triggers, issue arbitrary INSERTs, or alter schema. Production requires restricted database ownership, trusted actor attribution, external append-only audit replication, backup/restore tests, retention/deletion policies, and reliable migrations.
 
 **Approval:** `course_versions.state = 'authorized'` is only a database label subject to future reviewer validation. Require documentary evidence of provider authorization, specific course/version, delivery/supervision approval, permissible examination conditions, reporting method, and approved instructional time **before** enabling live enrollment.
 
@@ -59,3 +59,11 @@ The script refuses a target with any other database name, host, user or missing 
 **What this proves:** the checked schema and constraints work in disposable vanilla PostgreSQL 16, and client access is closed under the synthetic role model.
 
 **What it does not prove:** hosted Supabase compatibility (extensions, built-in roles, ownership/default grants, Data API settings, version differences), secure future service-role endpoints, least-privilege app access, authoritative approval evidence, immutable audit records, a privacy/retention policy, or backup/restore. These still require independent verification and a separately approved nonproduction hosted project before any live learner storage. The draft is *not* a versioned Supabase migration and was **not applied** to any real account. Supabase CLI v3 changed local/hosted defaults in November 2026; follow current CLI help rather than copying old v2 migration instructions verbatim.
+
+## Append-only evidence hardening (2026-11-16)
+
+The **still-unapplied** draft SQL now installs four triggers: row-level UPDATE/DELETE guards and statement-level TRUNCATE guards for both `firstcert_private.instruction_events` and `firstcert_private.audit_events`. Each invokes a private invoker-rights PostgreSQL trigger function with an empty `search_path`; PUBLIC/anonymous/authenticated function execute grants are revoked.
+
+The disposable PostgreSQL CI suite deliberately attempts all three mutation forms as its test superuser and a TRUNCATE from a test-only role with direct table TRUNCATE privilege. Those attempts must fail without altering the original events. The suite also verifies valid additional INSERTs succeed, the expected four triggers exist, the function is not SECURITY DEFINER, and anonymous/authenticated roles cannot invoke it.
+
+**Known limits:** This controls ordinary SQL operations while triggers are installed. It is not WORM storage, an audit hash chain, a state-approved training record or a cross-system delivery guarantee. A privileged operator can disable/drop triggers or forge inserted metadata; the proposed future application service needs dedicated least-privilege access, database integrity monitoring and durable off-site logging. Privacy/retention requirements may eventually require a controlled redaction process that does not silently rewrite historical evidence. This change creates **no API route, account, enrollment or database outside temporary CI**.

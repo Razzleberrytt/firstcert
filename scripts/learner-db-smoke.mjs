@@ -126,11 +126,62 @@ expect("select count(*) from firstcert_private.enrollments", 1, "synthetic enrol
 expect("select state from firstcert_private.course_versions where id='ci-draft'", "draft", "course not authorized");
 console.log("PASS: synthetic FK, lifecycle, attempt, receipt and metadata constraints");
 
+// Test immutability against superuser-originated ordinary DML, which bypasses
+// RLS. A privileged administrator could still disable triggers; this is not
+// an immutable off-site log or a cryptographic chain of custody.
+expect(`select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid
+  join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='firstcert_private' and
+  t.tgname in ('fc_instruction_events_no_modify',
+               'fc_instruction_events_no_truncate',
+               'fc_audit_events_no_modify',
+               'fc_audit_events_no_truncate') and not t.tgisinternal`,
+  4, "four append-only evidence triggers installed");
+expect(`select prosecdef from pg_proc
+  where oid='firstcert_private.reject_evidence_mutation()'::regprocedure`,
+  "f", "rejecting trigger must remain security-invoker");
+for (const role of ["anon", "authenticated"]) {
+  expect(`select has_function_privilege('${role}',
+    'firstcert_private.reject_evidence_mutation()', 'EXECUTE')`,
+    "f", role + " cannot directly execute private trigger function");
+}
+for (const [table, setClause] of [
+  ["instruction_events", "event_type='session_ended'"],
+  ["audit_events", "action='altered_fake_event'"],
+]) {
+  expect(`select count(*) from firstcert_private.${table}`, 1, table + " fixture begins with one event");
+  reject(`update firstcert_private.${table} set ${setClause}`,
+    table + " append-only update blocked");
+  reject(`delete from firstcert_private.${table}`,
+    table + " append-only delete blocked");
+  reject(`truncate table firstcert_private.${table}`,
+    table + " append-only truncate blocked");
+  expect(`select count(*) from firstcert_private.${table}`, 1,
+    table + " retains original event after rejected mutations");
+}
+query(`insert into firstcert_private.instruction_events(enrollment_id,event_type,evidence_source,metadata)
+  values(${enrollment},'session_ended','trusted_server','{}')`);
+query(`insert into firstcert_private.audit_events(enrollment_id,action,event_data)
+  values(${enrollment},'ci_second_append','{}')`);
+expect("select count(*) from firstcert_private.instruction_events", 2,
+  "valid new instruction event can be appended");
+expect("select count(*) from firstcert_private.audit_events", 2,
+  "valid new audit event can be appended");
+console.log("PASS: append-only event triggers reject UPDATE/DELETE/TRUNCATE and preserve INSERT");
+
+
+
 // With no schema privileges, anon/authenticated cannot reach these records.
 // Grant a distinct disposable role SELECT/INSERT to prove RLS still denies
 // reads and inserts even when a direct table grant was mistakenly added.
 query("grant usage on schema firstcert_private to rls_probe");
 query("grant select, insert on firstcert_private.course_versions to rls_probe");
+query("grant truncate on firstcert_private.instruction_events, firstcert_private.audit_events to rls_probe");
+for (const table of ["instruction_events", "audit_events"]) {
+  reject(`set role rls_probe; truncate firstcert_private.${table}`,
+    table + " truncate rejected even for table-granted non-bypass role");
+}
+
 expect("set role rls_probe; select count(*) from firstcert_private.course_versions", 0,
   "RLS hides synthetic course version from a table-granted non-bypass role");
 reject(`set role rls_probe; insert into firstcert_private.course_versions

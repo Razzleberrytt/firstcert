@@ -142,7 +142,8 @@ create table if not exists firstcert_private.provider_reporting (
 );
 
 -- Append-only internal audit trail. Application-level identity and trusted
--- actor attribution remain required; these tables alone are not enough.
+-- actor attribution remain required; SQL triggers below block ordinary
+-- UPDATE/DELETE/TRUNCATE, not privileged trigger disabling or forged INSERTs.
 create table if not exists firstcert_private.audit_events (
   id bigint generated always as identity primary key,
   enrollment_id uuid references firstcert_private.enrollments(id) on delete restrict,
@@ -154,6 +155,48 @@ create table if not exists firstcert_private.audit_events (
 );
 create index if not exists fc_audit_events_enrollment_idx
   on firstcert_private.audit_events (enrollment_id, occurred_at);
+
+-- Enforce append-only evidence in ordinary SQL DML. Privileged owners and
+-- superusers can still disable triggers: this is NOT cryptographic tamper
+-- evidence, legal immutability, or a substitute for off-site audit replication.
+-- In particular TRUNCATE bypasses row triggers, so reject it explicitly.
+create or replace function firstcert_private.reject_evidence_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $firstcert_guard$
+begin
+  raise exception 'FirstCert append-only evidence cannot be %: %', tg_op, tg_table_name
+    using errcode = '55000';
+end;
+$firstcert_guard$;
+
+revoke all privileges on function firstcert_private.reject_evidence_mutation()
+  from public, anon, authenticated;
+
+drop trigger if exists fc_instruction_events_no_modify
+  on firstcert_private.instruction_events;
+create trigger fc_instruction_events_no_modify
+  before update or delete on firstcert_private.instruction_events
+  for each row execute function firstcert_private.reject_evidence_mutation();
+
+drop trigger if exists fc_instruction_events_no_truncate
+  on firstcert_private.instruction_events;
+create trigger fc_instruction_events_no_truncate
+  before truncate on firstcert_private.instruction_events
+  for each statement execute function firstcert_private.reject_evidence_mutation();
+
+drop trigger if exists fc_audit_events_no_modify
+  on firstcert_private.audit_events;
+create trigger fc_audit_events_no_modify
+  before update or delete on firstcert_private.audit_events
+  for each row execute function firstcert_private.reject_evidence_mutation();
+
+drop trigger if exists fc_audit_events_no_truncate
+  on firstcert_private.audit_events;
+create trigger fc_audit_events_no_truncate
+  before truncate on firstcert_private.audit_events
+  for each statement execute function firstcert_private.reject_evidence_mutation();
 
 -- Defense in depth: all database tables require RLS, including private schema.
 alter table firstcert_private.course_versions enable row level security;
