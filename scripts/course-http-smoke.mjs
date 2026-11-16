@@ -106,7 +106,7 @@ async function disabledGateSmoke() {
   const { child, base } = await startServer(false);
   try {
     for (const path of [
-      "/course-preview", "/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal",
+      "/course-preview", "/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal", "/course-preview/id-lab",
       "/course-preview/api/practice",
     ]) {
       const response = await request(base, path);
@@ -133,7 +133,7 @@ async function gatedCourseSmoke() {
     assert.match(lockedHtml, /Private course studio/i);
     assert.doesNotMatch(lockedHtml, /40-question practice knowledge check/i);
 
-    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal"]) {
+    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal", "/course-preview/id-lab"]) {
       assert.equal((await request(base, path)).status, 404, "unlocked? " + path);
     }
     assert.equal((await request(base, "/course-preview/api/practice")).status, 401);
@@ -163,7 +163,7 @@ async function gatedCourseSmoke() {
     const player = await request(base, "/course-preview", { headers: { Cookie: auth } });
     assert.equal(player.status, 200);
     assert.match(await player.text(), /Tennessee responsible alcohol service/i);
-    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal"]) {
+    for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal", "/course-preview/id-lab"]) {
       assert.equal((await request(base, path, { headers: { Cookie: auth } })).status, 200, path);
     }
 
@@ -179,6 +179,13 @@ async function gatedCourseSmoke() {
     const rehearsalHtml = await rehearsalPage.text();
     assert.match(rehearsalHtml, /Facilitator rehearsal timer/i);
     assert.match(rehearsalHtml, /not a state-recognized attendance system/i);
+
+    const idLabPage = await request(base, "/course-preview/id-lab", { headers: { Cookie: auth } });
+    assert.equal(idLabPage.status, 200);
+    const idLabHtml = await idLabPage.text();
+    assert.match(idLabHtml, /Identification decision practice/i);
+    assert.match(idLabHtml, /TRAINING ONLY/i);
+    assert.match(idLabHtml, /NOT GOVERNMENT ID/i);
 
     const firstState = await request(base, "/course-preview/api/practice", {
       headers: { Cookie: auth },
