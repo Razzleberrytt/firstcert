@@ -232,3 +232,14 @@ have been refined. Static regression tests check the code-level semantics;
 real NVDA, VoiceOver, keyboard-only, 200%/400% zoom, and 320px viewport QA
 remain incomplete. No WCAG conformance claim, public credit, or TABC approval.
 See [accessibility review and manual verification matrix](COURSE-ACCESSIBILITY-REVIEW.md).
+
+## Keyboard navigation follow-up (November 2026)
+
+After updating private course question focus and navigation, this follow-up adds a
+visible-on-focus **Skip to course content** link, focuses the brief lesson-check
+result after grading, returns focus to the first answer choice on retry, stacks
+narrow-screen buttons, and disables global smooth scrolling when reduced motion
+is requested. Unit and private HTTP smoke regression tests cover the code and
+server-rendered skip target. Manual assistive technology, high-zoom, and real
+mobile testing remain outstanding; **no WCAG compliance or TABC approval is
+claimed**.
