@@ -36,11 +36,11 @@ jobs:
 
       - name: Install isolated browser test runner
         run: |
-          npm install --prefix "$RUNNER_TEMP/firstcert-browser" --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/firstcert-browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm ci --prefix scripts/browser-test --no-audit --no-fund
+          scripts/browser-test/node_modules/.bin/playwright-core install --with-deps chromium
       - name: Production Chromium keyboard and reflow smoke
         env:
-          FIRSTCERT_BROWSER_DEPS: ${{ runner.temp }}/firstcert-browser
+          FIRSTCERT_BROWSER_DEPS: scripts/browser-test
         run: node scripts/course-browser-a11y.mjs
 
   learner-db-contract:
