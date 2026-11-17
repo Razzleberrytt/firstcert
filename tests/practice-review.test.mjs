@@ -81,10 +81,10 @@ test("incomplete or tampered answer maps never render misleading feedback", () =
 test("review is shown only after confirmed server grading, with no official completion", () => {
   const player = readFileSync("app/course-preview/CoursePlayer.tsx", "utf8");
   const code = readFileSync("lib/course/practice-review.ts", "utf8");
-  assert.match(player, /feedback && latestResult \\? latestReview : null/);
-  assert.match(player, /setLatestReview\\(graded\\)/);
-  assert.doesNotMatch(player, /import \\{[^;]*practice-exam/);
-  assert.doesNotMatch(player, /import \\{[^;]*practice-review/);
+  assert.match(player, /feedback && latestResult \? latestReview : null/);
+  assert.match(player, /setLatestReview\(graded\)/);
+  assert.doesNotMatch(player, /import \{[^;]*practice-exam/);
+  assert.doesNotMatch(player, /import \{[^;]*practice-review/);
   assert.match(player, /review\?\.ready && review\.correct === latestResult\.correct/);
   assert.match(player, /setLatestResult\(receipt\)/);
   assert.match(player, /course-question-jump-grid/);
