@@ -13,6 +13,7 @@ import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
 import LessonPracticeWorkbook from "./LessonPracticeWorkbook";
 import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
 import type { PracticeReview } from "../../lib/course/practice-review";
+import { courseFocusKey } from "../../lib/course/accessible-focus";
 
 // New local-only preview checkpoint version intentionally does not inherit
 // prior click-through review flags as completed formative activities.
@@ -51,9 +52,9 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
   const review = feedback && latestResult ? latestReview : null;
   // Change focus only when the reader moves to a different screen, quiz item
   // or confirmed score. Choosing a radio answer must never steal focus.
-  const focusKey = selectedId !== "practice" ? "lesson:" + selectedId
-    : feedback && latestResult ? "results"
-      : examStarted ? "question:" + questionIndex : "practice";
+  const focusKey = courseFocusKey({
+    selectedId, examStarted, feedback, hasResult: !!latestResult, questionIndex,
+  });
 
   useEffect(() => {
     if (!focusInitialized.current) {
