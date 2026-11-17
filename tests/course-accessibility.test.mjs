@@ -24,7 +24,7 @@ test("lesson, question, practice overview and graded result each have focusable 
 });
 
 test("practice uses native radio semantics, a scoped progress status, and no full-page live announcements", () => {
-  assert.match(player, /<section className="course-content" aria-label="Selected draft course content">/);
+  assert.match(player, /<section className="course-content" aria-label="Selected draft course content" id="course-main" tabIndex=\\{-1\\}>/);
   assert.doesNotMatch(player, /className="course-content" aria-live/);
   assert.doesNotMatch(player, /className="course-results" role="status"/);
   assert.match(player, /<span role="status" aria-live="polite" aria-atomic="true">\{completedAnswers\} answered<\/span>/);
@@ -48,4 +48,18 @@ test("visible focus and mobile hit areas survive style edits without relying on 
   assert.match(styles, /@media \(max-width: 560px\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /\.course-answer input:focus-visible/);
+});
+
+test("keyboard skip target and formative retry focus remain protected against regressions", () => {
+  const check = readFileSync("app/course-preview/LessonKnowledgeCheck.tsx", "utf8");
+  assert.match(player, /className="course-skip-link" href="#course-main"/);
+  assert.match(player, /id="course-main" tabIndex=\{-1\}/);
+  assert.match(check, /feedbackRef\.current\?\.focus\(\)/);
+  assert.match(check, /firstChoiceRef\.current\?\.focus\(\)/);
+  assert.match(check, /\[checked, passed\]/);
+  assert.match(check, /className="knowledge-pass course-focus-heading"/);
+  assert.match(styles, /\.course-skip-link:focus-visible/);
+  assert.match(styles, /\.course-content:focus/);
+  assert.match(styles, /\.course-actions button \{ flex: 1 1 100%; min-width: 0; \}/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\) \{\s*html \{ scroll-behavior: auto; \}/);
 });
