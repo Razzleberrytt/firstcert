@@ -267,7 +267,7 @@ async function gatedCourseSmoke() {
     assert.equal(secondBody.attempt.correct, 0);
     assert.equal(secondBody.review.missed, 40);
     assert.equal(secondBody.review.questions.filter(q => !q.correct).length, 40);
-    assert.equal(secondBody.review.questions.filter(q => typeof q.wrongChoiceFeedback === "string").length, 15);
+    assert.equal(secondBody.review.questions.filter(q => typeof q.wrongChoiceFeedback === "string").length, 40);
     assert.match(secondBody.review.questions.find(q => q.id === "R01").wrongChoiceFeedback, /certified provider/i);
     assert.equal(secondBody.attempt.passed, false);
     assert.equal(secondBody.attempts.length, 2);
