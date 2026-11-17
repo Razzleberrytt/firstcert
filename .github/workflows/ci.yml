@@ -76,3 +76,7 @@ jobs:
         run: node scripts/learner-db-smoke.mjs
       - name: Verify signed learner identity through real pooled PostgreSQL
         run: node scripts/learner-real-pg-integration.mjs
+      - name: Audit learner permissions, policies and evidence protections
+        run: node scripts/learner-db-preflight.mjs
+      - name: Prove preflight blocks corrupt grants, RLS and disabled triggers
+        run: node scripts/learner-db-preflight-faults.mjs

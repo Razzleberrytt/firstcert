@@ -137,3 +137,7 @@ The offline `lib/learner/session-liveness.ts` adapter now checks a *signed learn
 ### Real PostgreSQL driver integration in disposable CI
 
 The CI database lane now exercises a **real `pg` driver and single-connection pools** against its temporary PostgreSQL container, signing fictitious learner JWTs and running the actual Auth-session checker plus the learner-data read gateway through disjoint backend logins and RLS policies. It verifies two-user isolation, concurrent reads, session deletion/expiry, role/claim reset, forged-token rejection and tainted-connection disposal after a forced failure. This is stronger than the previous mock pool tests but **still not hosted Supabase compatibility or public learner access**; see [learner contract](design/LEARNER-CONTRACT.md).
+
+### Database security preflight — enforced in disposable CI
+
+The learner database job now runs an **additional 16-check read-only security audit** of RLS, exact reader columns, denied browser/Auth grants, role switching and four evidence-protection triggers. Six temporary corruptions must each be detected and rolled back. The preflight always reports `productionReady: false` even when every check passes: this is **an offline contract check, not hosted readiness or regulatory approval**. Its executable scripts refuse anything except the exact throwaway CI PostgreSQL database; see [learner contract](design/LEARNER-CONTRACT.md).
