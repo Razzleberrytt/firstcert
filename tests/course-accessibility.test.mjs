@@ -24,7 +24,7 @@ test("lesson, question, practice overview and graded result each have focusable 
 });
 
 test("practice uses native radio semantics, a scoped progress status, and no full-page live announcements", () => {
-  assert.match(player, /<section className="course-content" aria-label="Selected draft course content" id="course-main" tabIndex=\\{-1\\}>/);
+  assert.ok(player.includes('<section className="course-content" aria-label="Selected draft course content" id="course-main" tabIndex={-1}>'));
   assert.doesNotMatch(player, /className="course-content" aria-live/);
   assert.doesNotMatch(player, /className="course-results" role="status"/);
   assert.match(player, /<span role="status" aria-live="polite" aria-atomic="true">\{completedAnswers\} answered<\/span>/);
