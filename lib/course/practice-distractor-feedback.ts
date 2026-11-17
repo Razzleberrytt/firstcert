@@ -1,6 +1,6 @@
 /**
- * Server-only editorial misconception notes for the 15 revised private
- * NONCREDIT practice items. One explanation per wrong option (45 in total).
+ * Server-only editorial misconception notes for the 40 draft private
+ * NONCREDIT practice items. One explanation per wrong option (120 in total).
  * Never import from a client component or send before server-confirmed grading.
  * Notes are draft educational guidance, not a regulated exam or legal opinion.
  */
@@ -83,6 +83,131 @@ export const PRACTICE_DISTRACTOR_NOTES: readonly DistractorTeachingNote[] = [
     0: "A bartender cannot make a fully informed service decision without knowing the earlier refusal and the behavior behind it.",
     1: "A note for a later shift does not protect against a second bartender serving the guest immediately.",
     2: "The guest should not be the sole source of a previous staff refusal; coworkers need an accurate, discreet factual handoff.",
+  } },
+  { questionId: "R02", wrongChoiceNotes: {
+    0: "A provider's completion document records a training milestone; the Tennessee server permit is a separate state-issued credential, not the same document.",
+    1: "Completing instruction does not guarantee that the state will issue a permit on the same day or waive its own application and review requirements.",
+    3: "Training completion does not exempt a restaurant server from appropriate age-verification duties during later alcoholic beverage sales.",
+  } },
+  { questionId: "R05", wrongChoiceNotes: {
+    0: "A software log marked sent records an attempted action, not the state's separate decision to issue an individual server permit.",
+    1: "Without evidence of receipt and acceptance, a provider-side transmission entry cannot prove that TABC actually accepted a submitted roster.",
+    3: "A transmission log concerns the provider's attempted submission; it does not establish that any separate state fee was paid.",
+  } },
+  { questionId: "B01", wrongChoiceNotes: {
+    0: "Counting beverages is not the definition of BAC; drinks vary in size and strength, so a simple beverage count cannot state a blood concentration.",
+    2: "A bar admission or workplace credential is unrelated to BAC, which describes alcohol measured in the bloodstream rather than permission to enter.",
+    3: "Body absorption charts may be teaching aids, but BAC is a measure of alcohol concentration in blood, not the name of a chart.",
+  } },
+  { questionId: "B04", wrongChoiceNotes: {
+    0: "Clear speech does not by itself rule out changes in judgment and attention; the observed mistakes still warrant a careful safety decision.",
+    2: "Waiting until a guest cannot stand ignores earlier observable changes in attention and decision-making that may matter for safe service.",
+    3: "The number of drinks bought locally cannot certify this guest is unimpaired, especially when there are concrete changes in behavior.",
+  } },
+  { questionId: "B05", wrongChoiceNotes: {
+    0: "A coffee break does not eliminate alcohol already in the bloodstream or establish that a guest has become safe to drive.",
+    1: "One hour per drink is not a reliable personal clearance formula, because alcohol dose, timing, and the person can vary.",
+    2: "A shower can change how someone feels but does not provide an objective assessment of alcohol-related driving impairment.",
+  } },
+  { questionId: "I01", wrongChoiceNotes: {
+    1: "An accent is a language characteristic, not evidence that a guest is intoxicated; rely on behavior rather than stereotypes.",
+    2: "Casual clothing does not measure alcohol-related impairment or justify an adverse service decision by itself.",
+    3: "Ordering water is not a sign of intoxication; look for actual changes in coordination, speech, and other safety-relevant behavior.",
+  } },
+  { questionId: "I04", wrongChoiceNotes: {
+    0: "Coffee is not an emergency treatment for a person who is unresponsive and breathing abnormally; seek emergency services immediately.",
+    1: "Abnormal breathing and unresponsiveness are emergency warning signs, so waiting for sleep could dangerously delay medical assistance.",
+    3: "Offering more alcohol during a suspected overdose would not address abnormal breathing and could worsen an already dangerous situation.",
+  } },
+  { questionId: "I05", wrongChoiceNotes: {
+    0: "A server should not request an exact diagnosis or prescribe medication adjustments; the relevant task is a cautious service and safety decision.",
+    1: "A legally prescribed medication can still interact with alcohol, and a guest's reported drowsiness is a reason to avoid unsafe additional service.",
+    3: "Legal status alone says nothing about whether combining alcohol with a substance is safe; observe risks and consult appropriate staff.",
+  } },
+  { questionId: "D01", wrongChoiceNotes: {
+    0: "Sixteen is below the ordinary legal purchase age of 21; employee-age rules are a separate question from who may purchase beverage alcohol.",
+    1: "Eighteen can be relevant to server-permit eligibility, but it is not the ordinary age for purchasing alcoholic beverages in Tennessee.",
+    2: "Being twenty does not meet the ordinary purchase-age threshold; the purchaser must be at least twenty-one.",
+  } },
+  { questionId: "D02", wrongChoiceNotes: {
+    1: "A blanket minimum of twenty-one for every server permit overlooks the general eighteen-year minimum and venue-specific additional restrictions.",
+    2: "Sixteen does not meet Tennessee's general minimum age to apply for an alcohol server permit.",
+    3: "Twenty-five is not Tennessee's ordinary permit-application minimum; confirm the actual rule and any applicable venue restrictions.",
+  } },
+  { questionId: "D04", wrongChoiceNotes: {
+    0: "A photo shown on a phone is not automatically acceptable proof of age; apply the law and venue's verified ID procedure rather than assuming validity.",
+    1: "A friend's verbal assurance is not a substitute for acceptable age evidence when the guest has not presented a sufficient document.",
+    3: "Appearance-based guessing cannot establish whether a guest meets the purchase-age requirement or whether the document requirement is satisfied.",
+  } },
+  { questionId: "D05", wrongChoiceNotes: {
+    0: "The person paying may be of legal age while alcohol is being transferred to someone who is not; assess each relevant guest and the transaction.",
+    1: "The size of a tip does not change safeguards against supplying alcohol to someone who may be underage.",
+    3: "Clothing is not reliable evidence of age or an answer to concerns about an adult obtaining drinks for an unidentified companion.",
+  } },
+  { questionId: "M05", wrongChoiceNotes: {
+    0: "A small number of purchases at this venue does not negate observed stumbling or rule out alcohol consumed before arrival.",
+    2: "Guests cannot override safety procedures simply by declaring that additional service is acceptable.",
+    3: "A restaurant server is not expected to perform a BAC test; describe observed concerns and obtain manager support instead.",
+  } },
+  { questionId: "F02", wrongChoiceNotes: {
+    1: "A prolonged argument can escalate a refusal, whereas Tennessee's training requirements emphasize non-confrontational handling.",
+    2: "Keeping relevant coworkers uninformed can lead to an inconsistent refusal and ignores the required emphasis on coworker support.",
+    3: "Mathematical drinking estimates cannot replace calm communication and attention to observable safety issues during service.",
+  } },
+  { questionId: "F04", wrongChoiceNotes: {
+    0: "A patron's apparent age cannot automatically replace acceptable identification under the applicable venue and legal procedure.",
+    2: "A bartender cannot simply disregard applicable age-verification requirements or the establishment's lawful service policy.",
+    3: "Another person's document does not establish the requesting patron's own age or identity.",
+  } },
+  { questionId: "F05", wrongChoiceNotes: {
+    0: "Coffee does not provide a reliable safe-to-drive determination; practical sober transportation help is safer than a reassurance.",
+    2: "A tab shows only known sales and cannot calculate a guaranteed safe departure time or account for earlier drinking.",
+    3: "Reversing a safety-based refusal solely to avoid an upset guest undermines the decision and can increase alcohol-related risk.",
+  } },
+  { questionId: "T01", wrongChoiceNotes: {
+    0: "A provider's own website can describe a program, but it cannot create official approval by declaring itself certified.",
+    2: "Enrollment is not regulatory authorization; the first customer cannot decide whether the provider meets TABC requirements.",
+    3: "A payment processor can handle transactions, but it does not determine whether the state has approved the training program.",
+  } },
+  { questionId: "T02", wrongChoiceNotes: {
+    0: "One month is not the validity period stated for permits issued from January 2025 on TABC's dedicated server-permit page.",
+    1: "One year is not the period stated for permits issued from January 2025 on the dedicated page; other TABC guidance conflicts and still needs reconciliation.",
+    3: "Ten years is not supported by TABC's dedicated page for permits issued from January 2025; verify the stated effective date and unresolved FAQ discrepancy.",
+  } },
+  { questionId: "T03", wrongChoiceNotes: {
+    0: "Fifty percent is below the published training-rule minimum of seventy percent for a qualifying examination.",
+    1: "Sixty percent is also below the published minimum; the rule describes a threshold of at least seventy percent.",
+    3: "One hundred percent is not the statewide published minimum, although an approved program may adopt a higher passing requirement.",
+  } },
+  { questionId: "T04", wrongChoiceNotes: {
+    0: "The count of choices in an internal quiz does not resolve the published rule's conflicting instructional-duration language.",
+    2: "Whether water is served during a session is unrelated to determining which published duration requirement governs FirstCert.",
+    3: "Giving an exam a title does not clarify the training-duration discrepancy; FirstCert needs authoritative written direction.",
+  } },
+  { questionId: "T05", wrongChoiceNotes: {
+    0: "Published Rule .05 describes a second examination process, not an unlimited series of automatic same-day retakes.",
+    2: "A training provider cannot sell someone a state permit in place of complying with state permit and examination procedures.",
+    3: "A failed qualifying examination does not automatically excuse completion or retake requirements described in the published rule.",
+  } },
+  { questionId: "S01", wrongChoiceNotes: {
+    0: "An older payer does not resolve another guest's missing age evidence or the separate impairment concern within the party.",
+    2: "Serving a group does not remove the need to address each guest's age and observable safety concerns.",
+    3: "A stronger drink would not solve the identification or impairment problem and could increase harm.",
+  } },
+  { questionId: "S03", wrongChoiceNotes: {
+    1: "Finishing a tab is not the priority when someone is unresponsive; emergency assessment and a 911 call come first.",
+    2: "Coffee cannot reverse a suspected alcohol overdose, particularly for an unresponsive person who may not safely swallow.",
+    3: "Recording or sharing a video delays help and disregards the guest's privacy during a possible medical emergency.",
+  } },
+  { questionId: "S04", wrongChoiceNotes: {
+    0: "A private knowledge check cannot issue a state permit; permit issuance and approved training are separate processes.",
+    1: "Passing the noncredit demonstration does not unlock an authorized provider's real completion certificate.",
+    3: "Practice scoring does not transmit a government roster or establish that state training records have been accepted.",
+  } },
+  { questionId: "S05", wrongChoiceNotes: {
+    0: "A running timer measures elapsed time, not whether qualifying instruction, approved duration or instructor supervision actually occurred.",
+    2: "Another provider's certification does not transfer to FirstCert; the applicant must obtain its own program-specific authorization.",
+    3: "Passing a noncredit quiz demonstrates only draft practice performance; it does not establish compliant delivery or regulatory approval.",
   } },
 ];
 
