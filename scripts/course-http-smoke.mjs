@@ -253,6 +253,7 @@ async function gatedCourseSmoke() {
     assert.equal(firstBody.review.total, 40);
     assert.equal(firstBody.review.questions.length, 40);
     assert.equal(firstBody.review.lessons.length, 8);
+    assert.ok(firstBody.review.questions.every(q => q.wrongChoiceFeedback === null));
     assert.equal(firstBody.review.questions[0].correctAnswer, answerBank[0].options[answerBank[0].correctIndex]);
     const attempt1 = practiceCookie(first);
     assert.match(first.headers.get("set-cookie") || "", /HttpOnly/i);
@@ -266,6 +267,8 @@ async function gatedCourseSmoke() {
     assert.equal(secondBody.attempt.correct, 0);
     assert.equal(secondBody.review.missed, 40);
     assert.equal(secondBody.review.questions.filter(q => !q.correct).length, 40);
+    assert.equal(secondBody.review.questions.filter(q => typeof q.wrongChoiceFeedback === "string").length, 15);
+    assert.match(secondBody.review.questions.find(q => q.id === "R01").wrongChoiceFeedback, /certified provider/i);
     assert.equal(secondBody.attempt.passed, false);
     assert.equal(secondBody.attempts.length, 2);
     const attempt2 = practiceCookie(second);
@@ -274,7 +277,10 @@ async function gatedCourseSmoke() {
       headers: { Cookie: auth + "; " + attempt2 },
     });
     assert.equal(twice.status, 200);
-    assert.equal((await twice.json()).attempts.length, 2);
+    const history = await twice.json();
+    assert.equal(history.attempts.length, 2);
+    assert.equal(history.review, undefined);
+    assert.equal(history.questions, undefined);
 
     const third = await request(base, "/course-preview/api/practice", {
       method: "POST", headers: { ...jsonHeaders, Cookie: auth + "; " + attempt2 },
