@@ -159,3 +159,20 @@ state approval or be silently converted into public statements. The dedicated
 TABC permit page and its broader FAQ currently disagree about permit
 validity; the specific 2025-effective-date answer follows the dedicated page.
 The 40-question, five-per-module bank and noncredit 70% benchmark are unchanged.
+
+## Distractor and answer-key distribution audit — 2026-11-16
+
+Fifteen original multiple-choice items were revised to replace extreme or
+irrelevant distractors with more credible incorrect options while retaining
+the correct underlying teaching principle. The position distribution moved
+from **A: 4 / B: 25 / C: 9 / D: 2** to **A: 10 / B: 10 / C: 10 / D: 10**.
+A new `practiceQuestionQuality` check flags missing/duplicate options, stale
+revision IDs and heavily concentrated key positions, and the protected editor
+audit displays the rationale for each revision without answer keys or explanations.
+This metric measures only structure and a superficial guessing cue; an
+independent instructor/assessment reviewer must still check the answer, wrong
+alternatives, readability, accessibility and workplace relevance of every item.
+No external validation or TABC approval is asserted. The underlying 40-item
+noncredit scoring behavior, 70% demo threshold and all four legal/operational
+source holds remain unchanged.
+See [question-quality record](PRACTICE-QUESTION-QUALITY.md).
