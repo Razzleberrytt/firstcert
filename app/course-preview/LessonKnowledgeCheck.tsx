@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gradeLessonCheck, LESSON_CHECKS } from "../../lib/course/lesson-checks";
 
 type Props = {
@@ -13,6 +13,19 @@ export default function LessonKnowledgeCheck({ lessonId, passed, onPass }: Props
   const check = LESSON_CHECKS.find((entry) => entry.lessonId === lessonId);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [checked, setChecked] = useState(false);
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
+  const firstChoiceRef = useRef<HTMLInputElement>(null);
+  const completedReview = useRef(false);
+  useEffect(() => {
+    if (checked) {
+      completedReview.current = true;
+      feedbackRef.current?.focus();
+    } else if (completedReview.current && !passed) {
+      // Return to answer controls when a graded response is retried.
+      firstChoiceRef.current?.focus();
+      completedReview.current = false;
+    }
+  }, [checked, passed]);
 
   if (!check) return null;
   const result = checked ? gradeLessonCheck(lessonId, answers) : null;
@@ -34,7 +47,7 @@ export default function LessonKnowledgeCheck({ lessonId, passed, onPass }: Props
         This is a formative teaching activity, not verified attendance or a TABC examination.</p>
 
       {passed ? (
-        <p className="knowledge-pass" role="status">All three lesson questions were answered correctly. You can mark this draft lesson reviewed below.</p>
+        <p className="knowledge-pass course-focus-heading" tabIndex={-1} ref={feedbackRef}>All three lesson questions were answered correctly. You can mark this draft lesson reviewed below.</p>
       ) : (
         <>
           {check.questions.map((question, index) => (
@@ -42,7 +55,7 @@ export default function LessonKnowledgeCheck({ lessonId, passed, onPass }: Props
               <legend>{index + 1}. {question.prompt}</legend>
               {question.options.map((choice, choiceIndex) => (
                 <label className="course-answer" key={choiceIndex}>
-                  <input type="radio" name={question.id} checked={answers[question.id] === choiceIndex}
+                  <input type="radio" name={question.id} ref={index === 0 && choiceIndex === 0 ? firstChoiceRef : undefined} checked={answers[question.id] === choiceIndex}
                     onChange={() => setAnswers((current) => ({ ...current, [question.id]: choiceIndex }))} />
                   <span>{choice}</span>
                 </label>
@@ -67,7 +80,7 @@ export default function LessonKnowledgeCheck({ lessonId, passed, onPass }: Props
                 onClick={() => setChecked(false)}>Try again after reviewing</button>
             )}
           </div>
-          {result && <p role="status">Correct responses: {result.correct}/{result.total}.
+          {result && <p ref={feedbackRef} tabIndex={-1} className="course-focus-heading">Correct responses: {result.correct}/{result.total}.
             {result.passed ? " Lesson check complete." : " Revisit the explanations and try again."}</p>}
         </>
       )}
