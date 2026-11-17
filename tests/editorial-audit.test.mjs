@@ -151,7 +151,7 @@ test("editorial audit is private, noindex, and cannot be mistaken for official c
   assert.match(page, /Not TABC approved/);
   assert.match(page, /audit\.crosswalk\.map/);
   assert.match(page, /audit\.blockers\.map/);
-  assert.match(page, /audit\\.competencyAudit\\.map/);
+  assert.match(page, /audit\.competencyAudit\.map/);
   assert.match(page, /Skill and assessment blueprint/);
   assert.match(page, /No linked quiz questions/);
   assert.match(player, /href="\/course-preview\/audit"/);
