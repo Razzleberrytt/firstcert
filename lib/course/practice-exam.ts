@@ -1,6 +1,4 @@
 import { COURSE_LESSONS } from "./curriculum";
-import { PRACTICE_PASS_PERCENT } from "./practice-navigation";
-export { PRACTICE_PASS_PERCENT } from "./practice-navigation";
 
 export type PracticeQuestion = {
   id: string;
@@ -63,6 +61,7 @@ export const PRACTICE_QUESTIONS: readonly PracticeQuestion[] = [
   { id: "S05", lessonId: "scenarios", prompt: "What must happen before FirstCert advertises official approved training?", options: ["Only a green GitHub build", "Official approvals and verified delivery/reporting compliance", "A new logo", "A single positive employer interview"], correctIndex: 1, explanation: "Software readiness and market interest are different from regulatory approval." },
 ];
 
+export const PRACTICE_PASS_PERCENT = 70;
 export const PRACTICE_QUESTION_COUNT = 40;
 export const COURSE_LESSON_IDS = new Set(COURSE_LESSONS.map((lesson) => lesson.id));
 
