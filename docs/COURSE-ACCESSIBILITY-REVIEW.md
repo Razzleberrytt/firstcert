@@ -85,3 +85,41 @@ Automated regression tests verify the unanswered-target logic and UI markup.
 They **do not** establish assistive-technology, 320px reflow or WCAG
 conformance; the manual checks above remain open. No graded responses,
 answer-key fields, attendance, certificates or TABC reporting change.
+
+## Automated real-browser verification lane — November 17, 2026
+
+The production verification job now installs an isolated, exact-version
+Playwright Chromium runner and executes `scripts/course-browser-a11y.mjs`.
+The runner starts the production build on an ephemeral loopback port using
+random synthetic private-preview credentials. It blocks off-origin browser
+requests and uses no actual learner data, real accounts, or government systems.
+
+The executable browser smoke covers the locked preview and authenticated
+session, Tab/Enter skip navigation, a failed three-question lesson check and
+retry, all eight lesson-completion transitions, practice focus on start,
+Previous/Next and jump navigation with selected-answer persistence, native
+radio keyboard activation and arrows, the first-unanswered shortcut,
+a 320 CSS-pixel viewport, touch-area bounds, reduced-motion computed style,
+a complete signed 39/40 practice submission, focus on the confirmed result,
+targeted wrong-answer feedback and read-only history isolation.
+
+A passing run provides evidence of these **specific Chromium interactions**;
+see the corresponding GitHub Actions result. It is not proof of WCAG
+conformance, assistive-technology speech behavior, Safari/iOS operation,
+arbitrary zoom/reflow, visual contrast, or independent expert review. The
+manual checklist above remains open for those checks. The existing HTTP,
+regulatory and database security tests also remain required.
+
+To reproduce locally from a production build (Node 22; disposable installation):
+```sh
+npm ci
+npm run build
+BROWSER_DEPS="$(mktemp -d)"
+npm install --prefix "$BROWSER_DEPS" --no-save --no-package-lock playwright@1.56.1
+"$BROWSER_DEPS/node_modules/.bin/playwright" install chromium
+FIRSTCERT_BROWSER_DEPS="$BROWSER_DEPS" node scripts/course-browser-a11y.mjs
+rm -rf "$BROWSER_DEPS"
+```
+
+No application dependency, learner entitlement, public route, assessment
+credit, payment or TABC authorization is added by this verification lane.
