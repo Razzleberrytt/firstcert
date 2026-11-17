@@ -202,7 +202,9 @@ async function gatedCourseSmoke() {
       headers: { Cookie: auth },
     });
     assert.equal(firstState.status, 200);
-    assert.deepEqual((await firstState.json()).attempts, []);
+    const initialState = await firstState.json();
+    assert.deepEqual(initialState.attempts, []);
+    assert.equal(Object.hasOwn(initialState, "review"), false, "the answer key must not appear before grading");
 
     const answerBank = practice.PRACTICE_QUESTIONS;
     assert.equal(answerBank.length, 40);
@@ -226,6 +228,12 @@ async function gatedCourseSmoke() {
     const firstBody = await first.json();
     assert.equal(firstBody.officialCredit, false);
     assert.deepEqual([firstBody.attempt.correct, firstBody.attempt.percent, firstBody.attempt.passed], [40, 100, true]);
+    assert.equal(firstBody.review.ready, true);
+    assert.equal(firstBody.review.correct, 40);
+    assert.equal(firstBody.review.total, 40);
+    assert.equal(firstBody.review.questions.length, 40);
+    assert.equal(firstBody.review.lessons.length, 8);
+    assert.equal(firstBody.review.questions[0].correctAnswer, answerBank[0].options[answerBank[0].correctIndex]);
     const attempt1 = practiceCookie(first);
     assert.match(first.headers.get("set-cookie") || "", /HttpOnly/i);
 
@@ -236,6 +244,8 @@ async function gatedCourseSmoke() {
     assert.equal(second.status, 201);
     const secondBody = await second.json();
     assert.equal(secondBody.attempt.correct, 0);
+    assert.equal(secondBody.review.missed, 40);
+    assert.equal(secondBody.review.questions.filter(q => !q.correct).length, 40);
     assert.equal(secondBody.attempt.passed, false);
     assert.equal(secondBody.attempts.length, 2);
     const attempt2 = practiceCookie(second);
