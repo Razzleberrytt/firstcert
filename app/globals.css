@@ -400,3 +400,15 @@ a.course-primary { text-decoration: none; display: inline-block; }
 @media (max-width: 560px) {
   .course-unanswered-help button { width: 100%; white-space: normal; text-align: center; }
 }
+
+/* Keyboard skip and small-screen course usability. */
+.course-skip-link { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.course-skip-link:focus-visible {
+  position: relative; display: inline-block; width: auto; height: auto;
+  clip-path: none; overflow: visible; white-space: normal;
+  padding: 12px 16px; margin: 8px 0; border-radius: 8px; background: #fff;
+  color: #164553; border: 2px solid #047b80; outline: 3px solid #155c81; outline-offset: 3px;
+}
+.course-content:focus { outline: 3px solid #155c81; outline-offset: 4px; }
+@media (max-width: 560px) { .course-actions button { flex: 1 1 100%; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

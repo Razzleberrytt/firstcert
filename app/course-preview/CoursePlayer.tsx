@@ -224,6 +224,7 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
 
   return (
     <div className="course-shell">
+      <a className="course-skip-link" href="#course-main">Skip to course content</a>
       <div className="course-intro">
         <p className="eyebrow">Instructor / reviewer studio · {COURSE_VERSION}</p>
         <h1>Tennessee responsible alcohol service</h1>
@@ -266,7 +267,7 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
           </button>
         </nav>
 
-        <section className="course-content" aria-label="Selected draft course content">
+        <section className="course-content" aria-label="Selected draft course content" id="course-main" tabIndex={-1}>
           {activeLesson ? (
             <article key={activeLesson.id}>
               <p className="eyebrow">Module {lessonIndex + 1} · {activeLesson.plannedMinutes} planned minutes</p>

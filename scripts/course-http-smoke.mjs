@@ -176,6 +176,9 @@ async function gatedCourseSmoke() {
     const playerHtml = await player.text();
     assert.match(playerHtml, /Tennessee responsible alcohol service/i);
     assert.match(playerHtml, /aria-label="Selected draft course content"/i);
+    assert.match(playerHtml, /Skip to course content/i);
+    assert.match(playerHtml, /href="#course-main"/i);
+    assert.match(playerHtml, /id="course-main"/i);
     assert.match(playerHtml, /class="course-focus-heading"/i);
     assert.doesNotMatch(playerHtml, /class="course-content" aria-live=/i);
     for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal", "/course-preview/id-lab"]) {
