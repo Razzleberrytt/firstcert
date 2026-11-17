@@ -364,3 +364,32 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .id-lab-feedback h3 { margin-top: 0; }
 .id-lab .course-actions { margin-top: 20px; }
 @media print { .id-lab-card { break-inside: avoid; border-color: #7c7c7c; } }
+
+/* Private course navigation: focus must stay visible when a pane or question changes. */
+.course-skip-link {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.course-skip-link:focus-visible {
+  position: relative; display: inline-block; width: auto; height: auto;
+  clip-path: none; overflow: visible; white-space: normal;
+  padding: 12px 16px; margin: 8px 0;
+  background: #ffffff; color: #164553;
+  border: 2px solid #047b80; border-radius: 8px;
+  outline: 3px solid #155c81; outline-offset: 3px;
+}
+.course-focus-target:focus {
+  outline: 3px solid #155c81;
+  outline-offset: 5px;
+  border-radius: 4px;
+  scroll-margin-top: 20px;
+}
+.course-answer { overflow-wrap: anywhere; min-height: 44px; }
+@media (max-width: 560px) {
+  .course-question-top { flex-wrap: wrap; }
+  .course-actions button { flex: 1 1 100%; min-width: 0; }
+  .course-question-jump-grid { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
