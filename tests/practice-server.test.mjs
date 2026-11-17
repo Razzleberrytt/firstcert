@@ -54,6 +54,14 @@ test("private grader validates every answer and uses server-owned scoring", () =
   assert.match(route, /Object\.keys\(received\)\.length !== PRACTICE_QUESTIONS\.length/);
   assert.match(route, /PRACTICE_QUESTIONS\.every/);
   assert.match(route, /scorePractice\(received as Record<string, number>\)/);
+  assert.match(route, /buildPracticeReview\\(received as Record<string, number>\\)/);
+  assert.match(route, /attempt, attempts: updated, review, officialCredit: false/);
+  assert.doesNotMatch(player, /PRACTICE_QUESTIONS|buildPracticeReview\\(/);
+  assert.match(player, /type PresentedPracticeQuestion/);
+  const page = read("app/course-preview/page.tsx");
+  assert.match(page, /PRACTICE_QUESTIONS\\.map/);
+  assert.match(page, /\\(\\{ id, lessonId, prompt, options \\}\\)/);
+  assert.doesNotMatch(page, /correctIndex|explanation/);
   assert.match(route, /signPracticeAttempts\(updated, session\)/);
   assert.match(route, /httpOnly: true/);
   assert.match(route, /sameSite: "strict"/);
