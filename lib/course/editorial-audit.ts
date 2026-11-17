@@ -4,6 +4,7 @@ import { FACILITATOR_GUIDES } from "./facilitator-guides";
 import { LESSON_CHECKS } from "./lesson-checks";
 import { COURSE_SCENARIOS } from "./decision-lab";
 import { PRACTICE_QUESTIONS } from "./practice-exam";
+import { COMPETENCY_PROBES } from "./competency-probes";
 
 /** Crosswalk candidates for review, NOT a certification finding or complete legal interpretation. */
 export type EvidenceAnchor = { lessonId: string; heading: string };
@@ -349,7 +350,52 @@ export function courseEditorialAudit() {
       verifiedByAuthority: false as const,
     };
   });
+  // A mapped lesson heading is not proof a question assesses a competency.
+  // These associations expose question gaps and give a reviewer an observable
+  // teaching prompt, rather than claiming mastery or state authorization.
+  const competencyAudit = COMPETENCY_PROBES.map(probe => {
+    const topic = EDITORIAL_TOPICS.find(t => t.id === probe.topicId);
+    const questionLinks = probe.practiceQuestionIds.map(id => {
+      const question = PRACTICE_QUESTIONS.find(q => q.id === id);
+      return {
+        id,
+        lessonId: question?.lessonId ?? null,
+        prompt: question?.prompt ?? null,
+        found: !!question,
+      };
+    });
+    const validCount = questionLinks.filter(q => q.found).length;
+    return {
+      topicId: probe.topicId,
+      topic: topic?.topic ?? null,
+      observableSkill: probe.observableSkill,
+      reviewerPrompt: probe.reviewerPrompt,
+      rubric: probe.rubric,
+      questionLinks,
+      status: !topic || questionLinks.some(q => !q.found) ? "broken" as const
+        : validCount === 0 ? "unassessed" as const
+        : validCount === 1 ? "thin" as const : "linked" as const,
+      assessedByAuthority: false as const,
+      observedLearnerPerformance: false as const,
+      questionLinkIsValidation: false as const,
+    };
+  });
+  const referencedQuestionIds = new Set(COMPETENCY_PROBES.flatMap(p => p.practiceQuestionIds));
+  const unlinkedQuestionIds = PRACTICE_QUESTIONS.filter(q => !referencedQuestionIds.has(q.id)).map(q => q.id);
+  const coverageGaps = competencyAudit.filter(c => c.status !== "linked").map(c => ({
+    topicId: c.topicId, topic: c.topic, status: c.status,
+    questionCount: c.questionLinks.filter(q => q.found).length,
+  }));
   const structuralAlerts: string[] = [];
+  if (COMPETENCY_PROBES.length !== EDITORIAL_TOPICS.length ||
+      new Set(COMPETENCY_PROBES.map(p => p.topicId)).size !== COMPETENCY_PROBES.length ||
+      competencyAudit.some(p => p.status === "broken" ||
+        p.rubric.length !== 3 || p.rubric.some(line => line.trim().length < 15) ||
+        p.observableSkill.trim().length < 25 || p.reviewerPrompt.trim().length < 40) ||
+      new Set(PRACTICE_QUESTIONS.map(q => q.id)).size !== PRACTICE_QUESTIONS.length) {
+    structuralAlerts.push("Competency-to-topic or practice-question links are invalid");
+  }
+
   if (!checkAgendaAlignment() || TOTAL_AGENDA_MINUTES !== TOTAL_PLANNED_MINUTES) {
     structuralAlerts.push("Planned instructor agenda and lesson duration do not agree");
   }
@@ -374,6 +420,9 @@ export function courseEditorialAudit() {
     plannedAgendaMinutes: TOTAL_AGENDA_MINUTES,
     inventory,
     crosswalk,
+    competencyAudit,
+    coverageGaps,
+    unlinkedQuestionIds,
     structuralAlerts,
     blockers: RELEASE_BLOCKERS,
     metrics: {
@@ -386,6 +435,11 @@ export function courseEditorialAudit() {
       decisionLabCases: COURSE_SCENARIOS.length,
       crosswalkMapped: crosswalk.filter(t => t.mapped).length,
       crosswalkTotal: crosswalk.length,
+      competencyCount: competencyAudit.length,
+      assessedQuestionLinkCount: competencyAudit.reduce((sum, c) => sum + c.questionLinks.filter(q => q.found).length, 0),
+      competenciesWithMultipleQuizLinks: competencyAudit.filter(c => c.status === "linked").length,
+      competenciesNeedingQuestionReview: coverageGaps.length,
+      practiceQuestionsWithoutCompetencyLink: unlinkedQuestionIds.length,
     },
   };
 }
