@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../lib/course/curriculum";
 import {
-  PRACTICE_QUESTIONS,
   PRACTICE_PASS_PERCENT,
-} from "../../lib/course/practice-exam";
+  unansweredPracticePositions,
+  type PresentedPracticeQuestion,
+} from "../../lib/course/practice-navigation";
 import type { PracticeAttempt } from "../../lib/course/practice-session";
 import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
 import LessonPracticeWorkbook from "./LessonPracticeWorkbook";
 import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
-import { buildPracticeReview, unansweredPracticePositions } from "../../lib/course/practice-review";
+import type { PracticeReview } from "../../lib/course/practice-review";
 
 // New local-only preview checkpoint version intentionally does not inherit
 // prior click-through review flags as completed formative activities.
@@ -19,7 +20,7 @@ const STORAGE_KEY = "firstcert:studio:" + COURSE_VERSION + ":" + LESSON_CHECK_VE
 const MAX_PRACTICE_ATTEMPTS = 2;
 type SavedState = { completed: string[] };
 
-export default function CoursePlayer() {
+export default function CoursePlayer({ questions }: { questions: readonly PresentedPracticeQuestion[] }) {
   const [selectedId, setSelectedId] = useState(COURSE_LESSONS[0].id);
   const [completed, setCompleted] = useState<string[]>([]);
   const [passedChecks, setPassedChecks] = useState<string[]>([]);
@@ -28,6 +29,7 @@ export default function CoursePlayer() {
   const [graderAvailable, setGraderAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [latestResult, setLatestResult] = useState<PracticeAttempt | null>(null);
+  const [latestReview, setLatestReview] = useState<PracticeReview | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [examStarted, setExamStarted] = useState(false);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -38,10 +40,10 @@ export default function CoursePlayer() {
   const activeLesson = COURSE_LESSONS.find((lesson) => lesson.id === selectedId);
   const lessonIndex = COURSE_LESSONS.findIndex((lesson) => lesson.id === selectedId);
   const complete = completed.length === COURSE_LESSONS.length;
-  const unansweredPositions = unansweredPracticePositions(answers);
-  const completedAnswers = PRACTICE_QUESTIONS.length - unansweredPositions.length;
+  const unansweredPositions = unansweredPracticePositions(answers, questions);
+  const completedAnswers = questions.length - unansweredPositions.length;
   // Never show answer-key remediation until a server-confirmed practice receipt.
-  const review = feedback && latestResult ? buildPracticeReview(answers) : null;
+  const review = feedback && latestResult ? latestReview : null;
 
   useEffect(() => {
     // Restore after hydration, not synchronously inside an effect body.
@@ -119,6 +121,7 @@ export default function CoursePlayer() {
     if (!complete || !attemptsReady || !graderAvailable || busy || attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
     setExamStarted(true);
     setLatestResult(null);
+    setLatestReview(null);
     setFeedback(false);
     setAnswers({});
     setQuestionIndex(0);
@@ -129,7 +132,7 @@ export default function CoursePlayer() {
   async function submitPractice() {
     if (!complete || !examStarted || feedback || !graderAvailable || busy ||
         attempts.length >= MAX_PRACTICE_ATTEMPTS) return;
-    if (completedAnswers !== PRACTICE_QUESTIONS.length) {
+    if (completedAnswers !== questions.length) {
       setError("Answer all 40 questions before grading your practice attempt.");
       return;
     }
@@ -147,10 +150,21 @@ export default function CoursePlayer() {
         throw new Error("No confirmed grade receipt.");
       }
       const receipt = body.attempt as PracticeAttempt;
-      if (!Number.isInteger(receipt.correct) || receipt.total !== PRACTICE_QUESTIONS.length) {
+      if (!Number.isInteger(receipt.correct) || receipt.total !== questions.length) {
         throw new Error("Invalid grade receipt.");
       }
       setAttempts(body.attempts as PracticeAttempt[]);
+      const candidate = (body as { review?: unknown }).review;
+      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+        throw new Error("Missing server review.");
+      }
+      const graded = candidate as PracticeReview;
+      if (!graded.ready || graded.correct !== receipt.correct || graded.total !== receipt.total ||
+          !Array.isArray(graded.questions) || graded.questions.length !== questions.length ||
+          !Array.isArray(graded.lessons) || graded.lessons.length !== COURSE_LESSONS.length) {
+        throw new Error("Review and grade receipt disagree.");
+      }
+      setLatestReview(graded);
       setLatestResult(receipt);
       setFeedback(true);
     } catch {
@@ -172,6 +186,7 @@ export default function CoursePlayer() {
       setAttempts([]);
       setAnswers({});
       setLatestResult(null);
+      setLatestReview(null);
       setFeedback(false);
       setExamStarted(false);
       setQuestionIndex(0);
@@ -185,7 +200,7 @@ export default function CoursePlayer() {
     }
   }
 
-  const currentQuestion = PRACTICE_QUESTIONS[questionIndex];
+  const currentQuestion = questions[questionIndex];
 
   return (
     <div className="course-shell">
@@ -273,7 +288,7 @@ export default function CoursePlayer() {
             <section className="course-practice">
               <p className="eyebrow">Internal assessment preview</p>
               <h2>40-question practice knowledge check</h2>
-              <p>Answers are visible in the browser; submissions are graded on the server for demo consistency, not as a secure, proctored, or officially recognized exam. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
+              <p>The browser receives prompts and choices only; suggested answers and explanations appear after the server grades a demo submission. This remains neither a proctored nor an officially recognized exam. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
 
               {!complete && <p className="form-pending">Review all eight draft lessons before opening the practice check.</p>}
               {!attemptsReady && <p role="status">Loading private practice grading…</p>}
@@ -294,14 +309,14 @@ export default function CoursePlayer() {
               {examStarted && !feedback && (
                 <div className="course-question">
                   <div className="course-question-top">
-                    <strong>Question {questionIndex + 1} of {PRACTICE_QUESTIONS.length}</strong>
+                    <strong>Question {questionIndex + 1} of {questions.length}</strong>
                     <span>{completedAnswers} answered</span>
                   </div>
-                  <progress value={completedAnswers} max={PRACTICE_QUESTIONS.length} aria-label="Practice questions answered" />
+                  <progress value={completedAnswers} max={questions.length} aria-label="Practice questions answered" />
                   <details className="course-question-jump">
                     <summary>Jump to any question · {unansweredPositions.length} unanswered</summary>
                     <div className="course-question-jump-grid" aria-label="Practice question navigation">
-                      {PRACTICE_QUESTIONS.map((question, index) => {
+                      {questions.map((question, index) => {
                         const answered = !unansweredPositions.includes(index);
                         return <button type="button" key={question.id}
                           className={"course-question-jump-item" + (answered ? " answered" : "")}
@@ -325,12 +340,12 @@ export default function CoursePlayer() {
                   <div className="course-actions">
                     <button type="button" className="course-secondary" disabled={questionIndex === 0}
                       onClick={() => setQuestionIndex((i) => Math.max(0, i - 1))}>Previous</button>
-                    {questionIndex < PRACTICE_QUESTIONS.length - 1 ?
-                      <button type="button" className="course-primary" onClick={() => setQuestionIndex((i) => Math.min(PRACTICE_QUESTIONS.length - 1, i + 1))}>Next question</button> :
-                      <button type="button" className="course-primary" disabled={completedAnswers !== PRACTICE_QUESTIONS.length || busy}
+                    {questionIndex < questions.length - 1 ?
+                      <button type="button" className="course-primary" onClick={() => setQuestionIndex((i) => Math.min(questions.length - 1, i + 1))}>Next question</button> :
+                      <button type="button" className="course-primary" disabled={completedAnswers !== questions.length || busy}
                         onClick={submitPractice}>Grade practice check</button>}
                   </div>
-                  {questionIndex === PRACTICE_QUESTIONS.length - 1 && completedAnswers < PRACTICE_QUESTIONS.length &&
+                  {questionIndex === questions.length - 1 && completedAnswers < questions.length &&
                     <p className="fine-print">Open “Jump to any question” above to answer skipped questions before submitting.</p>}
                 </div>
               )}

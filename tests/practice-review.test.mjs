@@ -23,6 +23,7 @@ const remediation = load("lib/course/practice-review.ts", {
   "./curriculum": curriculum, "./practice-exam": exam,
 });
 
+const navigation = load("lib/course/practice-navigation.ts");
 const questions = exam.PRACTICE_QUESTIONS;
 const rightAnswers = Object.fromEntries(questions.map(q => [q.id, q.correctIndex]));
 
@@ -66,21 +67,24 @@ test("missed-item summary preserves selected answer and points to the right less
 test("incomplete or tampered answer maps never render misleading feedback", () => {
   const unanswered = { ...rightAnswers };
   delete unanswered[questions[0].id];
-  assert.deepEqual(remediation.unansweredPracticePositions(unanswered), [0]);
+  assert.deepEqual(navigation.unansweredPracticePositions(unanswered, questions), [0]);
   assert.equal(remediation.buildPracticeReview(unanswered).ready, false);
   assert.equal(remediation.buildPracticeReview({}).ready, false);
   assert.equal(remediation.buildPracticeReview({ ...rightAnswers, rogue: 1 }).ready, false);
   assert.equal(remediation.buildPracticeReview({ ...rightAnswers, [questions[0].id]: 4 }).ready, false);
   assert.equal(remediation.buildPracticeReview({ ...rightAnswers, [questions[0].id]: -1 }).ready, false);
   assert.equal(remediation.buildPracticeReview({ ...rightAnswers, [questions[0].id]: 0.5 }).ready, false);
-  assert.deepEqual(remediation.unansweredPracticePositions(rightAnswers), []);
-  assert.deepEqual(remediation.unansweredPracticePositions({}), questions.map((_, i) => i));
+  assert.deepEqual(navigation.unansweredPracticePositions(rightAnswers, questions), []);
+  assert.deepEqual(navigation.unansweredPracticePositions({}, questions), questions.map((_, i) => i));
 });
 
 test("review is shown only after confirmed server grading, with no official completion", () => {
   const player = readFileSync("app/course-preview/CoursePlayer.tsx", "utf8");
   const code = readFileSync("lib/course/practice-review.ts", "utf8");
-  assert.match(player, /feedback && latestResult \? buildPracticeReview\(answers\) : null/);
+  assert.match(player, /feedback && latestResult \? latestReview : null/);
+  assert.match(player, /setLatestReview\(graded\)/);
+  assert.doesNotMatch(player, /import \{[^;]*practice-exam/);
+  assert.doesNotMatch(player, /import \{[^;]*practice-review/);
   assert.match(player, /review\?\.ready && review\.correct === latestResult\.correct/);
   assert.match(player, /setLatestResult\(receipt\)/);
   assert.match(player, /course-question-jump-grid/);

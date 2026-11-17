@@ -9,8 +9,8 @@ export type PracticeQuestion = {
   explanation: string;
 };
 
-// All answers are intentionally shipped to the browser. This is a PRIVATE,
-// UNGRADED PRACTICE bank, never a proctored or TABC-qualifying examination.
+// Server-only source of truth for noncredit practice grading and post-grade
+// remediation; never import this module into a client component.
 export const PRACTICE_QUESTIONS: readonly PracticeQuestion[] = [
   { id: "R01", lessonId: "responsibility", prompt: "Who issues Tennessee server permits?", options: ["The restaurant manager", "Tennessee Alcoholic Beverage Commission", "Any online training website", "The employee's insurance company"], correctIndex: 1, explanation: "TABC controls state permit issuance; providers only deliver approved training." },
   { id: "R02", lessonId: "responsibility", prompt: "A course-completion document from an approved provider is:", options: ["Automatically the state permit", "A guarantee of same-day state approval", "Different from the permit issued by TABC", "An exemption from checking IDs"], correctIndex: 2, explanation: "Successful training and permit issuance are separate stages." },

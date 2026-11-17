@@ -62,7 +62,7 @@ The Airtable table exists, but that alone is not a live public form or a validat
 
 ## Internal course studio — not an approved course
 
-The owner-requested education prototype lives at `/course-preview` (8 draft modules, practical scenarios, 40 original practice questions with server-calculated non-credit demo grades, locally stored lesson reviews a protected printable instructor manual, and a 12-case decision lab (24 guided choices)). **It is disabled by default** and returns 404 without the required server environment setup. See [studio and acceptance instructions](docs/COURSE-STUDIO.md).
+The owner-requested education prototype lives at `/course-preview` (8 draft modules, practical scenarios, 40 original practice questions with server-calculated non-credit demo grades and server-supplied post-grade explanations, locally stored lesson reviews a protected printable instructor manual, and a 12-case decision lab (24 guided choices)). **It is disabled by default** and returns 404 without the required server environment setup. See [studio and acceptance instructions](docs/COURSE-STUDIO.md).
 
 Its 230 minutes are a proposed editorial allocation, not actual time served. A published Tennessee rule conflict still needs TABC clarification, and provider/instructor approval, secure learner records, assessed curriculum and official reporting must be verified before launch. No preview score is a course completion, TABC certificate or state permit. Real student enrollment/payments remain disabled.
 
@@ -98,7 +98,7 @@ The session-gated `/course-preview/rehearsal` gives an instructor/editor a stopw
 
 ### Practice navigation and review
 
-The private 40-question noncredit practice demo includes a keyboard-usable jump menu to revisit any item and identify unanswered questions. **After the server confirms a practice grading receipt**, the player presents the selected answer, preferred answer, explanation and a per-module breakdown. Reviewers can jump straight back to any module that needs work. The client summary cross-checks the server's confirmed number-correct count; it is not a separate official grade. No learner history or detailed answers are stored in a database.
+The private 40-question noncredit practice demo includes a keyboard-usable jump menu to revisit any item and identify unanswered questions. **After the server confirms a practice grading receipt and delivers a remediation report**, the player presents the selected answer, preferred answer, explanation and a per-module breakdown. Reviewers can jump straight back to any module that needs work. The client summary cross-checks the server's confirmed number-correct count; it is not a separate official grade. No learner history or detailed answers are stored in a database.
 
 ### Fictional identification verification lab
 
@@ -145,3 +145,7 @@ The learner database job now runs an **additional 16-check read-only security au
 ### Regulatory evidence remains a release blocker (November 2026)
 
 FirstCert has **not** received written TABC training-provider approval. The original October 21 public online-program inquiry has no reply located in the checked email thread as of November 16. The [regulatory gate register](config/regulatory-evidence.json) records seven unresolved decisions, including the apparent five-hour vs. three-and-one-half-hour regulatory language discrepancy. The new [release evaluator](lib/regulatory/release-readiness.mjs) never authorizes public training, enrollments, exams, payments, certificates, or roster submission, and CI blocks accidental introduction of public learner routes while regulatory gates remain closed. None of this constitutes agency approval; see [regulatory evidence log](docs/REGULATORY-GATES.md).
+
+### Browser-safe private practice questions
+
+The private course player now receives only a server-projected set of 40 question IDs, prompts and choices. Correct indices and answer explanations remain in server-only grading and reviewer manual code and are returned to the player **only following a confirmed noncredit grading submission**; read-only attempt-history responses do not expose answer keys. This is a prototype design improvement, **not** examination security or a TABC-qualifying assessment. The printable private instructor manual intentionally includes the answer key, and reviewer access remains subject to the disabled-by-default private gate.

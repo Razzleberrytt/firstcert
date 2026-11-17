@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PRACTICE_QUESTIONS, scorePractice } from "../../../../lib/course/practice-exam";
+import { buildPracticeReview } from "../../../../lib/course/practice-review";
 import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../../lib/course/preview-auth";
 import {
   MAX_PREVIEW_PRACTICE_ATTEMPTS,
@@ -86,9 +87,14 @@ export async function POST(request: NextRequest) {
     return reply(400, { message: "Exactly 40 valid answers are required." });
   }
   const result = scorePractice(received as Record<string, number>);
+  const review = buildPracticeReview(received as Record<string, number>);
+  if (!review.ready || review.correct !== result.correct || review.total !== result.total) {
+    return reply(500, { message: "Practice review could not be reconciled." });
+  }
   const attempt = { ...result, submittedAt: new Date().toISOString() };
   const updated = [...attempts, attempt];
-  const response = reply(201, { attempt, attempts: updated, officialCredit: false });
+  // Correct answers and explanations are sent only after server grading.
+  const response = reply(201, { attempt, attempts: updated, review, officialCredit: false });
   response.cookies.set(PREVIEW_PRACTICE_COOKIE_NAME, signPracticeAttempts(updated, session), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

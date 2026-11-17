@@ -9,6 +9,7 @@ import {
 } from "../../lib/course/preview-auth";
 import PreviewGate from "./PreviewGate";
 import CoursePlayer from "./CoursePlayer";
+import { PRACTICE_QUESTIONS } from "../../lib/course/practice-exam";
 import PreviewSignOut from "./PreviewSignOut";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,9 @@ export default async function CoursePreviewPage() {
   if (!coursePreviewReady()) notFound();
   const token = (await cookies()).get(PREVIEW_COOKIE_NAME)?.value;
   const unlocked = validPreviewSession(token);
+  // Explicitly serialize only prompts and choices, NEVER the grading answer key.
+  const questions = unlocked ? PRACTICE_QUESTIONS.map(({ id, lessonId, prompt, options }) =>
+    ({ id, lessonId, prompt, options })) : [];
 
   return (
     <main className="page course-page">
@@ -30,7 +34,7 @@ export default async function CoursePreviewPage() {
           <span className="status">Private non-credit preview</span>
         </header>
         {unlocked && <PreviewSignOut />}
-        {unlocked ? <CoursePlayer /> : <PreviewGate />}
+        {unlocked ? <CoursePlayer questions={questions} /> : <PreviewGate />}
       </div>
     </main>
   );

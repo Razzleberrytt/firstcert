@@ -2,9 +2,10 @@ import { COURSE_LESSONS } from "./curriculum";
 import { PRACTICE_QUESTIONS } from "./practice-exam";
 
 /**
- * Browser-visible, NONCREDIT remediation summary. This module never produces
+ * Server-computed NONCREDIT remediation summary. This module never produces
  * a qualifying exam decision, durable attempt record, or practice grade receipt.
- * The private server grader remains the only source of a confirmed demo score.
+ * The private server returns this review only after a confirmed demo score. It must
+ * never be imported by a client component.
  */
 export type PracticeReviewQuestion = {
   id: string;
@@ -83,11 +84,3 @@ export function buildPracticeReview(
     missed: questions.length - correct, questions, lessons };
 }
 
-export function unansweredPracticePositions(
-  rawAnswers: Record<string, number | undefined>,
-): number[] {
-  return PRACTICE_QUESTIONS.flatMap((question,index) =>
-    Number.isInteger(rawAnswers[question.id]) &&
-    (rawAnswers[question.id] as number) >= 0 &&
-    (rawAnswers[question.id] as number) < question.options.length ? [] : [index]);
-}
