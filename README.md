@@ -196,3 +196,17 @@ one easy guessing pattern, but does not validate item accuracy, discrimination
 or fairness. The private [curriculum audit](/course-preview/audit) documents the
 15 item-editing decisions and explicitly marks all human item validation incomplete.
 See [editorial notes](docs/PRACTICE-QUESTION-QUALITY.md).
+
+### Full-bank private misconception feedback
+
+Every one of the 40 draft noncredit practice questions now has a
+choice-specific explanation for each of its three incorrect options
+(**120 notes**). After the protected practice grader confirms a
+submission, reviewers can see why their actual selection is
+misleading alongside the underlying principle. No answer-key or
+misconception explanations are delivered with unanswered quiz
+questions or read-only attempt history. Tests enforce all 40 IDs and
+120 wrong-choice mappings, confirmed response behavior, the unchanged
+40-question, 70% demonstration and two-attempt cap. This is editorial
+coaching material, **not** expert-approved instruction or a qualifying
+Tennessee examination.

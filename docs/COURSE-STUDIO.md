@@ -197,3 +197,24 @@ tests ensure each of the 15 revised item IDs has feedback for exactly its
 three incorrect choices, no feedback for its correct choice, and source
 material stays server-only before submission. The original 40-question bank,
 70% noncredit score, and two-attempt private session limits are unchanged.
+
+## Full-bank selected-wrong-choice remediation — November 16, 2026
+
+The remaining 25 noncredit practice questions now each have three
+choice-specific explanations (75 new notes), bringing the total to
+**40/40 questions and 120/120 wrong options annotated**. The previously
+completed 15 questions and their 45 notes are preserved. The selected
+wrong-answer teaching note is picked only by the server-side review
+builder after a valid private grading submission; no notes are sent
+with a quiz before grading or through the GET attempt-history endpoint.
+Correct answers do not receive wrong-choice guidance.
+
+A full-bank regression test now checks every question ID, the exact
+three incorrect option indexes per item, note content presence and
+the server-selected feedback for each of the 120 possible wrong
+choices. The production HTTP smoke also submits an all-incorrect
+practice attempt and verifies that **all 40** wrong selections return
+targeted notes. This checks authoring coverage and execution wiring,
+not educational efficacy, legal accuracy, accessibility, or expert
+validation. The course is still a disabled-by-default noncredit
+prototype, and all TABC/regulatory blockers remain unresolved.
