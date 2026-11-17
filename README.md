@@ -149,3 +149,14 @@ FirstCert has **not** received written TABC training-provider approval. The orig
 ### Browser-safe private practice questions
 
 The private course player now receives only a server-projected set of 40 question IDs, prompts and choices. Correct indices and answer explanations remain in server-only grading and reviewer manual code and are returned to the player **only following a confirmed noncredit grading submission**; read-only attempt-history responses do not expose answer keys. This is a prototype design improvement, **not** examination security or a TABC-qualifying assessment. The printable private instructor manual intentionally includes the answer key, and reviewer access remains subject to the disabled-by-default private gate.
+
+### Practical competency review (noncredit)
+
+The disabled-by-default private audit and instructor manual now include 14
+observable skill rehearsal prompts with three coaching criteria each. The
+reviewer audit connects these prompts to practice-question IDs and flags four
+skills with weak or missing multiple-choice coverage (one unassessed and three
+thin). All 40 practice questions have a proposed competency association.
+This is a teaching-quality checklist, **not** a validated assessment,
+student performance record, qualifying instruction, or TABC approval.
+See [studio details](docs/COURSE-STUDIO.md).
