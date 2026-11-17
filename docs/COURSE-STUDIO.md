@@ -176,3 +176,24 @@ No external validation or TABC approval is asserted. The underlying 40-item
 noncredit scoring behavior, 70% demo threshold and all four legal/operational
 source holds remain unchanged.
 See [question-quality record](PRACTICE-QUESTION-QUALITY.md).
+
+## Targeted wrong-choice remediation (November 16, 2026)
+
+The 15 questions revised in the preceding distractor-quality pass now each have
+**three choice-specific misconception notes** (45 total), authored in
+`lib/course/practice-distractor-feedback.ts`. The protected grading service
+chooses the note that corresponds to the submitted *wrong* option, after
+checking the 40-answer submission and confirming the private noncredit score.
+The browser's after-grade review presents **Why that choice is misleading**
+and the original **Underlying principle**. Correct responses never receive
+wrong-choice notes; the other 25 questions retain their original generic
+explanation pending future review. The new notes are not sent in the reviewer
+page, unanswered quiz payload, or read-only attempt-history response.
+
+The notes are original editorial teaching aids, not verified individualized
+feedback, expert-reviewed exam content, legal determinations, verified
+instructional attendance or a state-approved learner assessment. Automated
+tests ensure each of the 15 revised item IDs has feedback for exactly its
+three incorrect choices, no feedback for its correct choice, and source
+material stays server-only before submission. The original 40-question bank,
+70% noncredit score, and two-attempt private session limits are unchanged.
