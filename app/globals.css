@@ -386,3 +386,17 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .id-lab-feedback h3 { margin-top: 0; }
 .id-lab .course-actions { margin-top: 20px; }
 @media print { .id-lab-card { break-inside: avoid; border-color: #7c7c7c; } }
+
+/* Private practice: bring unfinished items within one keyboard action on mobile. */
+.course-unanswered-help {
+  margin: 20px 0 0;
+  padding: 16px;
+  border: 1px solid #b7cdd5;
+  border-radius: 10px;
+  background: #f3f9fb;
+}
+.course-unanswered-help p { margin: 0 0 12px; }
+.course-unanswered-help button { min-height: 44px; }
+@media (max-width: 560px) {
+  .course-unanswered-help button { width: 100%; white-space: normal; text-align: center; }
+}
