@@ -218,3 +218,17 @@ targeted notes. This checks authoring coverage and execution wiring,
 not educational efficacy, legal accuracy, accessibility, or expert
 validation. The course is still a disabled-by-default noncredit
 prototype, and all TABC/regulatory blockers remain unresolved.
+
+## Keyboard, focus and mobile review (November 16, 2026)
+
+The course player now moves focus to each newly selected lesson/question heading,
+then to the grading result after a server-confirmed noncredit submission.
+This does not insert headings into ordinary Tab order or interrupt radio
+selection. The previous full-content live region and full-result status region
+were removed to avoid lengthy announcements; the answered count remains a
+brief live status. Radio choices are fieldset/legend controls, question jumps
+are buttons with active-step labels, and narrow-screen focus and target sizes
+have been refined. Static regression tests check the code-level semantics;
+real NVDA, VoiceOver, keyboard-only, 200%/400% zoom, and 320px viewport QA
+remain incomplete. No WCAG conformance claim, public credit, or TABC approval.
+See [accessibility review and manual verification matrix](COURSE-ACCESSIBILITY-REVIEW.md).
