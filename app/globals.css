@@ -329,6 +329,28 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .rehearsal-page .course-actions { margin-top: 17px; }
 @media print { .rehearsal-clock { break-inside: avoid; } .rehearsal-editor textarea, .rehearsal-editor button { display: none; } }
 
+/* Private practice keyboard focus and narrow-screen clarity.
+   Programmatic focus on the new heading is visible, including for users
+   navigating by keyboard. Do not rely on color alone to mark the active item. */
+.course-focus-heading:focus { outline: 3px solid #155c81; outline-offset: 5px; border-radius: 3px; scroll-margin-top: 20px; }
+.course-question-top { flex-wrap: wrap; align-items: baseline; }
+.course-question-top h3 { margin: 0; }
+.course-question legend, .course-answer span, .course-review summary { overflow-wrap: anywhere; }
+.course-question fieldset .fine-print { margin: 0 0 16px; font-size: .9rem; }
+.course-answer { min-height: 44px; }
+.course-actions button { min-height: 44px; }
+.course-question-jump-grid { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.course-question-jump-item { min-width: 44px; min-height: 44px; }
+@media (max-width: 560px) {
+  .course-question-top { align-items: flex-start; }
+  .course-question-jump { padding: 12px; }
+  .course-question-jump-grid { gap: 10px; }
+  .course-answer { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-focus-heading { scroll-behavior: auto; }
+}
+
 /* Private practice item navigation and post-receipt teaching feedback */
 .course-question-jump { margin: 16px 0 20px; border: 1px solid #cbdcd5; padding: 12px 16px; border-radius: 10px; background: #f6faf8; }
 .course-question-jump > summary { cursor: pointer; font-weight: 650; line-height: 1.5; }

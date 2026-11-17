@@ -1,0 +1,71 @@
+# Private course studio accessibility pass — 2026-11-16
+
+**Status:** Code-level remediation; independent accessibility testing still required.
+**Scope:** Disabled-by-default private reviewer course and noncredit practice UI.
+**No TABC authorization, official attendance evidence or public release.**
+
+## Changes
+
+1. **Focus follows the learner's requested view** rather than remaining on a
+   button above newly rendered content. On a module switch, focus goes to its
+   heading. On a practice start or question change (Previous, Next, or question
+   navigation), focus goes to the numbered question heading. On confirmed
+   grading, focus moves to the result heading. View-attempt-history returns
+   focus to the practice overview. These headings use `tabIndex=-1` so the
+   programmatic focus target is not an extra Tab stop.
+2. **Do not hijack focus while typing or selecting.** The effect ignores the
+   first render and only fires when the active view identity changes. It does
+   not fire when a radio answer changes, a notes field receives input, or a
+   `details` disclosure is toggled.
+3. **Avoid large screen-reader announcements.** The former `aria-live="polite"`
+   on the entire course body, and `role="status"` on the whole expanded grading
+   result, have been removed. A short answered-count status remains in the
+   practice question header; semantic headings and focus provide navigation.
+4. **Preserve native keyboard behavior.** The radio group remains a fieldset
+   with a legend and one shared radio name. A short help sentence explains
+   Tab, arrow-key and Previous/Next navigation. The existing question jump
+   controls remain genuine buttons with `aria-current="step"` on the active
+   item and explicit answered/unanswered names.
+5. **Visible and touch-friendly controls.** New focused headings show a visible
+   3-pixel outline. Practice answer labels, action buttons, and jump targets
+   have at least 44 CSS pixels of target height (jump targets also width).
+   Long text wraps and narrow-screen grid spacing is improved. No focus
+   behavior depends on animation.
+
+These changes are specific technical fixes, **not a claim of WCAG conformance**.
+The static code-level regression tests cover focus target wiring, scoped live
+regions, input semantics, style guards and existing server-only answer review.
+Production private-route HTTP tests also continue to verify the preview stays
+locked without authorization.
+
+## Human verification checklist still required
+
+The following checks **have not been performed** in a real assistive-technology
+browser, and must not be marked passed based on static tests:
+
+- On Windows/Chrome or Edge with NVDA: Tab through the course outline; switch
+  lessons; verify the new heading is announced and repeated typing does not
+  unexpectedly steal focus.
+- In practice: use keyboard only to choose an answer with arrow keys, move Next
+  and Previous, open the jump disclosure, choose an unanswered item and return
+  without losing the selected answer. Verify the numbered heading and question
+  legend are spoken in a useful order.
+- Grade a complete private, synthetic attempt: verify the result heading is
+  announced once, wrong-answer explanations are navigable, and the read-only
+  attempt history never exposes any key.
+- Repeat on iOS Safari/VoiceOver and at 200% and 400% zoom/reflow. Test
+  at a 320-CSS-pixel viewport and check for clipped labels, scrolling traps
+  or controls smaller than their target areas.
+- Verify mobile keyboard, pointer, voice-control, reduced-motion settings,
+  and normal/reversed tab order; inspect visual focus, contrast and form errors.
+- Independently assess accessibility, content accuracy, fairness, language,
+  accommodations, and all legal/TABC delivery requirements before considering
+  public training.
+
+## Unchanged release constraints
+
+The source-linked 40-question private bank, 120 wrong-choice remediation notes,
+70% noncredit demo threshold, two session-bound demo attempts, source-review
+holds, server-only answer keys, and fail-closed regulatory guards remain in place.
+No actual learner enrollment, identity or instruction-time attestation, payments,
+qualifying certificates, or government reporting are enabled.

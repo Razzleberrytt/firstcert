@@ -173,7 +173,11 @@ async function gatedCourseSmoke() {
 
     const player = await request(base, "/course-preview", { headers: { Cookie: auth } });
     assert.equal(player.status, 200);
-    assert.match(await player.text(), /Tennessee responsible alcohol service/i);
+    const playerHtml = await player.text();
+    assert.match(playerHtml, /Tennessee responsible alcohol service/i);
+    assert.match(playerHtml, /aria-label="Selected draft course content"/i);
+    assert.match(playerHtml, /class="course-focus-heading"/i);
+    assert.doesNotMatch(playerHtml, /class="course-content" aria-live=/i);
     for (const path of ["/course-preview/manual", "/course-preview/lab", "/course-preview/audit", "/course-preview/rehearsal", "/course-preview/id-lab"]) {
       assert.equal((await request(base, path, { headers: { Cookie: auth } })).status, 200, path);
     }
