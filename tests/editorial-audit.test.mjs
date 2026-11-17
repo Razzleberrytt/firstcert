@@ -25,6 +25,7 @@ const checks = load("lib/course/lesson-checks.ts", { "./curriculum": curriculum 
 const guides = load("lib/course/facilitator-guides.ts", { "./curriculum": curriculum });
 const lab = load("lib/course/decision-lab.ts");
 const competency = load("lib/course/competency-probes.ts");
+const evidence = load("lib/course/practice-evidence.ts");
 const auditLib = load("lib/course/editorial-audit.ts", {
   "./curriculum": curriculum,
   "./instructor-agenda": agenda,
@@ -33,6 +34,7 @@ const auditLib = load("lib/course/editorial-audit.ts", {
   "./facilitator-guides": guides,
   "./decision-lab": lab,
   "./competency-probes": competency,
+  "./practice-evidence": evidence,
 });
 
 test("editorial audit links every proposed topic to real lesson sections without claiming state validation", () => {
@@ -140,6 +142,53 @@ test("all 14 targeted draft competency topics now have at least two question lin
   }
 });
 
+test("all 40 noncredit questions map to valid source records without exposing answers", () => {
+  const audit = auditLib.courseEditorialAudit();
+  assert.equal(audit.metrics.practiceQuestionCount, 40);
+  assert.equal(audit.metrics.questionEvidenceMapped, 40);
+  assert.equal(audit.questionEvidence.length, 40);
+  assert.equal(audit.metrics.questionEvidenceSources, 12);
+  assert.equal(audit.sourceReviewDate, "2026-11-16");
+  assert.deepEqual(audit.structuralAlerts, []);
+  assert.deepEqual(audit.questionEvidence.map(q => q.questionId),
+    practice.PRACTICE_QUESTIONS.map(q => q.id));
+  const safeHosts = new Set(["www.tn.gov", "tabcsupport.tn.gov",
+    "publications.tnsosfiles.com", "www.niaaa.nih.gov", "www.cdc.gov"]);
+  for (const source of evidence.QUESTION_SOURCE_CATALOG) {
+    assert.ok(safeHosts.has(new URL(source.url).hostname), source.id);
+  }
+  for (const item of audit.questionEvidence) {
+    assert.ok(item.mapped, item.questionId);
+    assert.ok(item.sources.length > 0, item.questionId);
+    assert.ok(item.editorialNote.length >= 32, item.questionId);
+    assert.ok(item.sources.every(source => source.found && source.url.startsWith("https://")));
+    assert.equal(item.editorialOnly, true);
+    assert.equal(item.validatedExamQuestion, false);
+    assert.equal(item.stateApproved, false);
+    assert.doesNotMatch(JSON.stringify(item), /"correctIndex"|"explanation"|"options"/);
+  }
+});
+
+test("contradictory authority and unapproved delivery or ID assumptions remain flagged", () => {
+  const audit = auditLib.courseEditorialAudit();
+  assert.deepEqual(
+    Object.fromEntries(audit.questionEvidenceHolds.map(q => [q.questionId, q.hold])),
+    {
+      D04: "venue-id-policy",
+      T02: "state-source-conflict",
+      T04: "written-regulator-interpretation",
+      S05: "written-regulator-interpretation",
+    },
+  );
+  assert.equal(audit.metrics.questionEvidenceHoldCount, 4);
+  const validity = audit.questionEvidence.find(q => q.questionId === "T02");
+  assert.ok(validity.sources.some(src => src.id === "tn-server"));
+  assert.ok(validity.sources.some(src => src.id === "tn-faq"));
+  assert.match(validity.editorialNote, /two years from January 2025/);
+  assert.match(validity.editorialNote, /older FAQ still says five/);
+  assert.equal(audit.regulatoryApproval, false);
+});
+
 test("all critical regulatory, exam and hosting blockers remain explicitly unresolved", () => {
   const audit = auditLib.courseEditorialAudit();
   assert.equal(audit.blockers.length, 8);
@@ -163,6 +212,9 @@ test("editorial audit is private, noindex, and cannot be mistaken for official c
   assert.match(page, /audit\.crosswalk\.map/);
   assert.match(page, /audit\.blockers\.map/);
   assert.match(page, /audit\.competencyAudit\.map/);
+  assert.match(page, /audit\.questionEvidence\.map/);
+  assert.match(page, /40-question source trace and editorial exceptions/);
+  assert.match(page, /No answer-key exposure/);
   assert.match(page, /Skill and assessment blueprint/);
   assert.match(page, /No linked quiz questions/);
   assert.match(player, /href="\/course-preview\/audit"/);
