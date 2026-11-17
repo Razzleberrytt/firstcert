@@ -52,10 +52,10 @@ test("visible focus and mobile hit areas survive style edits without relying on 
 
 test("skip navigation and three-question retry focus are preserved", () => {
   const check = readFileSync("app/course-preview/LessonKnowledgeCheck.tsx", "utf8");
-  assert.match(player, /href="#course-main"/);
-  assert.match(player, /id="course-main" tabIndex=\\{-1\\}/);
-  assert.match(check, /feedbackRef\\.current\\?\\.focus\\(\\)/);
-  assert.match(check, /firstChoiceRef\\.current\\?\\.focus\\(\\)/);
-  assert.match(styles, /\\.course-skip-link:focus-visible/);
-  assert.match(styles, /@media \\(prefers-reduced-motion: reduce\\) \\{ html \\{ scroll-behavior: auto; \\} \\}/);
+  assert.ok(player.includes('href="#course-main"'));
+  assert.ok(player.includes('id="course-main" tabIndex={-1}'));
+  assert.ok(check.includes("feedbackRef.current?.focus()"));
+  assert.ok(check.includes("firstChoiceRef.current?.focus()"));
+  assert.ok(styles.includes(".course-skip-link:focus-visible"));
+  assert.ok(styles.includes("@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }"));
 });
