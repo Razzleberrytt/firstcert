@@ -232,3 +232,20 @@ have been refined. Static regression tests check the code-level semantics;
 real NVDA, VoiceOver, keyboard-only, 200%/400% zoom, and 320px viewport QA
 remain incomplete. No WCAG conformance claim, public credit, or TABC approval.
 See [accessibility review and manual verification matrix](COURSE-ACCESSIBILITY-REVIEW.md).
+
+## Follow-up keyboard accessibility repairs — November 16, 2026
+
+After the earlier keyboard-focus improvement was merged, this focused follow-up
+adds a **Skip to course content** link that becomes visible on keyboard focus
+and targets the private lesson panel. A three-question lesson check now focuses
+its concise review result after grading and returns focus to the first radio
+option when a reviewer selects **Try again**; no learner activity or scoring
+state is changed. At narrow widths, action buttons stack without minimum-width
+overflow. Respecting `prefers-reduced-motion` now disables the document's
+existing smooth scrolling itself, not just the target heading's property.
+
+The Next.js private HTTP smoke asserts the skip link/target exists only in
+authorized course output; static and focus-state regression tests cover the
+lesson-check behavior. This is **not a claim of WCAG compliance**:
+real keyboard-only, VoiceOver/NVDA, high-zoom and mobile-device verification
+remain to be performed. All TABC/provider gates stay blocked.
