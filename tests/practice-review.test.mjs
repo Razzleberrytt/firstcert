@@ -19,8 +19,10 @@ function load(path, imports = {}) {
 }
 const curriculum = load("lib/course/curriculum.ts");
 const exam = load("lib/course/practice-exam.ts", { "./curriculum": curriculum });
+const distractorFeedback = load("lib/course/practice-distractor-feedback.ts");
 const remediation = load("lib/course/practice-review.ts", {
   "./curriculum": curriculum, "./practice-exam": exam,
+  "./practice-distractor-feedback": distractorFeedback,
 });
 
 const navigation = load("lib/course/practice-navigation.ts");
@@ -40,7 +42,7 @@ test("lesson review aggregates 40 actual questions and five per module", () => {
   assert.deepEqual(report.lessons.map(l => l.lessonId), curriculum.COURSE_LESSONS.map(l => l.id));
   assert.ok(report.questions.every(q =>
     q.selectedAnswer === q.correctAnswer && q.correct === true &&
-    q.explanation.length > 20));
+    q.explanation.length > 20 && q.wrongChoiceFeedback === null));
 });
 
 test("missed-item summary preserves selected answer and points to the right lessons", () => {
@@ -61,6 +63,8 @@ test("missed-item summary preserves selected answer and points to the right less
   assert.equal(wrong.correct, false);
   assert.equal(wrong.selectedAnswer, first.options[mixed[first.id]]);
   assert.equal(wrong.correctAnswer, first.options[first.correctIndex]);
+  assert.ok(wrong.wrongChoiceFeedback?.length > 45);
+  assert.notEqual(wrong.wrongChoiceFeedback, wrong.explanation);
   assert.equal(report.lessons.reduce((n, l) => n + l.correct, 0), 38);
 });
 
@@ -92,6 +96,9 @@ test("review is shown only after confirmed server grading, with no official comp
   assert.match(player, /Review this lesson/);
   assert.match(player, /setSelectedId\(lesson\.lessonId\)/);
   assert.match(player, /Your selected answer:/);
+  assert.match(player, /Why that choice is misleading:/);
+  assert.match(player, /Underlying principle:/);
+  assert.match(player, /!item\.correct && item\.wrongChoiceFeedback/);
   assert.match(player, /open=\{!item\.correct\}/);
   assert.match(code, /NONCREDIT remediation summary/);
   assert.doesNotMatch(code, /issueCertificate|submitRoster|officialCredit|realTrainingRecord|approvedCourse:/);

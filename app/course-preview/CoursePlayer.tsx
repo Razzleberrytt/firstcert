@@ -386,7 +386,10 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                             <summary>Question {i + 1}: {item.correct ? "Correct" : "Review needed"} — {item.prompt}</summary>
                             <p><strong>Your selected answer:</strong> {item.selectedAnswer}</p>
                             {!item.correct && <p><strong>Preferred answer:</strong> {item.correctAnswer}</p>}
-                            <p>{item.explanation}</p>
+                            {!item.correct && item.wrongChoiceFeedback && (
+                              <p><strong>Why that choice is misleading:</strong> {item.wrongChoiceFeedback}</p>
+                            )}
+                            <p><strong>Underlying principle:</strong> {item.explanation}</p>
                           </details>
                         ))}
                       </div>

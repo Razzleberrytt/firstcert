@@ -1,5 +1,6 @@
 import { COURSE_LESSONS } from "./curriculum";
 import { PRACTICE_QUESTIONS } from "./practice-exam";
+import { feedbackForWrongChoice } from "./practice-distractor-feedback";
 
 /**
  * Server-computed NONCREDIT remediation summary. This module never produces
@@ -16,6 +17,7 @@ export type PracticeReviewQuestion = {
   selectedAnswer: string;
   correctAnswer: string;
   explanation: string;
+  wrongChoiceFeedback: string | null;
   correct: boolean;
 };
 
@@ -64,6 +66,8 @@ export function buildPracticeReview(
       selectedAnswer: q.options[answerIndex],
       correctAnswer: q.options[q.correctIndex],
       explanation: q.explanation,
+      wrongChoiceFeedback: answerIndex === q.correctIndex ? null :
+        feedbackForWrongChoice(q.id, answerIndex),
       correct: answerIndex === q.correctIndex,
     };
   });
