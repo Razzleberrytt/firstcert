@@ -222,3 +222,5 @@ improve narrow-screen use. This is **code-level remediation, not a completed
 screen-reader/VoiceOver audit or WCAG certification**. Follow the independent
 [accessibility test checklist](docs/COURSE-ACCESSIBILITY-REVIEW.md) before any
 public course launch. All private-only, noncredit and TABC approval gates remain.
+
+Private course accessibility follow-up: skip link, lesson-check retry focus, narrow-screen actions and reduced-motion scrolling are covered by new regression tests. Manual screen-reader and zoom QA remains outstanding; see [studio documentation](docs/COURSE-STUDIO.md).
