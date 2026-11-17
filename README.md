@@ -154,9 +154,19 @@ The private course player now receives only a server-projected set of 40 questio
 
 The disabled-by-default private audit and instructor manual now include 14
 observable skill rehearsal prompts with three coaching criteria each. The
-reviewer audit connects these prompts to practice-question IDs and flags four
-skills with weak or missing multiple-choice coverage (one unassessed and three
-thin). All 40 practice questions have a proposed competency association.
+reviewer audit connects these prompts to practice-question IDs. A targeted November
+2026 revision replaced four weaker questions so that **all 14 topics now have at
+least two proposed question links** while preserving the original 40-question
+format and the 70% noncredit practice benchmark. All 40 questions have a proposed
+competency association.
 This is a teaching-quality checklist, **not** a validated assessment,
 student performance record, qualifying instruction, or TABC approval.
 See [studio details](docs/COURSE-STUDIO.md).
+
+### Targeted course-source review — November 16, 2026
+
+Revised draft lesson explanations and four existing practice items now cover alcohol's
+brain effects, interactions with medicine, sober departure assistance, and unresolved
+TABC online instructor/duration requirements. See the [source/claim review record](docs/SOURCE-REVIEW-2026-11-16.md)
+for original NIAAA/CDC and Tennessee authority links and limitations. This is an
+editorial check only; neither 14 linked topics nor passing the demo qualifies a learner.
