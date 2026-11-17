@@ -158,6 +158,40 @@ export default async function CourseEditorialAuditPage() {
               {" "}{audit.unlinkedQuestionIds.join(", ")}</p>}
         </section>
 
+        <section aria-labelledby="practice-question-quality">
+          <h2 id="practice-question-quality">Practice item-quality review</h2>
+          <p>This is an authoring workbench, not a validated testing program.
+            We revised 15 questions to replace overly obvious or misleading
+            distractors. Every item still requires independent review for
+            accuracy, accessibility, fairness and assessment value.</p>
+          <p className="fine-print">
+            Editorial revision: {audit.distractorRevisionDate} ·
+            {" "}{audit.questionQuality.revisedQuestionCount} questions revised ·
+            {" "}{audit.questionQuality.unchangedQuestionCount} unchanged in this pass ·
+            {" "}{audit.questionQuality.totalQuestions} total.
+          </p>
+          <p>Correct-answer positions across the private noncredit bank (aggregate only):
+            {" "}{audit.questionQuality.keyPositionCounts.map((count, i) =>
+              `${String.fromCharCode(65 + i)}: ${count}`).join(" · ")}.
+            This reduces a superficial guessing cue; balanced positions
+            <strong> do not establish a reliable or valid assessment.</strong></p>
+          <div className="course-warning" role="note">
+            <strong>Human item-quality review remains incomplete.</strong>
+            Strong distractors require testing with actual subject-matter experts and
+            usability review, not just an answer-position check or a writing revision.
+            No regulatory approval, learner identity evidence or grading-credit result follows.
+          </div>
+          <div className="course-review">
+            {audit.questionQuality.revisions.map(item =>
+              <details key={item.questionId}>
+                <summary><strong>{item.questionId}</strong> — {item.prompt}</summary>
+                <p><strong>Original weakness:</strong> {item.originalProblem}</p>
+                <p><strong>Revision intent:</strong> {item.intendedImprovement}</p>
+                <p className="fine-print">Pending expert item review. Answer keys are not in this audit.</p>
+              </details>)}
+          </div>
+        </section>
+
         <section aria-labelledby="question-evidence-ledger">
           <h2 id="question-evidence-ledger">40-question source trace and editorial exceptions</h2>
           <p>Each question has manually assigned underlying source links, a statement of what the
