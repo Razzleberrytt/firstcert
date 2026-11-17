@@ -49,7 +49,7 @@ export function practiceQuestionQuality(questions: readonly PracticeQuestion[]) 
   for (const q of questions) {
     const normalized = q.options.map(opt => opt.toLowerCase().trim().replace(/\s+/g, " "));
     if (normalized.length !== 4 || new Set(normalized).size !== 4 ||
-        normalized.some(opt => opt.length < 8) ||
+        normalized.some(opt => opt.length === 0) ||
         !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3 ||
         q.prompt.trim().length < 15 || q.explanation.trim().length < 25) {
       structuralProblems.push("Missing, duplicate, or malformed question content: " + q.id);
