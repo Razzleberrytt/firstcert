@@ -184,6 +184,10 @@ async function gatedCourseSmoke() {
     assert.match(auditHtml, /Course editorial audit/i);
     assert.match(auditHtml, /Not TABC approved/i);
     assert.match(auditHtml, /Topic-to-lesson crosswalk/i);
+    assert.match(auditHtml, /Skill and assessment blueprint/i);
+    assert.match(auditHtml, /No linked quiz questions/i);
+    assert.match(auditHtml, /No psychometric validation/i);
+    assert.match(auditHtml, /Not TABC approved/i);
 
     const rehearsalPage = await request(base, "/course-preview/rehearsal", { headers: { Cookie: auth } });
     assert.equal(rehearsalPage.status, 200);
