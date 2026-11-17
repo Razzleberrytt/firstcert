@@ -115,18 +115,29 @@ test("14 proposed skills link to real lesson topics and practice questions", () 
   }
 });
 
-test("four assessment weaknesses are explicitly flagged, not called validated skills", () => {
+test("all 14 targeted draft competency topics now have at least two question links", () => {
   const audit = auditLib.courseEditorialAudit();
-  assert.equal(audit.metrics.competenciesWithMultipleQuizLinks, 10);
-  assert.equal(audit.metrics.competenciesNeedingQuestionReview, 4);
-  assert.deepEqual(audit.coverageGaps.map(g => [g.topicId, g.status, g.questionCount]), [
-    ["alcohol-brain", "unassessed", 0],
-    ["drug-interactions", "thin", 1],
-    ["instructor-model", "thin", 1],
-    ["safe-departure", "thin", 1],
-  ]);
-  assert.ok(audit.competencyAudit.every(x => x.status !== "broken"));
-  assert.ok(audit.metrics.assessedQuestionLinkCount >= 40);
+  assert.equal(audit.metrics.competenciesWithMultipleQuizLinks, 14);
+  assert.equal(audit.metrics.competenciesNeedingQuestionReview, 0);
+  assert.deepEqual(audit.coverageGaps, []);
+  assert.deepEqual(audit.unlinkedQuestionIds, []);
+  assert.equal(audit.metrics.practiceQuestionsWithoutCompetencyLink, 0);
+  assert.ok(audit.competencyAudit.every(p => p.status === "linked"));
+  // Question association is a teaching-content index, not an assessment validation.
+  assert.ok(audit.competencyAudit.every(p =>
+    !p.assessedByAuthority && !p.observedLearnerPerformance && !p.questionLinkIsValidation));
+  const expectedLinks = {
+    "alcohol-brain": ["B04", "I01"],
+    "drug-interactions": ["I03", "I05"],
+    "instructor-model": ["T04", "S05"],
+    "safe-departure": ["B05", "F05"],
+  };
+  for (const [topicId, ids] of Object.entries(expectedLinks)) {
+    const topic = audit.competencyAudit.find(p => p.topicId === topicId);
+    assert.ok(topic);
+    assert.deepEqual(topic.questionLinks.map(q => q.id), ids);
+    assert.ok(topic.questionLinks.every(q => q.found));
+  }
 });
 
 test("all critical regulatory, exam and hosting blockers remain explicitly unresolved", () => {

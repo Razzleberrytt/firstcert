@@ -22,9 +22,8 @@ export const COMPETENCY_PROBES: readonly CompetencyProbe[] = [
       "Describes specific observations without claiming a medical diagnosis",
       "Chooses additional monitoring and a manager consultation instead of an unsupported sobriety guarantee",
     ],
-    // Intentionally unmapped: existing multiple-choice items do not directly
-    // test the proposed central-nervous-system learning objective.
-    practiceQuestionIds: [],
+    // Reworked B04 now directly tests cognition; I01 addresses observable motor/speech effects.
+    practiceQuestionIds: ["B04", "I01"],
   },
   {
     topicId: "blood-alcohol",
@@ -35,7 +34,7 @@ export const COMPETENCY_PROBES: readonly CompetencyProbe[] = [
       "Explains how dose, absorption, and food may affect risk without a precise prediction",
       "Declines to calculate a guaranteed safe driving or further-service threshold",
     ],
-    practiceQuestionIds: ["B01", "B02", "B03", "B04", "M02"],
+    practiceQuestionIds: ["B01", "B02", "B03", "M02"],
   },
   {
     topicId: "behavior",
@@ -57,7 +56,7 @@ export const COMPETENCY_PROBES: readonly CompetencyProbe[] = [
       "Avoids guessing the medication, diagnosis, or personal medical details",
       "Escalates the service decision appropriately",
     ],
-    practiceQuestionIds: ["I03"],
+    practiceQuestionIds: ["I03", "I05"],
   },
   {
     topicId: "intervention",
@@ -145,7 +144,7 @@ export const COMPETENCY_PROBES: readonly CompetencyProbe[] = [
       "Identifies instructor supervision and permitted online delivery as open questions",
       "Requests written TABC interpretation rather than selecting a favorable duration",
     ],
-    practiceQuestionIds: ["T04"],
+    practiceQuestionIds: ["T04", "S05"],
   },
   {
     topicId: "coworker-handoff",
@@ -156,7 +155,7 @@ export const COMPETENCY_PROBES: readonly CompetencyProbe[] = [
       "Uses time-stamped observations rather than speculation",
       "Avoids publicly exposing unnecessary patron information",
     ],
-    practiceQuestionIds: ["I05", "M03", "F05", "S02"],
+    practiceQuestionIds: ["M03", "S02"],
   },
   {
     topicId: "safe-departure",
@@ -167,6 +166,6 @@ export const COMPETENCY_PROBES: readonly CompetencyProbe[] = [
       "Offers an appropriate nonalcoholic option or safe transportation",
       "Escalates immediate safety concerns to management or emergency services as needed",
     ],
-    practiceQuestionIds: ["B05"],
+    practiceQuestionIds: ["B05", "F05"],
   },
 ];
