@@ -67,6 +67,18 @@ test("course changes have visible semantic focus targets without verbose entire-
   assert.match(player, /feedback && latestResult \? latestReview : null/);
 });
 
+test("lesson formative check announces completion and restores radio focus on retry", () => {
+  const check = read("app/course-preview/LessonKnowledgeCheck.tsx");
+  assert.match(check, /const feedbackRef = useRef<HTMLParagraphElement>/);
+  assert.match(check, /const firstChoiceRef = useRef<HTMLInputElement>/);
+  assert.match(check, /feedbackRef\.current\?\.focus\(\)/);
+  assert.match(check, /firstChoiceRef\.current\?\.focus\(\)/);
+  assert.match(check, /\[checked, passed\]/);
+  assert.match(check, /ref=\{index === 0 && choiceIndex === 0 \? firstChoiceRef : undefined\}/);
+  assert.match(check, /ref=\{feedbackRef\} tabIndex=\{-1\}/);
+  assert.match(check, /className="knowledge-pass course-focus-target"/);
+});
+
 test("focus outline, small-screen touch layout and reduced motion have scoped styles", () => {
   const css = read("app/globals.css");
   assert.match(css, /\.course-skip-link:focus-visible/);
