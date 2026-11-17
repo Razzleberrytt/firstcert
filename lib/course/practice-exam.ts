@@ -1,4 +1,6 @@
 import { COURSE_LESSONS } from "./curriculum";
+import { PRACTICE_PASS_PERCENT } from "./practice-navigation";
+export { PRACTICE_PASS_PERCENT } from "./practice-navigation";
 
 export type PracticeQuestion = {
   id: string;
@@ -9,8 +11,8 @@ export type PracticeQuestion = {
   explanation: string;
 };
 
-// All answers are intentionally shipped to the browser. This is a PRIVATE,
-// UNGRADED PRACTICE bank, never a proctored or TABC-qualifying examination.
+// Server-only source of truth for noncredit practice grading and post-grade
+// remediation; never import this module into a client component.
 export const PRACTICE_QUESTIONS: readonly PracticeQuestion[] = [
   { id: "R01", lessonId: "responsibility", prompt: "Who issues Tennessee server permits?", options: ["The restaurant manager", "Tennessee Alcoholic Beverage Commission", "Any online training website", "The employee's insurance company"], correctIndex: 1, explanation: "TABC controls state permit issuance; providers only deliver approved training." },
   { id: "R02", lessonId: "responsibility", prompt: "A course-completion document from an approved provider is:", options: ["Automatically the state permit", "A guarantee of same-day state approval", "Different from the permit issued by TABC", "An exemption from checking IDs"], correctIndex: 2, explanation: "Successful training and permit issuance are separate stages." },
@@ -61,7 +63,6 @@ export const PRACTICE_QUESTIONS: readonly PracticeQuestion[] = [
   { id: "S05", lessonId: "scenarios", prompt: "What must happen before FirstCert advertises official approved training?", options: ["Only a green GitHub build", "Official approvals and verified delivery/reporting compliance", "A new logo", "A single positive employer interview"], correctIndex: 1, explanation: "Software readiness and market interest are different from regulatory approval." },
 ];
 
-export const PRACTICE_PASS_PERCENT = 70;
 export const PRACTICE_QUESTION_COUNT = 40;
 export const COURSE_LESSON_IDS = new Set(COURSE_LESSONS.map((lesson) => lesson.id));
 
