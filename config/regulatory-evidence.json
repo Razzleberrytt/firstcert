@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-11-16",
+  "jurisdiction": "Tennessee",
+  "program": "FirstCert proposed public online alcohol server training",
+  "certifiedTrainingProvider": false,
+  "providerCertificationEvidence": null,
+  "correspondence": {
+    "inquirySentOn": "2026-10-21",
+    "inquirySubject": "New public online server training program - certification questions and routing request",
+    "responseStatus": "not_found_as_of_review",
+    "responseReviewedOn": "2026-11-16",
+    "agencyRouteVerified": false
+  },
+  "unresolvedDecisions": [
+    {
+      "id": "async_delivery",
+      "question": "Will TABC approve a fully asynchronous public online server training course?"
+    },
+    {
+      "id": "trainer_presence",
+      "question": "How does the certified-instructor presence requirement apply to asynchronous online instruction?"
+    },
+    {
+      "id": "instruction_duration",
+      "question": "Does the five-hour definition or the three-and-one-half-hour program-format provision govern approved online training?"
+    },
+    {
+      "id": "identity_controls",
+      "question": "What user identity and instructional participation evidence is required for an online course?"
+    },
+    {
+      "id": "provider_approval",
+      "question": "What exact RLPS provider and instructor approvals, fees and submission materials are required?"
+    },
+    {
+      "id": "exam_reporting",
+      "question": "What examination, retake, roster acceptance and reporting workflows are authorized?"
+    },
+    {
+      "id": "privacy_retention",
+      "question": "What record retention, security and learner privacy requirements apply to the future service?"
+    }
+  ],
+  "gateDecisions": [
+    {
+      "id": "G0",
+      "state": "blocked",
+      "description": "Regulatory interpretation and program feasibility",
+      "writtenAuthorityEvidence": null
+    },
+    {
+      "id": "G1",
+      "state": "research_only",
+      "description": "Market demand and business viability",
+      "writtenAuthorityEvidence": null
+    },
+    {
+      "id": "G2",
+      "state": "not_started",
+      "description": "Training program and trainer certification",
+      "writtenAuthorityEvidence": null
+    },
+    {
+      "id": "G3",
+      "state": "not_started",
+      "description": "Exams, result reporting and certificates",
+      "writtenAuthorityEvidence": null
+    },
+    {
+      "id": "G4",
+      "state": "not_started",
+      "description": "Payment and public launch",
+      "writtenAuthorityEvidence": null
+    }
+  ],
+  "proposedEditorialInstructionMinutes": 230,
+  "authorizationToOfferStateCredit": false,
+  "publicEnrollmentEnabled": false,
+  "paymentsEnabled": false,
+  "certificatesEnabled": false,
+  "stateReportingEnabled": false,
+  "authoritySources": [
+    {
+      "type": "official_program_page",
+      "url": "https://www.tn.gov/abc/alcohol-awareness/server-training-program.html",
+      "note": "TABC public training program types, RLPS application and annual certification"
+    },
+    {
+      "type": "official_faq",
+      "url": "https://www.tn.gov/abc/public-information-and-forms/frequently-asked-questions.html",
+      "note": "TABC server permit FAQs describe 3.5-hour training and distinguish course completion from a permit"
+    },
+    {
+      "type": "official_rule",
+      "url": "https://publications.tnsosfiles.com/rules/0100/0100-08.20240509.pdf",
+      "note": "Published Rule 0100-08-.02(7) five-hour definition and .04(1)(d)(1) 3.5-hour program format appear inconsistent; written TABC clarification sought"
+    }
+  ]
+}
