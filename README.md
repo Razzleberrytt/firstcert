@@ -210,3 +210,13 @@ questions or read-only attempt history. Tests enforce all 40 IDs and
 40-question, 70% demonstration and two-attempt cap. This is editorial
 coaching material, **not** expert-approved instruction or a qualifying
 Tennessee examination.
+
+### Private course accessibility navigation (draft)
+
+Keyboard users can now skip the course outline, reach the new lesson/quiz heading
+when switching screens, and return to lesson-check answers after retrying.
+Announcements are limited to the relevant heading or status instead of the
+entire changing page; mobile controls and reduced-motion behavior have been
+tightened. Automated focus-state and HTTP regression checks are included.
+**Not a completed WCAG audit:** manual keyboard, screen-reader and zoom testing
+is still required. See [course studio review](docs/COURSE-STUDIO.md).
