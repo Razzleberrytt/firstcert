@@ -69,3 +69,19 @@ The source-linked 40-question private bank, 120 wrong-choice remediation notes,
 holds, server-only answer keys, and fail-closed regulatory guards remain in place.
 No actual learner enrollment, identity or instruction-time attestation, payments,
 qualifying certificates, or government reporting are enabled.
+
+## Additional private practice navigation follow-up — November 16, 2026
+
+A follow-up to the initial focus remediation improves the *last-question*
+incomplete-answer state. Rather than presenting only a disabled Grade button
+and instructions to search the forty-item grid, the private practice player
+offers a keyboard-focusable **Go to first unanswered question** action.
+The existing focus-controller moves focus to the destination question heading.
+The jump grid is now a semantic `nav` landmark with its original active-step
+and answered-state labels. The post-grade review is a named region associated
+with its already focusable result heading.
+
+Automated regression tests verify the unanswered-target logic and UI markup.
+They **do not** establish assistive-technology, 320px reflow or WCAG
+conformance; the manual checks above remain open. No graded responses,
+answer-key fields, attendance, certificates or TABC reporting change.

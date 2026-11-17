@@ -222,3 +222,11 @@ improve narrow-screen use. This is **code-level remediation, not a completed
 screen-reader/VoiceOver audit or WCAG certification**. Follow the independent
 [accessibility test checklist](docs/COURSE-ACCESSIBILITY-REVIEW.md) before any
 public course launch. All private-only, noncredit and TABC approval gates remain.
+
+### Incomplete practice-question navigation
+
+The reviewer-only noncredit player now provides a direct **first unanswered
+question** shortcut at the end of an incomplete 40-item practice attempt, a
+semantic question-jump navigation landmark, and a labeled result region after
+confirmed grading. This complements the previously merged keyboard-focus
+remediation; it is not a completed screen-reader audit.

@@ -337,7 +337,7 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                   <progress value={completedAnswers} max={questions.length} aria-label="Practice questions answered" />
                   <details className="course-question-jump">
                     <summary>Jump to any question · {unansweredPositions.length} unanswered</summary>
-                    <div className="course-question-jump-grid" aria-label="Practice question navigation">
+                    <nav className="course-question-jump-grid" aria-label="Practice question navigation">
                       {questions.map((question, index) => {
                         const answered = !unansweredPositions.includes(index);
                         return <button type="button" key={question.id}
@@ -346,7 +346,7 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                           aria-current={index === questionIndex ? "step" : undefined}
                           onClick={() => setQuestionIndex(index)}>{index + 1}</button>;
                       })}
-                    </div>
+                    </nav>
                     <p className="fine-print">Outlined items are unanswered. This is a navigation aid for the noncredit practice check.</p>
                   </details>
                   <fieldset aria-describedby="practice-keyboard-help">
@@ -371,14 +371,22 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                       <button type="button" className="course-primary" disabled={completedAnswers !== questions.length || busy}
                         onClick={submitPractice}>Grade practice check</button>}
                   </div>
-                  {questionIndex === questions.length - 1 && completedAnswers < questions.length &&
-                    <p className="fine-print">Open “Jump to any question” above to answer skipped questions before submitting.</p>}
+                  {questionIndex === questions.length - 1 && completedAnswers < questions.length && (
+                    <div className="course-unanswered-help" role="note">
+                      <p>{unansweredPositions.length} unanswered question(s) remain. Complete
+                        them before this private practice check can be graded.</p>
+                      <button type="button" className="course-secondary"
+                        onClick={() => setQuestionIndex(unansweredPositions[0])}>
+                        Go to first unanswered question {unansweredPositions[0] + 1}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
               {feedback && latestResult && (
-                <div className="course-results">
-                  <h3 ref={resultHeadingRef} tabIndex={-1} className="course-focus-heading">
+                <div className="course-results" role="region" aria-labelledby="practice-result-heading">
+                  <h3 id="practice-result-heading" ref={resultHeadingRef} tabIndex={-1} className="course-focus-heading">
                     Practice score: {latestResult.percent}% ({latestResult.correct}/{latestResult.total})
                   </h3>
                   <p>{latestResult.passed ? "You met the practice knowledge benchmark." : "Review the lessons and explanations below before another practice attempt."} No official completion credit is awarded.</p>
