@@ -12,7 +12,7 @@ import ts from "typescript";
 
 const dependencyRoot = process.env.FIRSTCERT_BROWSER_DEPS;
 if (!dependencyRoot) throw Error("Set FIRSTCERT_BROWSER_DEPS to the isolated Playwright installation directory.");
-const { chromium } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright");
+const { chromium } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright-core");
 const password = "synthetic-reviewer-" + randomBytes(16).toString("hex");
 const secret = randomBytes(32).toString("hex");
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
