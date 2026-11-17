@@ -30,12 +30,13 @@ const review = load("lib/course/practice-review.ts", {
 const bank = exam.PRACTICE_QUESTIONS;
 const allCorrect = Object.fromEntries(bank.map(q => [q.id, q.correctIndex]));
 
-test("all 15 revised questions explain each incorrect choice individually and only incorrect choices", () => {
-  assert.equal(feedback.PRACTICE_DISTRACTOR_NOTES.length, 15);
+test("all 40 noncredit questions explain each incorrect choice individually, and never the correct choice", () => {
+  assert.equal(feedback.PRACTICE_DISTRACTOR_NOTES.length, 40);
   const revised = quality.DISTRACTOR_REVISIONS.map(item => item.questionId);
   const annotated = feedback.PRACTICE_DISTRACTOR_NOTES.map(item => item.questionId);
-  assert.deepEqual(annotated, revised);
-  assert.equal(new Set(annotated).size, 15);
+  assert.ok(revised.every(id => annotated.includes(id)));
+  assert.deepEqual(new Set(annotated), new Set(bank.map(q => q.id)));
+  assert.equal(new Set(annotated).size, 40);
   let total = 0;
   for (const item of feedback.PRACTICE_DISTRACTOR_NOTES) {
     const question = bank.find(q => q.id === item.questionId);
@@ -51,7 +52,7 @@ test("all 15 revised questions explain each incorrect choice individually and on
     }
     assert.equal(feedback.feedbackForWrongChoice(item.questionId, question.correctIndex), null);
   }
-  assert.equal(total, 45);
+  assert.equal(total, 120);
 });
 
 test("after successful grade, selected wrong choice yields targeted feedback and correct choice never does", () => {
@@ -73,12 +74,12 @@ test("after successful grade, selected wrong choice yields targeted feedback and
       assert.equal(target.correctAnswer, q.options[q.correctIndex]);
     }
   }
-  const unchanged = bank.find(q => !feedback.PRACTICE_DISTRACTOR_NOTES.some(item => item.questionId === q.id));
-  const notYetAnnotated = review.buildPracticeReview({
-    ...allCorrect, [unchanged.id]: (unchanged.correctIndex + 1) % 4,
-  });
-  assert.equal(notYetAnnotated.questions.find(x => x.id === unchanged.id).wrongChoiceFeedback, null);
-  assert.ok(notYetAnnotated.questions.find(x => x.id === unchanged.id).explanation.length > 20);
+  // Full-bank coverage means no missed question falls back to generic-only feedback.
+  const allWrong = Object.fromEntries(bank.map(q => [q.id, (q.correctIndex + 1) % 4]));
+  const allMissedReview = review.buildPracticeReview(allWrong);
+  assert.equal(allMissedReview.correct, 0);
+  assert.equal(allMissedReview.missed, 40);
+  assert.ok(allMissedReview.questions.every(q => !q.correct && q.wrongChoiceFeedback?.length >= 65));
 });
 
 test("incomplete grading data and attempt history never expose misconception notes", () => {
