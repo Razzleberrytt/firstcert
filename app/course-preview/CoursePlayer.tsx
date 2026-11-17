@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { COURSE_LESSONS, COURSE_VERSION, TOTAL_PLANNED_MINUTES } from "../../lib/course/curriculum";
 import {
@@ -37,6 +37,11 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
   const [feedback, setFeedback] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
   const [error, setError] = useState("");
+  const lessonHeadingRef = useRef<HTMLHeadingElement>(null);
+  const practiceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousViewKeyRef = useRef<string | null>(null);
   const activeLesson = COURSE_LESSONS.find((lesson) => lesson.id === selectedId);
   const lessonIndex = COURSE_LESSONS.findIndex((lesson) => lesson.id === selectedId);
   const complete = completed.length === COURSE_LESSONS.length;
@@ -44,6 +49,21 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
   const completedAnswers = questions.length - unansweredPositions.length;
   // Never show answer-key remediation until a server-confirmed practice receipt.
   const review = feedback && latestResult ? latestReview : null;
+  // Focus only when the view really changes. Never steal focus while a
+  // reviewer selects a radio choice, writes a note, or opens a detail panel.
+  const viewKey = activeLesson ? "lesson:" + activeLesson.id :
+    feedback && latestResult ? "practice:results" :
+    examStarted ? "practice:question:" + questionIndex : "practice:overview";
+
+  useEffect(() => {
+    const previousKey = previousViewKeyRef.current;
+    previousViewKeyRef.current = viewKey;
+    if (previousKey === null || previousKey === viewKey) return;
+    if (activeLesson) lessonHeadingRef.current?.focus();
+    else if (feedback && latestResult) resultHeadingRef.current?.focus();
+    else if (examStarted) questionHeadingRef.current?.focus();
+    else practiceHeadingRef.current?.focus();
+  }, [viewKey, activeLesson, feedback, latestResult, examStarted]);
 
   useEffect(() => {
     // Restore after hydration, not synchronously inside an effect body.
@@ -246,11 +266,11 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
           </button>
         </nav>
 
-        <section className="course-content" aria-live="polite">
+        <section className="course-content" aria-label="Selected draft course content">
           {activeLesson ? (
             <article key={activeLesson.id}>
               <p className="eyebrow">Module {lessonIndex + 1} · {activeLesson.plannedMinutes} planned minutes</p>
-              <h2>{activeLesson.title}</h2>
+              <h2 ref={lessonHeadingRef} tabIndex={-1} className="course-focus-heading">{activeLesson.title}</h2>
               <p className="course-objective"><strong>Learning objective:</strong> {activeLesson.objective}</p>
               {activeLesson.sections.map((section) => (
                 <section className="course-section" key={section.heading}>
@@ -287,7 +307,7 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
           ) : (
             <section className="course-practice">
               <p className="eyebrow">Internal assessment preview</p>
-              <h2>40-question practice knowledge check</h2>
+              <h2 ref={practiceHeadingRef} tabIndex={-1} className="course-focus-heading">40-question practice knowledge check</h2>
               <p>The browser receives prompts and choices only; suggested answers and explanations appear after the server grades a demo submission. This remains neither a proctored nor an officially recognized exam. A 70% result is a <strong>practice benchmark only</strong>; passing does not earn a certificate.</p>
 
               {!complete && <p className="form-pending">Review all eight draft lessons before opening the practice check.</p>}
@@ -309,8 +329,10 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
               {examStarted && !feedback && (
                 <div className="course-question">
                   <div className="course-question-top">
-                    <strong>Question {questionIndex + 1} of {questions.length}</strong>
-                    <span>{completedAnswers} answered</span>
+                    <h3 ref={questionHeadingRef} tabIndex={-1} className="course-focus-heading">
+                      Question {questionIndex + 1} of {questions.length}
+                    </h3>
+                    <span role="status" aria-live="polite" aria-atomic="true">{completedAnswers} answered</span>
                   </div>
                   <progress value={completedAnswers} max={questions.length} aria-label="Practice questions answered" />
                   <details className="course-question-jump">
@@ -327,8 +349,12 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                     </div>
                     <p className="fine-print">Outlined items are unanswered. This is a navigation aid for the noncredit practice check.</p>
                   </details>
-                  <fieldset>
+                  <fieldset aria-describedby="practice-keyboard-help">
                     <legend>{currentQuestion.prompt}</legend>
+                    <p id="practice-keyboard-help" className="fine-print">
+                      Use Tab to enter the answer group, arrow keys to change the selected answer,
+                      then Tab to reach Previous or Next question.
+                    </p>
                     {currentQuestion.options.map((option, index) => (
                       <label className="course-answer" key={option}>
                         <input type="radio" name={currentQuestion.id} checked={answers[currentQuestion.id] === index}
@@ -351,8 +377,10 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
               )}
 
               {feedback && latestResult && (
-                <div className="course-results" role="status">
-                  <h3>Practice score: {latestResult.percent}% ({latestResult.correct}/{latestResult.total})</h3>
+                <div className="course-results">
+                  <h3 ref={resultHeadingRef} tabIndex={-1} className="course-focus-heading">
+                    Practice score: {latestResult.percent}% ({latestResult.correct}/{latestResult.total})
+                  </h3>
                   <p>{latestResult.passed ? "You met the practice knowledge benchmark." : "Review the lessons and explanations below before another practice attempt."} No official completion credit is awarded.</p>
                   {review?.ready && review.correct === latestResult.correct && review.total === latestResult.total ? (
                     <>
