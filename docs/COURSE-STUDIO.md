@@ -115,11 +115,15 @@ prints the same 14 rehearsals for private editor review. The audit links these t
 exact noncredit practice-question IDs, checks each reference against the real bank,
 and displays weak or absent multiple-choice coverage.
 
-Baseline findings: alcohol/brain effects has **no directly linked question**;
-drug interactions, the unresolved instructor/delivery model, and safe departure
-each have **one**. Ten other skills each have at least two links. All 40 practice
-questions have at least one manually curated skill association. Counting links
-does not establish their validity or that the instruction meets any regulation.
+Original baseline (PR #36): alcohol/brain effects had no linked item, and drug
+interactions, online-instructor requirements, and safe departure each had one.
+**Revision (November 16, 2026):** Four existing noncredit practice items (B04,
+I05, F05, S05) were rewritten for more directly relevant decision scenarios.
+All 14 skills now have at least two **proposed** question links, all 40 practice
+questions remain mapped, and the 70% demonstration threshold is unchanged.
+Counting links alone does **not** prove valid assessment, verified instructor
+delivery, or regulatory sufficiency. The original weak-coverage findings are
+historical rather than current.
 
 No scoring, student records, or government reporting are performed by this
 feature. A human editor must independently verify each lesson's statements
@@ -127,3 +131,18 @@ against the relevant current primary source; test accessibility, conduct teachin
 rehearsals, and design additional original *noncredit* questions where gaps persist.
 No rubric discharges the outstanding TABC provider, format, duration, and
 instructor authorization requirements.
+
+## Focused teaching and source correction (November 16, 2026)
+
+The alcohol-brain lesson now makes explicit that apparently clear speech cannot
+rule out problems with judgment or attention. The medication interaction lesson
+covers harmful effects from some prescribed and over-the-counter drugs and
+emphasizes observation instead of medical diagnosis. The refusal lesson teaches
+practical sober-ride assistance without promises of safe driving. The Tennessee
+law lesson makes instructor-presence and online-delivery uncertainty explicit,
+including the unresolved rule-versus-FAQ instruction-duration differences.
+
+The detailed [source-review register](SOURCE-REVIEW-2026-11-16.md) records exact
+primary-authority URLs, claim limits, and remaining checks. Content review does
+not replace an approved training curriculum, instructor review, learner identity
+or course-delivery controls.
