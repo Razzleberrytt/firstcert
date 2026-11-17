@@ -88,8 +88,8 @@ answer-key fields, attendance, certificates or TABC reporting change.
 
 ## Automated real-browser verification lane — November 17, 2026
 
-The production verification job now installs an isolated, exact-version
-Playwright Chromium runner and executes `scripts/course-browser-a11y.mjs`.
+The production verification job now installs an isolated, exact-version lockfile-backed
+Playwright Core Chromium runner and executes `scripts/course-browser-a11y.mjs`.
 The runner starts the production build on an ephemeral loopback port using
 random synthetic private-preview credentials. It blocks off-origin browser
 requests and uses no actual learner data, real accounts, or government systems.
@@ -114,12 +114,12 @@ To reproduce locally from a production build (Node 22; disposable installation):
 ```sh
 npm ci
 npm run build
-BROWSER_DEPS="$(mktemp -d)"
-npm install --prefix "$BROWSER_DEPS" --no-save --no-package-lock playwright@1.56.1
-"$BROWSER_DEPS/node_modules/.bin/playwright" install chromium
-FIRSTCERT_BROWSER_DEPS="$BROWSER_DEPS" node scripts/course-browser-a11y.mjs
-rm -rf "$BROWSER_DEPS"
+npm ci --prefix scripts/browser-test
+scripts/browser-test/node_modules/.bin/playwright-core install chromium
+FIRSTCERT_BROWSER_DEPS=scripts/browser-test node scripts/course-browser-a11y.mjs
 ```
+
+The isolated dependency is installed with `npm ci` using the committed lockfile. Its registry integrity matches the Playwright Core 1.56.1 entry in the public Microsoft vscode-bisect and WordPress blueprints lockfiles.
 
 No application dependency, learner entitlement, public route, assessment
 credit, payment or TABC authorization is added by this verification lane.
