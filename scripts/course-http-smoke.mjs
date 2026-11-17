@@ -186,6 +186,10 @@ async function gatedCourseSmoke() {
     assert.match(auditHtml, /Topic-to-lesson crosswalk/i);
     assert.match(auditHtml, /Skill and assessment blueprint/i);
     assert.match(auditHtml, /40-question source trace and editorial exceptions/i);
+    assert.match(auditHtml, /Practice item-quality review/i);
+    assert.match(auditHtml, /Human item-quality review remains incomplete/i);
+    assert.match(auditHtml, /Original weakness:/i);
+    assert.match(auditHtml, /15 questions revised/i);
     assert.match(auditHtml, /Conflicting current official guidance/i);
     assert.match(auditHtml, /Two years/i);
     assert.match(auditHtml, /REVIEW HOLD/i);
