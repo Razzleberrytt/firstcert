@@ -191,9 +191,17 @@ try {
   const result = page.getByRole("heading", { name: /Practice score: 98% \(39\/40\)/ });
   await focused(result, "server-confirmed grade");
   assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 1);
-  const history = await context.request.get(base + "/course-preview/api/practice");
-  assert.equal(history.status(), 200);
-  const receipt = await history.json();
+  // Use Chromium's own fetch/cookie implementation, not Playwright's Node
+  // APIRequestContext, which applies different Secure-cookie rules on HTTP
+  // loopback. Keep the application's signed HttpOnly/Secure cookies unchanged.
+  const history = await page.evaluate(async () => {
+    const response = await fetch("/course-preview/api/practice", {
+      cache: "no-store", credentials: "same-origin",
+    });
+    return { status: response.status, receipt: await response.json() };
+  });
+  assert.equal(history.status, 200, "browser-session history GET");
+  const receipt = history.receipt;
   assert.equal(receipt.officialCredit, false);
   assert.equal(receipt.attempts.length, 1);
   assert.equal(receipt.attempts[0].correct, 39);
@@ -201,6 +209,11 @@ try {
   assert.equal(receipt.questions, undefined);
   await page.getByRole("button", { name: "View attempt history" }).click();
   await focused(page.getByRole("heading", { name: "40-question practice knowledge check" }), "return to history");
+  assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 0);
+  // Check persistence through a real navigation, not just React memory.
+  await page.reload();
+  await page.getByRole("button", { name: /Practice knowledge check/ }).click();
+  await page.getByText(/Attempt 1: 39\/40 correct/).waitFor();
   assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 0);
   assert.deepEqual(pageErrors, [], "no uncaught browser errors");
   console.log("PASS: complete signed synthetic attempt, grade focus, one targeted explanation, history isolation");
