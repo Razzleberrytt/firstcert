@@ -141,3 +141,7 @@ The CI database lane now exercises a **real `pg` driver and single-connection po
 ### Database security preflight — enforced in disposable CI
 
 The learner database job now runs an **additional 16-check read-only security audit** of RLS, exact reader columns, denied browser/Auth grants, role switching and four evidence-protection triggers. Six temporary corruptions must each be detected and rolled back. The preflight always reports `productionReady: false` even when every check passes: this is **an offline contract check, not hosted readiness or regulatory approval**. Its executable scripts refuse anything except the exact throwaway CI PostgreSQL database; see [learner contract](design/LEARNER-CONTRACT.md).
+
+### Regulatory evidence remains a release blocker (November 2026)
+
+FirstCert has **not** received written TABC training-provider approval. The original October 21 public online-program inquiry has no reply located in the checked email thread as of November 16. The [regulatory gate register](config/regulatory-evidence.json) records seven unresolved decisions, including the apparent five-hour vs. three-and-one-half-hour regulatory language discrepancy. The new [release evaluator](lib/regulatory/release-readiness.mjs) never authorizes public training, enrollments, exams, payments, certificates, or roster submission, and CI blocks accidental introduction of public learner routes while regulatory gates remain closed. None of this constitutes agency approval; see [regulatory evidence log](docs/REGULATORY-GATES.md).
