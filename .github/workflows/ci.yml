@@ -27,6 +27,8 @@ jobs:
         run: npm run lint
       - name: Structural and safety checks
         run: npm test
+      - name: Enforce pre-approval regulatory release block
+        run: node scripts/check-regulatory-release.mjs
       - name: Production build
         run: npm run build
       - name: Production HTTP course smoke
