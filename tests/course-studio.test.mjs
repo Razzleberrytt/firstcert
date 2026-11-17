@@ -148,6 +148,9 @@ test("instructor manual stays session-gated, printable and explicitly non-credit
   assert.match(manual, /NOT TABC APPROVED/);
   assert.match(manual, /INSTRUCTOR_AGENDA\.find/);
   assert.match(manual, /PRACTICE_QUESTIONS\.map/);
+  assert.match(manual, /COMPETENCY_PROBES\.map/);
+  assert.match(manual, /id="manual-skills"/);
+  assert.match(manual, /do not record real students/);
   assert.match(print, /window\.print\(\)/);
   assert.match(player, /href="\/course-preview\/manual"/);
 });

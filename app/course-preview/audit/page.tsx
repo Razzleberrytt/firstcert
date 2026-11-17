@@ -105,6 +105,59 @@ export default async function CourseEditorialAuditPage() {
           </div>
         </section>
 
+        <section aria-labelledby="competency-blueprint">
+          <h2 id="competency-blueprint">Skill and assessment blueprint</h2>
+          <p>Each suggested reviewer exercise asks someone to demonstrate an observable service
+            decision. The rubric provides discussion criteria; question links are manually
+            curated editorial associations, <strong>not validated measures of competence</strong>.
+            None of this constitutes a delivered assessment or qualifies anyone for a permit.</p>
+          <p className="fine-print">
+            {audit.metrics.competencyCount} proposed skills ·
+            {" "}{audit.metrics.competenciesWithMultipleQuizLinks} with two or more linked practice questions ·
+            {" "}{audit.metrics.competenciesNeedingQuestionReview} needing assessment review ·
+            {" "}{audit.metrics.practiceQuestionsWithoutCompetencyLink} practice questions without a topic association.
+            Zero linked questions is an assessment gap, not proof the skill is absent from the lesson.
+          </p>
+          <div className="course-warning" role="note">
+            <strong>Assessment quality has not been verified.</strong> Mapping a question to a
+            learning objective does not show that its distractors are effective, its content
+            is correct, or that a learner can perform the skill in a restaurant.
+            Conduct independent instructional and legal review before relying on any result.
+          </div>
+          <div className="course-review">
+            {audit.competencyAudit.map(item => (
+              <details key={item.topicId}>
+                <summary>
+                  {item.topic || item.topicId} — {item.status === "unassessed"
+                    ? "No linked quiz questions"
+                    : item.status === "thin"
+                      ? "One linked question: review needed"
+                      : item.status === "broken"
+                        ? "Broken editorial reference"
+                        : "Multiple linked questions (unvalidated)"}
+                </summary>
+                <h3>{item.observableSkill}</h3>
+                <p><strong>Facilitator prompt:</strong> {item.reviewerPrompt}</p>
+                <p><strong>Suggested observation rubric:</strong></p>
+                <ol>{item.rubric.map(criterion => <li key={criterion}>{criterion}</li>)}</ol>
+                <p><strong>Related private practice items:</strong></p>
+                {item.questionLinks.length > 0 ? (
+                  <ul>{item.questionLinks.map(q => <li key={q.id}>
+                    <strong>{q.id}</strong> ({q.lessonId || "missing lesson"}): {q.prompt || "MISSING QUESTION"}
+                  </li>)}</ul>
+                ) : (
+                  <p>No directly linked multiple-choice item. The practical reviewer prompt is
+                    still a draft teaching aid, not an actual scored evaluation.</p>
+                )}
+                <p className="fine-print">No learner observed · No psychometric validation · No TABC approval</p>
+              </details>
+            ))}
+          </div>
+          {audit.unlinkedQuestionIds.length > 0 &&
+            <p role="alert">Practice items without a proposed competency association:
+              {" "}{audit.unlinkedQuestionIds.join(", ")}</p>}
+        </section>
+
         <section aria-labelledby="editorial-audit-blockers">
           <h2 id="editorial-audit-blockers">Non-negotiable approval blockers</h2>
           <p>These are open requirements. Neither a complete source crosswalk nor the contents

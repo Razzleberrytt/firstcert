@@ -7,6 +7,7 @@ import { INSTRUCTOR_AGENDA, TOTAL_AGENDA_MINUTES } from "../../../lib/course/ins
 import { PRACTICE_QUESTIONS } from "../../../lib/course/practice-exam";
 import { LESSON_CHECKS } from "../../../lib/course/lesson-checks";
 import { FACILITATOR_GUIDES } from "../../../lib/course/facilitator-guides";
+import { COMPETENCY_PROBES } from "../../../lib/course/competency-probes";
 import { ID_PRACTICE_CASES, ID_LAB_DATE, ageOnDate, expiredBeforeDate } from "../../../lib/course/id-practice";
 import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
 import PrintWorkbookButton from "./PrintWorkbookButton";
@@ -52,6 +53,7 @@ export default async function InstructorManualPage() {
           <h2>Contents</h2>
           <ol>{COURSE_LESSONS.map((lesson, index) =>
             <li key={lesson.id}><a href={"#lesson-" + lesson.id}>{index + 1}. {lesson.title} — {lesson.plannedMinutes} planned minutes</a></li>)}
+            <li><a href="#manual-skills">14 noncredit competency rehearsals</a></li>
             <li><a href="#manual-questions">Practice questions and reviewer answer key</a></li>
             <li><a href="#manual-idlab">Fictional ID practice scenario key</a></li>
           </ol>
@@ -134,6 +136,29 @@ export default async function InstructorManualPage() {
             </article>
           );
         })}
+
+        <section className="manual-lesson" id="manual-skills">
+          <p className="eyebrow">Private facilitator evaluation aid</p>
+          <h2>14 observable skill rehearsals</h2>
+          <p>These original prompts ask a reviewer to practice a service decision aloud or
+            in a role-play. Use the three listed observations for coaching and identify
+            missing lesson instruction. A facilitator must not interpret the list as a
+            validated passing rubric, a supervised class, or an official competency assessment.</p>
+          <p><strong>Editorial gap:</strong> some topics have only one or no matching multiple-choice
+            items. A written quiz link is not proof of the ability to act safely in a real
+            service situation. Keep this rehearsal fictional and do not record real students.</p>
+          <ol>{COMPETENCY_PROBES.map(probe =>
+            <li key={probe.topicId}>
+              <h3>{probe.observableSkill}</h3>
+              <p><strong>Role-play prompt:</strong> {probe.reviewerPrompt}</p>
+              <p><strong>Three coaching observations:</strong></p>
+              <ol>{probe.rubric.map(line => <li key={line}>{line}</li>)}</ol>
+              <p className="fine-print">Related noncredit quiz items:
+                {" "}{probe.practiceQuestionIds.length ?
+                  probe.practiceQuestionIds.join(", ") : "None — assessment coverage gap"}.
+                These are reviewer associations only, not validated assessment criteria.</p>
+            </li>)}</ol>
+        </section>
 
         <section className="manual-lesson" id="manual-questions">
           <p className="eyebrow">Reviewer-only practice bank</p>

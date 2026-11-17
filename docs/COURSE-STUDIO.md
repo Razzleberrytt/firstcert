@@ -104,3 +104,26 @@ Login rejects repeated failed passwords with a **12-failure, five-minute per-pro
 Only the private, session-gated server page reads the full `PRACTICE_QUESTIONS` bank. It passes question IDs, lesson IDs, prompts and answer choices to the browser, **not correct indices or explanations**. The private grading endpoint computes the result and creates a question-by-question explanation report in the same successful POST response. Ordinary GET attempt history returns grades only; the detailed report is not permanently retained. Tests reject a client import of the answer bank and verify real HTTP post-grading feedback.
 
 This prevents incidental inclusion of the noncredit answer key in the question-player JavaScript bundle. It does not create protected, randomized, identity-verified or qualifying final examination security. The gated instructor manual still prints every answer for reviewer discussion. No real student, official progress, approved credit or TABC report is created.
+
+## Observable-skill competency blueprint (internal, noncredit)
+
+The reviewer-only [editorial audit](/course-preview/audit) now includes 14 manually
+curated competency probes keyed to its existing lesson-topic crosswalk. Each probe
+presents a fictional restaurant situation and **three observable coaching criteria**
+to reveal weaknesses in the proposed instruction. The [instructor manual](/course-preview/manual)
+prints the same 14 rehearsals for private editor review. The audit links these to
+exact noncredit practice-question IDs, checks each reference against the real bank,
+and displays weak or absent multiple-choice coverage.
+
+Baseline findings: alcohol/brain effects has **no directly linked question**;
+drug interactions, the unresolved instructor/delivery model, and safe departure
+each have **one**. Ten other skills each have at least two links. All 40 practice
+questions have at least one manually curated skill association. Counting links
+does not establish their validity or that the instruction meets any regulation.
+
+No scoring, student records, or government reporting are performed by this
+feature. A human editor must independently verify each lesson's statements
+against the relevant current primary source; test accessibility, conduct teaching
+rehearsals, and design additional original *noncredit* questions where gaps persist.
+No rubric discharges the outstanding TABC provider, format, duration, and
+instructor authorization requirements.
