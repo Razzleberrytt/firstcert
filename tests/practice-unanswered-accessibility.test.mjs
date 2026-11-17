@@ -10,9 +10,9 @@ const tsNavigation = readFileSync("lib/course/practice-navigation.ts", "utf8");
 const js = ts.transpileModule(tsNavigation, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const module = { exports: {} };
-new Function("module", "exports", js)(module, module.exports);
-const { unansweredPracticePositions } = module.exports;
+const compiledModule = { exports: {} };
+new Function("module", "exports", js)(compiledModule, compiledModule.exports);
+const { unansweredPracticePositions } = compiledModule.exports;
 
 test("private practice question-jump controls expose a semantic navigation landmark", () => {
   assert.match(player, /<nav className="course-question-jump-grid" aria-label="Practice question navigation">/);
