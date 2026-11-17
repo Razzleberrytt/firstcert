@@ -158,6 +158,51 @@ export default async function CourseEditorialAuditPage() {
               {" "}{audit.unlinkedQuestionIds.join(", ")}</p>}
         </section>
 
+        <section aria-labelledby="question-evidence-ledger">
+          <h2 id="question-evidence-ledger">40-question source trace and editorial exceptions</h2>
+          <p>Each question has manually assigned underlying source links, a statement of what the
+            sources are meant to support, and any pending editorial escalation. These are
+            <strong> source pointers, not independent answer validation or a qualifying exam.</strong>
+            A reviewer must recheck official updates and every answer choice before approval.</p>
+          <p className="fine-print">
+            Source review snapshot: {audit.sourceReviewDate} ·
+            {" "}{audit.metrics.questionEvidenceMapped}/{audit.metrics.practiceQuestionCount} question traces mapped ·
+            {" "}{audit.metrics.questionEvidenceSources} reference resources ·
+            {" "}{audit.metrics.questionEvidenceHoldCount} editorial holds.
+            A zero structural-alert count does not mean the course is legally approved.
+          </p>
+          <div className="course-warning" role="note">
+            <strong>Conflicting current official guidance:</strong> The dedicated TABC server-permit
+            page says two years for permits issued since January 1, 2025, but the broad TABC
+            FAQ still includes five-year language. The 2025-specific practice item uses the
+            dedicated page; its conflict remains flagged for authoritative reconciliation.
+            The separate online-instructor and instruction-duration issues also remain open.
+          </div>
+          <h3>Editorial holds requiring review</h3>
+          <ul>{audit.questionEvidenceHolds.map(item =>
+            <li key={item.questionId}><strong>{item.questionId}</strong> — {item.hold}:
+              {" "}{item.editorialNote}</li>)}</ul>
+          <div className="course-review">
+            {audit.questionEvidence.map(item =>
+              <details key={item.questionId} id={"source-question-" + item.questionId}>
+                <summary>
+                  <strong>{item.questionId}</strong> — {item.prompt}
+                  {item.hold !== "none" ? " · REVIEW HOLD" : ""}
+                </summary>
+                <p><strong>Editorial evidence type:</strong> {item.basis.replaceAll("-", " ")}</p>
+                <p><strong>Trace note:</strong> {item.editorialNote}</p>
+                <p><strong>Underlying reference material:</strong></p>
+                <ul>{item.sources.map(src => <li key={src.id}>
+                  {src.url ? <a href={src.url} target="_blank" rel="noopener noreferrer">{src.title}</a>
+                    : <strong>Missing source: {src.id}</strong>}
+                  {src.scope && <p className="fine-print">{src.scope}</p>}
+                </li>)}</ul>
+                <p className="fine-print">No answer-key exposure · No psychometric validation ·
+                  No TABC approval</p>
+              </details>)}
+          </div>
+        </section>
+
         <section aria-labelledby="editorial-audit-blockers">
           <h2 id="editorial-audit-blockers">Non-negotiable approval blockers</h2>
           <p>These are open requirements. Neither a complete source crosswalk nor the contents
