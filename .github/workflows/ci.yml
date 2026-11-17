@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Keep the browser runner on an OS supported by the pinned Playwright version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +34,15 @@ jobs:
         run: npm run build
       - name: Production HTTP course smoke
         run: npm run smoke:course
+
+      - name: Install isolated browser test runner
+        run: |
+          npm ci --prefix scripts/browser-test --no-audit --no-fund
+          scripts/browser-test/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Production Chromium keyboard and reflow smoke
+        env:
+          FIRSTCERT_BROWSER_DEPS: scripts/browser-test
+        run: node scripts/course-browser-a11y.mjs
 
   learner-db-contract:
     # This database exists only for this CI job and is never connected to
