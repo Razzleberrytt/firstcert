@@ -218,3 +218,32 @@ targeted notes. This checks authoring coverage and execution wiring,
 not educational efficacy, legal accuracy, accessibility, or expert
 validation. The course is still a disabled-by-default noncredit
 prototype, and all TABC/regulatory blockers remain unresolved.
+
+## Focus and screen-reader navigation repairs — November 16, 2026
+
+The private course player now includes a keyboard-visible **Skip to course
+content** link and explicit, labeled focus destinations on switching draft
+lessons, starting or navigating the 40-question practice, and receiving a
+server-confirmed score. On each question change the heading receives focus and
+points to that question's visible legend; answering an option never
+repositions focus. The question fieldset is keyed by its question ID.
+After a three-question lesson check, focus moves to the short result message;
+choosing **Try again** returns focus to the first radio control. Initial
+hydration does not automatically move focus.
+
+The entire course-content pane and 40-item remediation tree no longer use
+broad live-region announcements; errors keep localized `role="alert"`
+messages. Keyboard focus has a visible outline; touch options retain a
+44-pixel minimum, mobile actions stack at narrow widths, long answer text
+can wrap, and reduced-motion settings disable smooth scroll.
+
+Relevant W3C WCAG 2.2 guidance:
+[focus order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html),
+[visible focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible),
+and [accessibility principles](https://www.w3.org/WAI/fundamentals/accessibility-principles/).
+Regression tests cover focus-state transitions and structural markup;
+a production HTTP smoke test checks that the gated page includes a skip
+target and no whole-pane live region. These tests do **not** establish full
+WCAG conformance. Manual VoiceOver/NVDA, actual keyboard-only, 200–400% zoom,
+contrast, and mobile-device evaluation remains outstanding. This is still
+private NONCREDIT editorial content, not TABC-approved instruction.
