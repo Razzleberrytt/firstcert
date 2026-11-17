@@ -170,3 +170,17 @@ brain effects, interactions with medicine, sober departure assistance, and unres
 TABC online instructor/duration requirements. See the [source/claim review record](docs/SOURCE-REVIEW-2026-11-16.md)
 for original NIAAA/CDC and Tennessee authority links and limitations. This is an
 editorial check only; neither 14 linked topics nor passing the demo qualifies a learner.
+
+### Private 40-question source ledger and editorial holds
+
+The disabled-by-default `/course-preview/audit` now shows each of the 40
+noncredit practice questions with source-specific notes and original TABC/NIAAA/CDC
+references. A test-backed ledger rejects missing/stale question or source IDs.
+**Four editorial exceptions stay visible**: allowable electronic ID forms (D04),
+TABC's contradictory two-year/five-year permit-validity guidance (T02),
+five-hour versus 3.5-hour training text (T04), and qualified instructor
+presence under a proposed online format (S05). The T02 answer remains
+two years for permits issued from January 2025, matching the dedicated
+TABC permit page. No keys or explanations are emitted from the audit data.
+No external approval or legal conclusion is implied.
+See [40-question evidence audit](docs/PRACTICE-QUESTION-EVIDENCE.md).

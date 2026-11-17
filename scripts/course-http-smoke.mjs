@@ -185,6 +185,12 @@ async function gatedCourseSmoke() {
     assert.match(auditHtml, /Not TABC approved/i);
     assert.match(auditHtml, /Topic-to-lesson crosswalk/i);
     assert.match(auditHtml, /Skill and assessment blueprint/i);
+    assert.match(auditHtml, /40-question source trace and editorial exceptions/i);
+    assert.match(auditHtml, /Conflicting current official guidance/i);
+    assert.match(auditHtml, /Two years/i);
+    assert.match(auditHtml, /REVIEW HOLD/i);
+    assert.ok(auditHtml.includes("https://www.tn.gov/abc/permitting/server.html"));
+    assert.match(auditHtml, /No answer-key exposure/i);
     assert.doesNotMatch(auditHtml, /No linked quiz questions/i);
     assert.match(auditHtml, /Multiple linked questions/i);
     assert.match(auditHtml, /No psychometric validation/i);

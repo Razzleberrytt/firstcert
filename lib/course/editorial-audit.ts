@@ -5,6 +5,7 @@ import { LESSON_CHECKS } from "./lesson-checks";
 import { COURSE_SCENARIOS } from "./decision-lab";
 import { PRACTICE_QUESTIONS } from "./practice-exam";
 import { COMPETENCY_PROBES } from "./competency-probes";
+import { PRACTICE_EVIDENCE, QUESTION_SOURCE_CATALOG, PRACTICE_EVIDENCE_REVIEW_DATE } from "./practice-evidence";
 
 /** Crosswalk candidates for review, NOT a certification finding or complete legal interpretation. */
 export type EvidenceAnchor = { lessonId: string; heading: string };
@@ -386,7 +387,41 @@ export function courseEditorialAudit() {
     topicId: c.topicId, topic: c.topic, status: c.status,
     questionCount: c.questionLinks.filter(q => q.found).length,
   }));
+  // This trace is editorial-only. A matching source is not a content validity,
+  // legal compliance or psychometric finding; no answer-key fields are returned.
+  const sourceIndex = new Map(QUESTION_SOURCE_CATALOG.map(src => [src.id, src]));
+  const evidenceIndex = new Map(PRACTICE_EVIDENCE.map(item => [item.questionId, item]));
+  const questionEvidence = PRACTICE_QUESTIONS.map(q => {
+    const item = evidenceIndex.get(q.id);
+    return {
+      questionId: q.id,
+      lessonId: q.lessonId,
+      prompt: q.prompt,
+      basis: item?.kind ?? "missing",
+      hold: item?.hold ?? "missing",
+      editorialNote: item?.editorialNote ?? "MISSING SOURCE TRACE",
+      sources: (item?.sourceIds ?? []).map(id => {
+        const source = sourceIndex.get(id);
+        return { id, title: source?.title ?? "Missing source", url: source?.url ?? null,
+          scope: source?.scope ?? null, found: !!source };
+      }),
+      mapped: !!item && item.sourceIds.length > 0 && item.sourceIds.every(id => sourceIndex.has(id)),
+      editorialOnly: true as const,
+      validatedExamQuestion: false as const,
+      stateApproved: false as const,
+    };
+  });
+  const questionEvidenceHolds = questionEvidence.filter(item => item.hold !== "none");
   const structuralAlerts: string[] = [];
+  if (PRACTICE_EVIDENCE.length !== PRACTICE_QUESTIONS.length ||
+      new Set(PRACTICE_EVIDENCE.map(item => item.questionId)).size !== PRACTICE_EVIDENCE.length ||
+      new Set(QUESTION_SOURCE_CATALOG.map(src => src.id)).size !== QUESTION_SOURCE_CATALOG.length ||
+      questionEvidence.some(item => !item.mapped || item.editorialNote.length < 32) ||
+      PRACTICE_EVIDENCE.some(item => !PRACTICE_QUESTIONS.some(q => q.id === item.questionId)) ||
+      QUESTION_SOURCE_CATALOG.some(source => !source.url.startsWith("https://"))) {
+    structuralAlerts.push("One or more practice questions lack valid editorial source evidence");
+  }
+
   if (COMPETENCY_PROBES.length !== EDITORIAL_TOPICS.length ||
       new Set(COMPETENCY_PROBES.map(p => p.topicId)).size !== COMPETENCY_PROBES.length ||
       competencyAudit.some(p => p.status === "broken" ||
@@ -421,6 +456,9 @@ export function courseEditorialAudit() {
     inventory,
     crosswalk,
     competencyAudit,
+    questionEvidence,
+    questionEvidenceHolds,
+    sourceReviewDate: PRACTICE_EVIDENCE_REVIEW_DATE,
     coverageGaps,
     unlinkedQuestionIds,
     structuralAlerts,
@@ -430,6 +468,9 @@ export function courseEditorialAudit() {
       teachingSectionCount: inventory.reduce((a,b) => a + b.teachingSections, 0),
       coreWrittenWords: inventory.reduce((a,b) => a + b.coreWrittenWords, 0),
       practiceQuestionCount: PRACTICE_QUESTIONS.length,
+      questionEvidenceMapped: questionEvidence.filter(item => item.mapped).length,
+      questionEvidenceSources: QUESTION_SOURCE_CATALOG.length,
+      questionEvidenceHoldCount: questionEvidenceHolds.length,
       knowledgeCheckCount: inventory.reduce((a,b) => a + b.knowledgeChecks, 0),
       facilitatorRoleplays: inventory.reduce((a,b) => a + b.roleplays, 0),
       decisionLabCases: COURSE_SCENARIOS.length,

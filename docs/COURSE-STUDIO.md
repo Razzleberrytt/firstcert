@@ -146,3 +146,16 @@ The detailed [source-review register](SOURCE-REVIEW-2026-11-16.md) records exact
 primary-authority URLs, claim limits, and remaining checks. Content review does
 not replace an approved training curriculum, instructor review, learner identity
 or course-delivery controls.
+
+## Full private practice evidence inventory
+
+The [40-question evidence register](PRACTICE-QUESTION-EVIDENCE.md) catalogs
+primary TABC, NIAAA, and CDC references for every draft practice item.
+The reviewer-only audit page exposes exact question/source notes without
+projecting answer indices or explanations into the displayed evidence data.
+Automated tests enforce all 40 IDs, no duplicates or dead source keys, and
+four explicit editorial holds. Outstanding issues cannot be interpreted as
+state approval or be silently converted into public statements. The dedicated
+TABC permit page and its broader FAQ currently disagree about permit
+validity; the specific 2025-effective-date answer follows the dedicated page.
+The 40-question, five-per-module bank and noncredit 70% benchmark are unchanged.
