@@ -26,6 +26,7 @@ const guides = load("lib/course/facilitator-guides.ts", { "./curriculum": curric
 const lab = load("lib/course/decision-lab.ts");
 const competency = load("lib/course/competency-probes.ts");
 const evidence = load("lib/course/practice-evidence.ts");
+const quality = load("lib/course/practice-question-quality.ts");
 const auditLib = load("lib/course/editorial-audit.ts", {
   "./curriculum": curriculum,
   "./instructor-agenda": agenda,
@@ -35,6 +36,7 @@ const auditLib = load("lib/course/editorial-audit.ts", {
   "./decision-lab": lab,
   "./competency-probes": competency,
   "./practice-evidence": evidence,
+  "./practice-question-quality": quality,
 });
 
 test("editorial audit links every proposed topic to real lesson sections without claiming state validation", () => {
@@ -142,6 +144,28 @@ test("all 14 targeted draft competency topics now have at least two question lin
   }
 });
 
+test("practice draft improves key distribution while retaining independent review boundary", () => {
+  const audit = auditLib.courseEditorialAudit();
+  const q = audit.questionQuality;
+  assert.equal(q.totalQuestions, 40);
+  assert.equal(q.revisedQuestionCount, 15);
+  assert.equal(q.unchangedQuestionCount, 25);
+  assert.deepEqual(q.keyPositionCounts, [10, 10, 10, 10]);
+  assert.deepEqual(q.structuralProblems, []);
+  assert.deepEqual(audit.structuralAlerts, []);
+  assert.equal(q.expertItemReviewCompleted, false);
+  assert.equal(q.independentlyValidated, false);
+  assert.equal(q.scoringChanged, false);
+  assert.equal(audit.regulatoryApproval, false);
+  assert.equal(audit.distractorRevisionDate, "2026-11-16");
+  assert.equal(q.revisions.length, 15);
+  for (const row of q.revisions) {
+    assert.ok(row.prompt && row.originalProblem.length > 35);
+    assert.ok(row.intendedImprovement.length > 35);
+    assert.doesNotMatch(JSON.stringify(row), /"correctIndex"|"options"|"explanation"/);
+  }
+});
+
 test("all 40 noncredit questions map to valid source records without exposing answers", () => {
   const audit = auditLib.courseEditorialAudit();
   assert.equal(audit.metrics.practiceQuestionCount, 40);
@@ -213,6 +237,9 @@ test("editorial audit is private, noindex, and cannot be mistaken for official c
   assert.match(page, /audit\.blockers\.map/);
   assert.match(page, /audit\.competencyAudit\.map/);
   assert.match(page, /audit\.questionEvidence\.map/);
+  assert.match(page, /audit\.questionQuality\.revisions\.map/);
+  assert.match(page, /Practice item-quality review/);
+  assert.match(page, /Human item-quality review remains incomplete/);
   assert.match(page, /40-question source trace and editorial exceptions/);
   assert.match(page, /No answer-key exposure/);
   assert.match(page, /Skill and assessment blueprint/);

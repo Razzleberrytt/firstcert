@@ -184,3 +184,15 @@ two years for permits issued from January 2025, matching the dedicated
 TABC permit page. No keys or explanations are emitted from the audit data.
 No external approval or legal conclusion is implied.
 See [40-question evidence audit](docs/PRACTICE-QUESTION-EVIDENCE.md).
+
+### Practice distractor quality milestone (noncredit)
+
+A focused editorial revision strengthened **15 of the 40 private practice questions**
+without changing their identifiers, source traces, topic links, five-question-per-lesson
+structure, two-attempt demo, or 70% benchmark. In the previously skewed bank, 25
+correct responses were in position B and two were in D; after reordering the
+correct responses are distributed **A 10 / B 10 / C 10 / D 10**. That reduces
+one easy guessing pattern, but does not validate item accuracy, discrimination
+or fairness. The private [curriculum audit](/course-preview/audit) documents the
+15 item-editing decisions and explicitly marks all human item validation incomplete.
+See [editorial notes](docs/PRACTICE-QUESTION-QUALITY.md).
