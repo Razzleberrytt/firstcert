@@ -24,6 +24,7 @@ const practice = load("lib/course/practice-exam.ts", { "./curriculum": curriculu
 const checks = load("lib/course/lesson-checks.ts", { "./curriculum": curriculum });
 const guides = load("lib/course/facilitator-guides.ts", { "./curriculum": curriculum });
 const lab = load("lib/course/decision-lab.ts");
+const competency = load("lib/course/competency-probes.ts");
 const auditLib = load("lib/course/editorial-audit.ts", {
   "./curriculum": curriculum,
   "./instructor-agenda": agenda,
@@ -31,6 +32,7 @@ const auditLib = load("lib/course/editorial-audit.ts", {
   "./lesson-checks": checks,
   "./facilitator-guides": guides,
   "./decision-lab": lab,
+  "./competency-probes": competency,
 });
 
 test("editorial audit links every proposed topic to real lesson sections without claiming state validation", () => {
@@ -87,6 +89,46 @@ test("inventory is computed from actual versioned lesson and exercise collection
   }
 });
 
+test("14 proposed skills link to real lesson topics and practice questions", () => {
+  const audit = auditLib.courseEditorialAudit();
+  assert.equal(audit.competencyAudit.length, 14);
+  assert.equal(audit.metrics.competencyCount, 14);
+  assert.equal(audit.metrics.practiceQuestionsWithoutCompetencyLink, 0);
+  assert.deepEqual(audit.unlinkedQuestionIds, []);
+  assert.deepEqual(audit.structuralAlerts, []);
+  assert.deepEqual(audit.competencyAudit.map(c => c.topicId),
+    auditLib.EDITORIAL_TOPICS.map(t => t.id));
+  const actualIds = new Set(practice.PRACTICE_QUESTIONS.map(q => q.id));
+  for (const item of audit.competencyAudit) {
+    assert.ok(item.topic && item.observableSkill.length > 25);
+    assert.ok(item.reviewerPrompt.length > 40);
+    assert.equal(item.rubric.length, 3);
+    assert.ok(item.rubric.every(c => c.trim().length >= 15));
+    assert.equal(item.assessedByAuthority, false);
+    assert.equal(item.observedLearnerPerformance, false);
+    assert.equal(item.questionLinkIsValidation, false);
+    for (const q of item.questionLinks) {
+      assert.equal(q.found, true);
+      assert.ok(actualIds.has(q.id));
+      assert.ok(q.lessonId && q.prompt);
+    }
+  }
+});
+
+test("four assessment weaknesses are explicitly flagged, not called validated skills", () => {
+  const audit = auditLib.courseEditorialAudit();
+  assert.equal(audit.metrics.competenciesWithMultipleQuizLinks, 10);
+  assert.equal(audit.metrics.competenciesNeedingQuestionReview, 4);
+  assert.deepEqual(audit.coverageGaps.map(g => [g.topicId, g.status, g.questionCount]), [
+    ["alcohol-brain", "unassessed", 0],
+    ["drug-interactions", "thin", 1],
+    ["instructor-model", "thin", 1],
+    ["safe-departure", "thin", 1],
+  ]);
+  assert.ok(audit.competencyAudit.every(x => x.status !== "broken"));
+  assert.ok(audit.metrics.assessedQuestionLinkCount >= 40);
+});
+
 test("all critical regulatory, exam and hosting blockers remain explicitly unresolved", () => {
   const audit = auditLib.courseEditorialAudit();
   assert.equal(audit.blockers.length, 8);
@@ -109,6 +151,9 @@ test("editorial audit is private, noindex, and cannot be mistaken for official c
   assert.match(page, /Not TABC approved/);
   assert.match(page, /audit\.crosswalk\.map/);
   assert.match(page, /audit\.blockers\.map/);
+  assert.match(page, /audit\\.competencyAudit\\.map/);
+  assert.match(page, /Skill and assessment blueprint/);
+  assert.match(page, /No linked quiz questions/);
   assert.match(player, /href="\/course-preview\/audit"/);
   assert.match(worksheet, /window\.localStorage/);
   assert.match(worksheet, /URL\.createObjectURL/);
