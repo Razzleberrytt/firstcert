@@ -210,3 +210,15 @@ questions or read-only attempt history. Tests enforce all 40 IDs and
 40-question, 70% demonstration and two-attempt cap. This is editorial
 coaching material, **not** expert-approved instruction or a qualifying
 Tennessee examination.
+
+### Private course keyboard and focus accessibility
+
+An internal accessibility pass now directs keyboard focus to newly selected
+lesson headings, numbered practice questions, and the confirmed grading result.
+The full course body is no longer an oversized live region; a short answered
+count remains the practice status. Radio groups retain native semantics and
+keyboard help, while visible heading focus and 44-pixel action/jump targets
+improve narrow-screen use. This is **code-level remediation, not a completed
+screen-reader/VoiceOver audit or WCAG certification**. Follow the independent
+[accessibility test checklist](docs/COURSE-ACCESSIBILITY-REVIEW.md) before any
+public course launch. All private-only, noncredit and TABC approval gates remain.
