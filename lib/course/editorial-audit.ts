@@ -4,6 +4,7 @@ import { FACILITATOR_GUIDES } from "./facilitator-guides";
 import { LESSON_CHECKS } from "./lesson-checks";
 import { COURSE_SCENARIOS } from "./decision-lab";
 import { PRACTICE_QUESTIONS } from "./practice-exam";
+import { practiceQuestionQuality, DISTRACTOR_REVISION_DATE } from "./practice-question-quality";
 import { COMPETENCY_PROBES } from "./competency-probes";
 import { PRACTICE_EVIDENCE, QUESTION_SOURCE_CATALOG, PRACTICE_EVIDENCE_REVIEW_DATE } from "./practice-evidence";
 
@@ -412,7 +413,8 @@ export function courseEditorialAudit() {
     };
   });
   const questionEvidenceHolds = questionEvidence.filter(item => item.hold !== "none");
-  const structuralAlerts: string[] = [];
+  const questionQuality = practiceQuestionQuality(PRACTICE_QUESTIONS);
+  const structuralAlerts: string[] = [...questionQuality.structuralProblems];
   if (PRACTICE_EVIDENCE.length !== PRACTICE_QUESTIONS.length ||
       new Set(PRACTICE_EVIDENCE.map(item => item.questionId)).size !== PRACTICE_EVIDENCE.length ||
       new Set(QUESTION_SOURCE_CATALOG.map(src => src.id)).size !== QUESTION_SOURCE_CATALOG.length ||
@@ -458,6 +460,8 @@ export function courseEditorialAudit() {
     competencyAudit,
     questionEvidence,
     questionEvidenceHolds,
+    questionQuality,
+    distractorRevisionDate: DISTRACTOR_REVISION_DATE,
     sourceReviewDate: PRACTICE_EVIDENCE_REVIEW_DATE,
     coverageGaps,
     unlinkedQuestionIds,
