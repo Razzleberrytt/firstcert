@@ -1,0 +1,215 @@
+// Real Chromium test of the built, gated NONCREDIT preview.
+// All credentials and answers are synthetic. No actual learners or live site.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { createRequire } from "node:module";
+import { join, resolve } from "node:path";
+import ts from "typescript";
+
+const dependencyRoot = process.env.FIRSTCERT_BROWSER_DEPS;
+if (!dependencyRoot) throw Error("Set FIRSTCERT_BROWSER_DEPS to the isolated Playwright installation directory.");
+const { chromium } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright");
+const password = "synthetic-reviewer-" + randomBytes(16).toString("hex");
+const secret = randomBytes(32).toString("hex");
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function load(path, deps = {}) {
+  const source = ts.transpileModule(readFileSync(path, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const m = { exports: {} };
+  new Function("require", "module", "exports", source)(name => {
+    if (!Object.hasOwn(deps, name)) throw Error("Unexpected fixture import: " + name);
+    return deps[name];
+  }, m, m.exports);
+  return m.exports;
+}
+
+const curriculum = load("lib/course/curriculum.ts");
+const checks = load("lib/course/lesson-checks.ts", { "./curriculum": curriculum }).LESSON_CHECKS;
+const bank = load("lib/course/practice-exam.ts", { "./curriculum": curriculum }).PRACTICE_QUESTIONS;
+
+async function start() {
+  const socket = createServer();
+  socket.listen(0, "127.0.0.1");
+  await once(socket, "listening");
+  const port = socket.address().port;
+  await new Promise((resolve, reject) => socket.close(error => error ? reject(error) : resolve()));
+  const base = "http://127.0.0.1:" + port;
+  const child = spawn(process.execPath, [
+    "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port),
+  ], {
+    env: { ...process.env, NODE_ENV: "production",
+      FIRSTCERT_COURSE_PREVIEW_ENABLED: "true",
+      FIRSTCERT_COURSE_PREVIEW_PASSWORD: password,
+      FIRSTCERT_COURSE_PREVIEW_SESSION_SECRET: secret,
+      FIRSTCERT_FORM_ENABLED: "false",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let tail = "";
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.on("data", chunk => { tail = (tail + chunk.toString()).slice(-3000); });
+  }
+  for (let i = 0; i < 100; i++) {
+    if (child.exitCode !== null) break;
+    try {
+      if ((await fetch(base + "/", { signal: AbortSignal.timeout(1000) })).ok) return { child, base };
+    } catch { /* Wait for the disposable localhost server. */ }
+    await sleep(250);
+  }
+  child.kill("SIGTERM");
+  throw Error("Local production server not ready: " + tail);
+}
+
+async function focused(locator, message) {
+  await locator.and(locator.page().locator(":focus")).waitFor({ state: "attached", timeout: 10000 })
+    .catch(() => { throw Error("Focus assertion failed: " + message); });
+}
+async function noOverflow(page, where) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  assert.ok(dimensions.content <= dimensions.viewport + 1,
+    where + " horizontal overflow: " + JSON.stringify(dimensions));
+}
+async function targetSize(locator, name) {
+  const box = await locator.boundingBox();
+  assert.ok(box && box.width >= 43.5 && box.height >= 43.5,
+    name + " should have at least a 44px touch area: " + JSON.stringify(box));
+}
+async function fillLesson(page, check, wrong = false) {
+  const section = page.locator(".course-knowledge-check");
+  for (let i = 0; i < check.questions.length; i++) {
+    const q = check.questions[i];
+    const selection = wrong ? (q.correctIndex + 1) % q.options.length : q.correctIndex;
+    await section.getByRole("group").nth(i).getByRole("radio").nth(selection).check();
+  }
+  await section.getByRole("button", { name: /Review these 3 answers/ }).click();
+}
+
+const { child, base } = await start();
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await context.route("**/*", route => {
+    const url = new URL(route.request().url());
+    return url.origin === base ? route.continue() : route.abort();
+  });
+  const locked = await page.goto(base + "/course-preview");
+  assert.equal(locked.status(), 200);
+  await page.getByRole("heading", { name: "Private course studio" }).waitFor();
+  assert.equal(await page.locator(".course-content").count(), 0);
+  assert.equal((await context.request.get(base + "/course-preview/api/practice")).status(), 401);
+  // The real browser uses a real server-generated signed reviewer cookie.
+  const login = await context.request.post(base + "/api/course-preview/session", {
+    headers: { Origin: base }, data: { password },
+  });
+  assert.equal(login.status(), 200);
+  await page.goto(base + "/course-preview");
+  await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
+  const skip = page.getByRole("link", { name: "Skip to course content" });
+  for (let i = 0; i < 15; i++) {
+    if (await skip.evaluate(el => el === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await focused(skip, "Tab reaches skip navigation");
+  await page.keyboard.press("Enter");
+  await focused(page.locator("#course-main"), "skip activation focuses content");
+  console.log("PASS: gated real browser, keyboard skip navigation");
+
+  // Exercise native formative grading/retry without fabricating completion state.
+  await fillLesson(page, checks[0], true);
+  const failed = page.getByText(/Correct responses: 0\/3/);
+  await focused(failed, "failed formative review");
+  await page.getByRole("button", { name: "Try again after reviewing" }).click();
+  await focused(page.locator(".course-knowledge-check").getByRole("radio").first(), "retry returns to first radio");
+  for (const check of checks) {
+    await fillLesson(page, check);
+    await focused(page.getByText(/All three lesson questions were answered correctly/),
+      "passed formative review " + check.lessonId);
+    await page.getByRole("button", { name: "Mark draft lesson reviewed" }).click();
+    if (check !== checks.at(-1)) {
+      const next = curriculum.COURSE_LESSONS[checks.indexOf(check) + 1];
+      await focused(page.getByRole("heading", { name: next.title, exact: true }), "next lesson heading");
+    }
+  }
+  await focused(page.getByRole("heading", { name: "40-question practice knowledge check" }), "practice overview");
+  console.log("PASS: actual lesson failure, retry, all 8 lesson checks and transitions");
+
+  await page.getByRole("button", { name: /Start practice attempt 1 of 2/ }).click();
+  const heading = n => page.getByRole("heading", { name: "Question " + n + " of 40", exact: true });
+  const radios = () => page.locator(".course-question").getByRole("radio");
+  await focused(heading(1), "starting practice");
+  // Actual keyboard activation, followed by native radio arrow navigation.
+  await radios().first().focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await focused(radios().nth(1), "radio arrow navigation stays in the group");
+  assert.ok(await radios().nth(1).isChecked());
+  const wrongIndex = (bank[0].correctIndex + 1) % bank[0].options.length;
+  await radios().nth(wrongIndex).check();
+  await page.getByRole("button", { name: "Next question", exact: true }).click();
+  await focused(heading(2), "next question heading");
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await focused(heading(1), "previous question heading");
+  assert.ok(await radios().nth(wrongIndex).isChecked(), "answer survives returning");
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).scrollBehavior), "auto");
+  await page.locator(".course-question-jump > summary").click();
+  await noOverflow(page, "320px question grid");
+  await targetSize(page.locator(".course-question-jump-item").first(), "question jump");
+  await targetSize(page.locator(".course-question .course-answer").first(), "answer label");
+  await page.getByRole("button", { name: "Question 40, unanswered", exact: true }).click();
+  await focused(heading(40), "jump to final unanswered question");
+  assert.ok(await page.getByRole("button", { name: "Grade practice check" }).isDisabled());
+  await page.getByRole("button", { name: /Go to first unanswered question 2/ }).click();
+  await focused(heading(2), "first-unanswered shortcut");
+  await page.locator(".course-question-jump > summary").click();
+  console.log("PASS: keyboard radio, answer persistence, incomplete-grade prevention, 320px navigation and reduced motion");
+
+  // Return to normal width for the rest of the complete synthetic attempt.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (let i = 1; i < bank.length; i++) {
+    await heading(i + 1).waitFor();
+    await radios().nth(bank[i].correctIndex).check();
+    if (i < bank.length - 1) await page.getByRole("button", { name: "Next question", exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Grade practice check" }).click();
+  const result = page.getByRole("heading", { name: /Practice score: 98% \(39\/40\)/ });
+  await focused(result, "server-confirmed grade");
+  assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 1);
+  const history = await context.request.get(base + "/course-preview/api/practice");
+  assert.equal(history.status(), 200);
+  const receipt = await history.json();
+  assert.equal(receipt.officialCredit, false);
+  assert.equal(receipt.attempts.length, 1);
+  assert.equal(receipt.attempts[0].correct, 39);
+  assert.equal(receipt.review, undefined);
+  assert.equal(receipt.questions, undefined);
+  await page.getByRole("button", { name: "View attempt history" }).click();
+  await focused(page.getByRole("heading", { name: "40-question practice knowledge check" }), "return to history");
+  assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 0);
+  assert.deepEqual(pageErrors, [], "no uncaught browser errors");
+  console.log("PASS: complete signed synthetic attempt, grade focus, one targeted explanation, history isolation");
+} finally {
+  await browser?.close();
+  if (child.exitCode === null) {
+    const exited = once(child, "exit");
+    child.kill("SIGTERM");
+    await Promise.race([exited, sleep(3000)]);
+    if (child.exitCode === null) child.kill("SIGKILL");
+  }
+}
