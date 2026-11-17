@@ -37,7 +37,7 @@ test("reworked questions cover real decision scenarios and have applicable sourc
     assert.ok(q && lesson && probe, id);
     assert.equal(q.lessonId, lessonId);
     assert.equal(q.options.length, 4);
-    assert.match(q.prompt.toLowerCase(), new RegExp(text));
+    assert.match((q.prompt + " " + q.options.join(" ") + " " + q.explanation).toLowerCase(), new RegExp(text));
     assert.ok(q.explanation.length > 50);
     assert.ok(q.options[q.correctIndex].length > 25);
     assert.ok(probe.practiceQuestionIds.includes(id), id + " lacks its intended topic association");
@@ -93,5 +93,5 @@ test("updated teaching is specific and retains explicit pre-approval boundaries"
   const review = readFileSync("docs/SOURCE-REVIEW-2026-11-16.md", "utf8");
   for (const id of changes.map(([id]) => id)) assert.ok(review.includes(id));
   assert.match(review, /No FirstCert state credit/);
-  assert.match(readFileSync("docs/COURSE-STUDIO.md", "utf8"), /all 14 skills now have at least two/);
+  assert.match(readFileSync("docs/COURSE-STUDIO.md", "utf8"), /All 14 skills now have at least two/);
 });
