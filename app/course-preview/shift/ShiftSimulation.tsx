@@ -11,8 +11,12 @@ export default function ShiftSimulation() {
   const heading = useRef<HTMLHeadingElement>(null);
   const run = replayShift(history);
   const current = run.node;
+  const previousLength = useRef(history.length);
   useEffect(() => {
-    if (history.length) heading.current?.focus();
+    if (previousLength.current !== history.length) {
+      previousLength.current = history.length;
+      heading.current?.focus();
+    }
   }, [history.length]);
   return (
     <div className="decision-lab">
