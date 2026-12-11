@@ -607,3 +607,16 @@ export function gradeScenarioChoice(decision: ScenarioDecision, selected: number
 }
 
 export const SCENARIO_DECISION_COUNT = COURSE_SCENARIOS.reduce((total, s) => total + s.decisions.length, 0);
+
+/** Local formative feedback only; never an official assessment record. */
+export function summarizeScenario(scenario: CourseScenario, selections: readonly number[]) {
+  if (selections.length !== scenario.decisions.length) {
+    throw new RangeError("Complete all scenario decisions before reviewing");
+  }
+  const decisions = scenario.decisions.map((decision, index) => {
+    const selected = selections[index];
+    const outcome = gradeScenarioChoice(decision, selected);
+    return { prompt: decision.prompt, selected: decision.choices[selected].label, ...outcome };
+  });
+  return { correct: decisions.filter(item => item.correct).length, total: decisions.length, decisions };
+}

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { COURSE_VERSION } from "../../../lib/course/curriculum";
-import { COURSE_SCENARIOS, gradeScenarioChoice, SCENARIO_DECISION_COUNT } from "../../../lib/course/decision-lab";
+import { COURSE_SCENARIOS, gradeScenarioChoice, SCENARIO_DECISION_COUNT, summarizeScenario } from "../../../lib/course/decision-lab";
 
 import { SCENARIO_CONVERSATIONS } from "../../../lib/course/scenario-conversations";
 
@@ -16,7 +16,8 @@ export default function DecisionLab() {
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [selections, setSelections] = useState<number[]>([]);
+  const recapHeading = useRef<HTMLHeadingElement>(null);
   const [reviewed, setReviewed] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const scenario = COURSE_SCENARIOS[active];
@@ -49,19 +50,24 @@ export default function DecisionLab() {
     return gradeScenarioChoice(decision, selected);
   }, [revealed, selected, decision]);
 
+  const recap = finished ? summarizeScenario(scenario, selections) : null;
+
+  useEffect(() => {
+    if (finished) recapHeading.current?.focus();
+  }, [finished]);
+
   function chooseScenario(index: number) {
     setActive(index);
     setStep(0);
     setSelected(null);
     setRevealed(false);
     setFinished(false);
-    setCorrectCount(0);
+    setSelections([]);
   }
 
   function evaluate() {
     if (selected === null || revealed || finished) return;
-    const outcome = gradeScenarioChoice(decision, selected);
-    if (outcome.correct) setCorrectCount((count) => count + 1);
+    setSelections(current => [...current.slice(0, step), selected]);
     setRevealed(true);
   }
 
@@ -136,9 +142,20 @@ export default function DecisionLab() {
               </div>
             </section>
           ) : (
-            <section className="decision-complete" role="status">
+            <section className="decision-complete" aria-labelledby="case-recap-heading">
               <p className="eyebrow">Case reviewed</p>
-              <h3>{correctCount} of {scenario.decisions.length} preferred responses selected</h3>
+              <h3 id="case-recap-heading" ref={recapHeading} tabIndex={-1} className="course-focus-heading">{recap?.correct} of {scenario.decisions.length} preferred responses selected</h3>
+              <h4>Review your decisions</h4>
+              <ol>
+                {recap?.decisions.map((item, index) => (
+                  <li key={index} className="course-section">
+                    <p><strong>{item.prompt}</strong></p>
+                    <p><strong>Your choice:</strong> {item.selected}</p>
+                    <p><strong>{item.correct ? "Preferred response" : "Needs review"}:</strong> {item.explanation}</p>
+                    {!item.correct && <p><strong>Try instead:</strong> {item.recommended}</p>}
+                  </li>
+                ))}
+              </ol>
               <p><strong>Takeaway:</strong> {scenario.takeaway}</p>
               {SCENARIO_CONVERSATIONS[scenario.id] && (
                 <div className="course-section">
