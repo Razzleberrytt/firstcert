@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { COURSE_VERSION } from "../../../lib/course/curriculum";
 import { COURSE_SCENARIOS, gradeScenarioChoice, SCENARIO_DECISION_COUNT } from "../../../lib/course/decision-lab";
 
+import { SCENARIO_CONVERSATIONS } from "../../../lib/course/scenario-conversations";
+
 const STORE_KEY = "firstcert:decision-lab:" + COURSE_VERSION;
 const MAX_SAVED_IDS = COURSE_SCENARIOS.length;
 
@@ -138,6 +140,15 @@ export default function DecisionLab() {
               <p className="eyebrow">Case reviewed</p>
               <h3>{correctCount} of {scenario.decisions.length} preferred responses selected</h3>
               <p><strong>Takeaway:</strong> {scenario.takeaway}</p>
+              {SCENARIO_CONVERSATIONS[scenario.id] && (
+                <div className="course-section">
+                  <h4>Put the decision into words</h4>
+                  <p><strong>Example response:</strong> {SCENARIO_CONVERSATIONS[scenario.id].say}</p>
+                  <p><strong>Team handoff:</strong> {SCENARIO_CONVERSATIONS[scenario.id].handoff}</p>
+                  <p><strong>Reflect:</strong> {SCENARIO_CONVERSATIONS[scenario.id].reflection}</p>
+                  <p className="fine-print">Adapt these fictional examples to the actual observations and workplace policy. They are not official legal instructions.</p>
+                </div>
+              )}
               <p className="fine-print">This is feedback on two fictional decisions, not a pass/fail exam or attendance record.</p>
               <div className="course-actions">
                 <button type="button" className="course-secondary" onClick={() => chooseScenario(active)}>Review this case again</button>
