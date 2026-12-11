@@ -1,0 +1,5 @@
+# Targeted private DOM accessibility audit
+
+The production verification job runs a dependency-free DOM audit with the existing pinned Playwright Chromium and Firefox runner. Six private preview states are examined: locked login, authenticated lesson, practice overview, first scenario decision, consequence-dependent follow-up and personalized recap. The test checks visible control labeling heuristics, unique IDs, existing ARIA references, a single visible main landmark, nonempty headings and radio fieldset legends. Synthetic credentials and loopback-only requests are used; no real learner records are accessed.
+
+This is a narrow DOM structural audit, not axe-core, full accessible-name computation, WCAG conformance, contrast testing, screen-reader testing or independent accessibility approval. Manual review, real assistive technology and broader automated coverage remain required. Results are pending until the exact-head CI run succeeds. No changes to private noncredit status, official assessments, data, or regulatory safeguards.
