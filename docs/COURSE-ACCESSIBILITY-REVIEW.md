@@ -144,3 +144,7 @@ Firefox verification is pending until the corresponding CI step succeeds. A
 passing run is evidence only for the scripted Firefox interactions, not native
 screen-reader speech, WebKit/Safari/iOS, WCAG conformance, contrast or manual
 zoom testing. All existing private noncredit and regulatory release gates remain.
+
+## Actual browser reviewer session lifecycle
+
+The browser smoke now submits the actual password form (first a rejected synthetic password, then a valid one), exercises the course, activates the real lock button, confirms both cookies are gone and protected history is unauthorized, and unlocks again to check empty history. These assertions require successful Chromium and Firefox CI runs. Local editorial notes are intentionally retained; cookie deletion does not revoke previously copied stateless tokens. No regulatory or learner authorization is added.

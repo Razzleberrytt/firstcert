@@ -117,12 +117,15 @@ try {
   await page.getByRole("heading", { name: "Private course studio" }).waitFor();
   assert.equal(await page.locator(".course-content").count(), 0);
   assert.equal((await context.request.get(base + "/course-preview/api/practice")).status(), 401);
-  // The real browser uses a real server-generated signed reviewer cookie.
-  const login = await context.request.post(base + "/api/course-preview/session", {
-    headers: { Origin: base }, data: { password },
-  });
-  assert.equal(login.status(), 200);
-  await page.goto(base + "/course-preview");
+  // Use the real login form and browser cookie implementation, not a synthetic
+  // APIRequestContext login. Verify the failure UI before a valid submission.
+  const passwordField = page.getByLabel("Preview password");
+  await passwordField.fill("synthetic-wrong-password");
+  await page.getByRole("button", { name: "Open course preview" }).click();
+  await page.getByRole("alert").filter({ hasText: "Could not unlock. Check the preview password." }).waitFor();
+  assert.equal(await page.locator(".course-content").count(), 0);
+  await passwordField.fill(password);
+  await page.getByRole("button", { name: "Open course preview" }).click();
   await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
   const skip = page.getByRole("link", { name: "Skip to course content" });
   for (let i = 0; i < 15; i++) {
@@ -221,6 +224,27 @@ try {
   await page.getByRole("button", { name: /Practice knowledge check/ }).click();
   await page.getByText(/Attempt 1: 39\/40 correct/).waitFor();
   assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 0);
+  // Confirm the actual lock button clears both scoped browser cookies, then
+  // a new reviewer session starts with no signed practice attempt history.
+  await page.getByRole("button", { name: "Lock private preview" }).click();
+  await page.getByRole("heading", { name: "Private course studio" }).waitFor();
+  assert.equal(await page.locator(".course-content").count(), 0);
+  const signedOutStatus = await page.evaluate(async () =>
+    (await fetch("/course-preview/api/practice", { cache: "no-store" })).status);
+  assert.equal(signedOutStatus, 401);
+  assert.ok(!(await context.cookies()).some(c =>
+    ["firstcert_course_preview", "firstcert_practice_demo"].includes(c.name)),
+    "locking must remove both browser cookies");
+  await page.getByLabel("Preview password").fill(password);
+  await page.getByRole("button", { name: "Open course preview" }).click();
+  await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
+  const freshHistory = await page.evaluate(async () => {
+    const response = await fetch("/course-preview/api/practice", { cache: "no-store" });
+    return { status: response.status, body: await response.json() };
+  });
+  assert.equal(freshHistory.status, 200);
+  assert.deepEqual(freshHistory.body, { attempts: [], officialCredit: false });
+  console.log("PASS: browser login rejection, unlock, lock, and fresh-session isolation");
   assert.deepEqual(pageErrors, [], "no uncaught browser errors");
   console.log("PASS: complete signed synthetic attempt, grade focus, one targeted explanation, history isolation");
 } finally {
