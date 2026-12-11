@@ -289,6 +289,36 @@ async function gatedCourseSmoke() {
     assert.equal(history.review, undefined);
     assert.equal(history.questions, undefined);
 
+    // A signed receipt is scoped to the reviewer nonce, not just a password.
+    const otherAuth = sessionCookie(secondLogin);
+    const otherHistory = await request(base, "/course-preview/api/practice", {
+      headers: { Cookie: otherAuth + "; " + attempt2 },
+    });
+    assert.equal(otherHistory.status, 200);
+    assert.deepEqual((await otherHistory.json()).attempts, [], "foreign receipt must not reveal attempts");
+
+    // Change the signature without changing the receipt's encoded payload.
+    const tampered = attempt2.slice(0, -1) + (attempt2.endsWith("0") ? "1" : "0");
+    const tamperedHistory = await request(base, "/course-preview/api/practice", {
+      headers: { Cookie: auth + "; " + tampered },
+    });
+    assert.equal(tamperedHistory.status, 200);
+    assert.deepEqual((await tamperedHistory.json()).attempts, [], "tampered receipt must not be trusted");
+
+    const foreignReset = await request(base, "/course-preview/api/practice", {
+      method: "DELETE", headers: { Origin: "https://outside.example", Cookie: auth + "; " + attempt2 },
+    });
+    assert.equal(foreignReset.status, 403);
+    assert.equal(foreignReset.headers.get("set-cookie"), null);
+    const anonymousReset = await request(base, "/course-preview/api/practice", {
+      method: "DELETE", headers: { Origin: base, Cookie: attempt2 },
+    });
+    assert.equal(anonymousReset.status, 401);
+    assert.equal(anonymousReset.headers.get("set-cookie"), null);
+    assert.match(twice.headers.get("cache-control") || "", /no-store/i);
+    assert.match(second.headers.get("cache-control") || "", /no-store/i);
+
+
     const third = await request(base, "/course-preview/api/practice", {
       method: "POST", headers: { ...jsonHeaders, Cookie: auth + "; " + attempt2 },
       body: JSON.stringify({ answers: correct }),
@@ -299,6 +329,15 @@ async function gatedCourseSmoke() {
       method: "DELETE", headers: { Origin: base, Cookie: auth + "; " + attempt2 },
     });
     assert.equal(reset.status, 200);
+    assert.deepEqual(await reset.json(), { attempts: [], officialCredit: false });
+    const resetCookie = reset.headers.get("set-cookie") || "";
+    assert.match(resetCookie, /^firstcert_practice_demo=;/);
+    assert.match(resetCookie, /Max-Age=0/i);
+    assert.match(resetCookie, /Path=\/course-preview\/api\/practice(?:;|$)/i);
+    assert.match(resetCookie, /HttpOnly/i);
+    assert.match(resetCookie, /Secure/i);
+    assert.match(resetCookie, /SameSite=Strict/i);
+
     const cleared = await request(base, "/course-preview/api/practice", {
       headers: { Cookie: auth },
     });
