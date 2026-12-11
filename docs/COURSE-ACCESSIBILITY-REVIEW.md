@@ -123,3 +123,24 @@ The isolated dependency is installed with `npm ci` using the committed lockfile.
 
 No application dependency, learner entitlement, public route, assessment
 credit, payment or TABC authorization is added by this verification lane.
+
+## Firefox verification extension — December 10, 2026
+
+The same production-browser scenario now supports Chromium (the default) and
+Firefox via the pinned, isolated Playwright Core installation. CI installs both
+browser engines and requires the same assertions in each, using a fresh localhost
+server and synthetic reviewer credentials per run. No cookie security or
+application behavior is relaxed for browser compatibility. Unsupported engine
+names fail explicitly rather than silently selecting a fallback.
+
+To reproduce the added lane after building and installing the isolated runner:
+
+```sh
+scripts/browser-test/node_modules/.bin/playwright-core install --with-deps firefox
+FIRSTCERT_BROWSER_DEPS=scripts/browser-test FIRSTCERT_BROWSER_ENGINE=firefox node scripts/course-browser-a11y.mjs
+````
+
+Firefox verification is pending until the corresponding CI step succeeds. A
+passing run is evidence only for the scripted Firefox interactions, not native
+screen-reader speech, WebKit/Safari/iOS, WCAG conformance, contrast or manual
+zoom testing. All existing private noncredit and regulatory release gates remain.

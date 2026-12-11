@@ -38,10 +38,16 @@ jobs:
       - name: Install isolated browser test runner
         run: |
           npm ci --prefix scripts/browser-test --no-audit --no-fund
-          scripts/browser-test/node_modules/.bin/playwright-core install --with-deps chromium
+          scripts/browser-test/node_modules/.bin/playwright-core install --with-deps chromium firefox
       - name: Production Chromium keyboard and reflow smoke
         env:
           FIRSTCERT_BROWSER_DEPS: scripts/browser-test
+          FIRSTCERT_BROWSER_ENGINE: chromium
+        run: node scripts/course-browser-a11y.mjs
+      - name: Production Firefox keyboard and reflow smoke
+        env:
+          FIRSTCERT_BROWSER_DEPS: scripts/browser-test
+          FIRSTCERT_BROWSER_ENGINE: firefox
         run: node scripts/course-browser-a11y.mjs
 
   learner-db-contract:
