@@ -148,3 +148,7 @@ zoom testing. All existing private noncredit and regulatory release gates remain
 ## Actual browser reviewer session lifecycle
 
 The browser smoke now submits the actual password form (first a rejected synthetic password, then a valid one), exercises the course, activates the real lock button, confirms both cookies are gone and protected history is unauthorized, and unlocks again to check empty history. These assertions require successful Chromium and Firefox CI runs. Local editorial notes are intentionally retained; cookie deletion does not revoke previously copied stateless tokens. No regulatory or learner authorization is added.
+
+## Branching decision lab browser verification
+
+The production browser smoke now also visits all twelve workplace cases and all three first-decision branches per case (36 browser walkthroughs per engine), using one representative follow-up answer per branch. It verifies the actual consequence, second question, individualized recap, focus, unique reviewed-case counts, persistence after reload and reset. Unit tests separately enumerate all 108 complete decision paths. Results remain pending until exact-head Chromium and Firefox CI passes. The exercises are private, fictional and noncredit, and do not establish instructional or regulatory approval.

@@ -245,6 +245,58 @@ try {
   assert.equal(freshHistory.status, 200);
   assert.deepEqual(freshHistory.body, { attempts: [], officialCredit: false });
   console.log("PASS: browser login rejection, unlock, lock, and fresh-session isolation");
+  // Walk every first-choice branch in the actual decision lab. Fixtures supply
+  // expectations only; the browser makes all choices and saves its own progress.
+  const cases = load("lib/course/decision-lab.ts");
+  const { resolveScenarioBranch } = load("lib/course/scenario-branches.ts");
+  await page.getByRole("link", { name: /Practice 12 interactive service scenarios/ }).click();
+  await page.getByRole("heading", { name: "Service decision lab" }).waitFor();
+  const caseNav = page.getByRole("navigation", { name: "Scenario selection" });
+  const question = page.locator(".decision-question");
+  const decisionRadios = question.getByRole("radio");
+  let branchesVisited = 0;
+  for (const original of cases.COURSE_SCENARIOS) {
+    for (let first = 0; first < 3; first++) {
+      await caseNav.getByRole("button").filter({ hasText: original.title }).click();
+      await question.getByText(original.decisions[0].prompt, { exact: true }).waitFor();
+      assert.equal(await question.locator("input[type=radio]:checked").count(), 0);
+      assert.ok(await question.getByRole("button", { name: "Check decision" }).isDisabled());
+      await decisionRadios.nth(first).check();
+      await question.getByRole("button", { name: "Check decision" }).click();
+      await question.getByRole("button", { name: "Next decision" }).click();
+      const { scenario, consequence } = resolveScenarioBranch(original, first);
+      await page.getByText(consequence, { exact: true }).waitFor();
+      await question.getByText(scenario.decisions[1].prompt, { exact: true }).waitFor();
+      const second = (scenario.decisions[1].correctIndex + (first === 1 ? 1 : 0)) % 3;
+      await decisionRadios.nth(second).check();
+      await question.getByRole("button", { name: "Check decision" }).click();
+      await question.getByRole("button", { name: "Finish case and review" }).click();
+      const expected = cases.summarizeScenario(scenario, [first, second]);
+      const heading = page.getByRole("heading", { name: expected.correct + " of 2 preferred responses selected", exact: true });
+      await focused(heading, "branch recap focus: " + original.id + "/" + first);
+      const recap = page.locator(".decision-complete > ol > li");
+      assert.equal(await recap.count(), 2);
+      for (let i = 0; i < 2; i++) {
+        const item = expected.decisions[i];
+        await recap.nth(i).getByText(item.prompt, { exact: true }).waitFor();
+        assert.ok((await recap.nth(i).innerText()).includes(item.selected));
+        assert.ok((await recap.nth(i).innerText()).includes(item.explanation));
+        if (!item.correct) assert.ok((await recap.nth(i).innerText()).includes(item.recommended));
+      }
+      await page.getByRole("heading", { name: "Put the decision into words" }).waitFor();
+      branchesVisited++;
+    }
+  }
+  assert.equal(branchesVisited, 36);
+  await page.getByText("12 of 12 cases reviewed", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("12 of 12 cases reviewed", { exact: true }).waitFor();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "Reset scenario reviews" }).click();
+  await page.getByText("0 of 12 cases reviewed", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText("0 of 12 cases reviewed", { exact: true }).waitFor();
+  console.log("PASS: all 36 first-choice branches, personalized recaps, focus, deduplicated progress, reload and reset");
   assert.deepEqual(pageErrors, [], "no uncaught browser errors");
   console.log("PASS: complete signed synthetic attempt, grade focus, one targeted explanation, history isolation");
 } finally {
