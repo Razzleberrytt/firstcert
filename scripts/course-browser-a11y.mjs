@@ -1,4 +1,4 @@
-// Real Chromium test of the built, gated NONCREDIT preview.
+// Real browser test of the built, gated NONCREDIT preview.
 // All credentials and answers are synthetic. No actual learners or live site.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -12,7 +12,12 @@ import ts from "typescript";
 
 const dependencyRoot = process.env.FIRSTCERT_BROWSER_DEPS;
 if (!dependencyRoot) throw Error("Set FIRSTCERT_BROWSER_DEPS to the isolated Playwright installation directory.");
-const { chromium } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright-core");
+const { chromium, firefox } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright-core");
+const browserName = process.env.FIRSTCERT_BROWSER_ENGINE ?? "chromium";
+if (!["chromium", "firefox"].includes(browserName)) {
+  throw Error("Unsupported FIRSTCERT_BROWSER_ENGINE: " + browserName);
+}
+const browserType = browserName === "chromium" ? chromium : firefox;
 const password = "synthetic-reviewer-" + randomBytes(16).toString("hex");
 const secret = randomBytes(32).toString("hex");
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -96,7 +101,8 @@ async function fillLesson(page, check, wrong = false) {
 const { child, base } = await start();
 let browser;
 try {
-  browser = await chromium.launch({ headless: true });
+  console.log("Testing private preview with Playwright " + browserName);
+  browser = await browserType.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
@@ -191,7 +197,7 @@ try {
   const result = page.getByRole("heading", { name: /Practice score: 98% \(39\/40\)/ });
   await focused(result, "server-confirmed grade");
   assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 1);
-  // Use Chromium's own fetch/cookie implementation, not Playwright's Node
+  // Use the browser's own fetch/cookie implementation, not Playwright's Node
   // APIRequestContext, which applies different Secure-cookie rules on HTTP
   // loopback. Keep the application's signed HttpOnly/Secure cookies unchanged.
   const history = await page.evaluate(async () => {
