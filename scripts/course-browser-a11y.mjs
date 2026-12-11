@@ -117,6 +117,7 @@ try {
   await page.getByRole("heading", { name: "Private course studio" }).waitFor();
   assert.equal(await page.locator(".course-content").count(), 0);
   assert.equal((await context.request.get(base + "/course-preview/api/practice")).status(), 401);
+  assert.equal((await context.request.get(base + "/course-preview/shift")).status(), 404);
   // Use the real login form and browser cookie implementation, not a synthetic
   // APIRequestContext login. Verify the failure UI before a valid submission.
   const passwordField = page.getByLabel("Preview password");
@@ -200,6 +201,20 @@ try {
   const result = page.getByRole("heading", { name: /Practice score: 98% \(39\/40\)/ });
   await focused(result, "server-confirmed grade");
   assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 1);
+  const targeted = page.getByRole("region", { name: "Practice your weaker topics" });
+  await targeted.waitFor();
+  assert.equal(await targeted.locator("details").count(), 1);
+  await targeted.locator("summary").click();
+  const exercise = targeted.locator("fieldset").first();
+  await exercise.getByRole("radio").nth(0).check();
+  await targeted.getByRole("button", { name: "Check this exercise" }).first().click();
+  await targeted.getByText("Needs another look", { exact: true }).waitFor();
+  await targeted.getByRole("button", { name: "Retry this exercise" }).click();
+  await exercise.getByRole("radio").nth(1).check();
+  await targeted.getByRole("button", { name: "Check this exercise" }).first().click();
+  await targeted.getByText("Preferred response selected", { exact: true }).waitFor();
+  assert.equal(await result.textContent(), "Practice score: 98% (39/40)");
+  console.log("PASS: targeted weak-topic exercises, incorrect response, retry and unchanged practice grade");
   // Use the browser's own fetch/cookie implementation, not Playwright's Node
   // APIRequestContext, which applies different Secure-cookie rules on HTTP
   // loopback. Keep the application's signed HttpOnly/Secure cookies unchanged.
@@ -297,6 +312,48 @@ try {
   await page.reload();
   await page.getByText("0 of 12 cases reviewed", { exact: true }).waitFor();
   console.log("PASS: all 36 first-choice branches, personalized recaps, focus, deduplicated progress, reload and reset");
+  // Verify the new gated simulation without bypassing real browser controls.
+  const { replayShift } = load("lib/course/shift-simulation.ts");
+  await page.getByRole("link", { name: /Try a four-decision restaurant shift/ }).click();
+  await page.getByRole("heading", { name: "One busy restaurant shift" }).waitFor();
+  const shift = page.getByRole("region", { name: "Shift simulation" });
+  const visited = new Set();
+  // Preferred path, age-check recovery, and conflict recovery together cover
+  // all eight nodes. Unit tests enumerate the remaining complete paths.
+  for (const path of [[1,2,1,2], [0,0,1,0], [2,0,1,2]]) {
+    for (let i = 0; i < path.length; i++) {
+      const state = replayShift(path.slice(0,i));
+      visited.add(state.nodeId);
+      const decisionHeading = shift.getByRole("heading", { name: "Decision " + (i+1) + " of 4", exact: true });
+      await decisionHeading.waitFor();
+      if (i > 0) await focused(decisionHeading, "shift step " + (i+1));
+      await shift.getByText(state.node.situation, { exact: true }).waitFor();
+      await shift.getByText(state.node.prompt, { exact: true }).waitFor();
+      assert.equal(await shift.locator("input[type=radio]:checked").count(), 0);
+      assert.ok(await shift.getByRole("button", { name: "Check decision" }).isDisabled());
+      await shift.getByRole("radio").nth(path[i]).check();
+      await shift.getByRole("button", { name: "Check decision" }).click();
+      await shift.getByText(state.node.choices[path[i]].feedback, { exact: true }).waitFor();
+      await shift.getByRole("button", { name: i === 3 ? "Finish shift" : "Continue shift" }).click();
+    }
+    const expected = replayShift(path);
+    await focused(shift.getByRole("heading", { name: "Shift reviewed: " + expected.preferredCount + " of 4 preferred responses", exact: true }), "shift recap");
+    const recap = shift.locator("ol > li");
+    assert.equal(await recap.count(), 4);
+    for (let i = 0; i < 4; i++) {
+      assert.ok((await recap.nth(i).innerText()).includes(expected.decisions[i].selected.label));
+      assert.ok((await recap.nth(i).innerText()).includes(expected.decisions[i].selected.feedback));
+    }
+    await shift.getByRole("button", { name: "Try a different path" }).click();
+    await shift.getByRole("heading", { name: "Decision 1 of 4", exact: true }).waitFor();
+  }
+  assert.equal(visited.size, 8);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await noOverflow(page, "320px shift simulation");
+  await page.reload();
+  await shift.getByRole("heading", { name: "Decision 1 of 4", exact: true }).waitFor();
+  assert.equal(await shift.locator("input[type=radio]:checked").count(), 0);
+  console.log("PASS: gated four-stage shift, all eight situations, feedback, recap focus, retry and mobile reflow");
   assert.deepEqual(pageErrors, [], "no uncaught browser errors");
   console.log("PASS: complete signed synthetic attempt, grade focus, one targeted explanation, history isolation");
 } finally {
