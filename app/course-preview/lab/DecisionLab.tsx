@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { COURSE_VERSION } from "../../../lib/course/curriculum";
 import { COURSE_SCENARIOS, gradeScenarioChoice, SCENARIO_DECISION_COUNT, summarizeScenario } from "../../../lib/course/decision-lab";
 
@@ -46,10 +46,7 @@ export default function DecisionLab() {
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(reviewed)); } catch { /* no local storage */ }
   }, [reviewed, loaded]);
 
-  const outcome = useMemo(() => {
-    if (!revealed || selected === null) return null;
-    return gradeScenarioChoice(decision, selected);
-  }, [revealed, selected, decision]);
+  const outcome = revealed && selected !== null ? gradeScenarioChoice(decision, selected) : null;
 
   const recap = finished ? summarizeScenario(scenario, selections) : null;
 
