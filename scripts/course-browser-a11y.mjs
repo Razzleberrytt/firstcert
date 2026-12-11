@@ -345,7 +345,7 @@ try {
       assert.ok((await recap.nth(i).innerText()).includes(expected.decisions[i].selected.feedback));
     }
     await shift.getByRole("button", { name: "Try a different path" }).click();
-    await shift.getByRole("heading", { name: "Decision 1 of 4", exact: true }).waitFor();
+    await focused(shift.getByRole("heading", { name: "Decision 1 of 4", exact: true }), "shift retry focus");
   }
   assert.equal(visited.size, 8);
   await page.setViewportSize({ width: 320, height: 800 });
