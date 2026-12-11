@@ -9,6 +9,7 @@ import {
   type PresentedPracticeQuestion,
 } from "../../lib/course/practice-navigation";
 import type { PracticeAttempt } from "../../lib/course/practice-session";
+import { LESSON_RECALL } from "../../lib/course/lesson-recall";
 import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
 import LessonPracticeWorkbook from "./LessonPracticeWorkbook";
 import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
@@ -279,6 +280,17 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                   <p>{section.body}</p>
                 </section>
               ))}
+              {LESSON_RECALL[activeLesson.id] && (
+                <section className="course-exercise" aria-label="Shift-ready review">
+                  <h3>Take it into your next shift</h3>
+                  <ol>{LESSON_RECALL[activeLesson.id].steps.map(step => <li key={step}>{step}</li>)}</ol>
+                  <p><strong>Avoid:</strong> {LESSON_RECALL[activeLesson.id].avoid}</p>
+                  <h4>Recall without looking back</h4>
+                  <p>{LESSON_RECALL[activeLesson.id].question}</p>
+                  <details><summary>Compare your answer</summary><p>{LESSON_RECALL[activeLesson.id].answer}</p></details>
+                  <p className="fine-print">Noncredit recall aid. Follow applicable requirements and workplace policy.</p>
+                </section>
+              )}
               <LessonPracticeWorkbook key={activeLesson.id} lessonId={activeLesson.id} />
               <section className="course-exercise">
                 <h3>Applied scenario</h3>
