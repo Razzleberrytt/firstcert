@@ -200,6 +200,20 @@ try {
   const result = page.getByRole("heading", { name: /Practice score: 98% \(39\/40\)/ });
   await focused(result, "server-confirmed grade");
   assert.equal(await page.getByText("Why that choice is misleading:", { exact: true }).count(), 1);
+  const targeted = page.getByRole("region", { name: "Practice your weaker topics" });
+  await targeted.waitFor();
+  assert.equal(await targeted.locator("details").count(), 1);
+  await targeted.locator("summary").click();
+  const exercise = targeted.locator("fieldset").first();
+  await exercise.getByRole("radio").nth(0).check();
+  await targeted.getByRole("button", { name: "Check this exercise" }).first().click();
+  await targeted.getByText("Needs another look", { exact: true }).waitFor();
+  await targeted.getByRole("button", { name: "Retry this exercise" }).click();
+  await exercise.getByRole("radio").nth(1).check();
+  await targeted.getByRole("button", { name: "Check this exercise" }).first().click();
+  await targeted.getByText("Preferred response selected", { exact: true }).waitFor();
+  assert.equal(await result.textContent(), "Practice score: 98% (39/40)");
+  console.log("PASS: targeted weak-topic exercises, incorrect response, retry and unchanged practice grade");
   // Use the browser's own fetch/cookie implementation, not Playwright's Node
   // APIRequestContext, which applies different Secure-cookie rules on HTTP
   // loopback. Keep the application's signed HttpOnly/Secure cookies unchanged.
