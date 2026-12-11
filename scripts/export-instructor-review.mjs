@@ -17,11 +17,14 @@ function loadSource(path, imports = {}) {
   return loaded.exports;
 }
 
+export function loadInstructorQuestionBank() {
+  const curriculum = loadSource("lib/course/curriculum.ts");
+  return loadSource("lib/course/practice-exam.ts", { "./curriculum": curriculum }).PRACTICE_QUESTIONS;
+}
+
 export function createInstructorReviewPacket() {
   const curriculum = loadSource("lib/course/curriculum.ts");
-  const { PRACTICE_QUESTIONS: questions } = loadSource("lib/course/practice-exam.ts", {
-    "./curriculum": curriculum,
-  });
+  const questions = loadInstructorQuestionBank();
   const { PRACTICE_EVIDENCE: evidence, QUESTION_SOURCE_CATALOG: sources,
     PRACTICE_EVIDENCE_REVIEW_DATE: sourceReviewDate } = loadSource("lib/course/practice-evidence.ts");
   const questionIds = new Set(questions.map(q => q.id));
