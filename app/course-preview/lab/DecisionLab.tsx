@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { COURSE_VERSION } from "../../../lib/course/curriculum";
 import { COURSE_SCENARIOS, gradeScenarioChoice, SCENARIO_DECISION_COUNT, summarizeScenario } from "../../../lib/course/decision-lab";
 
+import { resolveScenarioBranch, SCENARIO_BRANCHES } from "../../../lib/course/scenario-branches";
 import { SCENARIO_CONVERSATIONS } from "../../../lib/course/scenario-conversations";
 
 const STORE_KEY = "firstcert:decision-lab:" + COURSE_VERSION;
@@ -20,7 +21,7 @@ export default function DecisionLab() {
   const recapHeading = useRef<HTMLHeadingElement>(null);
   const [reviewed, setReviewed] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const scenario = COURSE_SCENARIOS[active];
+  const { scenario, consequence } = resolveScenarioBranch(COURSE_SCENARIOS[active], selections[0]);
   const decision = scenario.decisions[step];
 
   useEffect(() => {
@@ -109,13 +110,14 @@ export default function DecisionLab() {
               className={"course-nav-item" + (index === active ? " selected" : "")}
               onClick={() => chooseScenario(index)}>
               <span className="course-nav-number">{String(index + 1).padStart(2, "0")}</span>
-              <span><strong>{item.title}</strong><small>{reviewed.includes(item.id) ? "Reviewed" : "Not reviewed"} · 2 decisions</small></span>
+              <span><strong>{item.title}</strong><small>{reviewed.includes(item.id) ? "Reviewed" : "Not reviewed"} · 2 decisions{SCENARIO_BRANCHES[item.id] ? " · Branching" : ""}</small></span>
             </button>)}
         </nav>
         <section className="course-content" aria-live="polite" aria-atomic="false">
           <p className="eyebrow">Case {active + 1} of {COURSE_SCENARIOS.length} · {scenario.lessonId}</p>
           <h2>{scenario.title}</h2>
           <p className="decision-setup">{scenario.setup}</p>
+          {step === 1 && consequence && <div className="course-section"><h3>What happens next</h3><p>{consequence}</p><p className="fine-print">One fictional possible outcome of your earlier choice.</p></div>}
           {!finished ? (
             <section className="decision-question">
               <p className="fine-print">Decision {step + 1} of {scenario.decisions.length}</p>
