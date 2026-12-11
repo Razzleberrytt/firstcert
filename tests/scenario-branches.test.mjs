@@ -14,9 +14,8 @@ function load(path) {
 const { COURSE_SCENARIOS, summarizeScenario } = load("lib/course/decision-lab.ts");
 const { SCENARIO_BRANCHES, resolveScenarioBranch } = load("lib/course/scenario-branches.ts");
 
-test("three cases branch on every first selection and recap the actual second decision", () => {
-  assert.deepEqual(Object.keys(SCENARIO_BRANCHES).sort(),
-    ["arrival-after-drinking", "digital-id", "shift-handoff"]);
+test("all twelve cases branch on every first selection and recap the actual second decision", () => {
+  assert.deepEqual(Object.keys(SCENARIO_BRANCHES).sort(), COURSE_SCENARIOS.map(s => s.id).sort());
   let paths = 0;
   for (const base of COURSE_SCENARIOS) {
     const initial = resolveScenarioBranch(base, undefined);
@@ -51,7 +50,7 @@ test("three cases branch on every first selection and recap the actual second de
     assert.equal(prompts.size, 3);
     for (const invalid of [-1, 3, 0.5, NaN]) assert.throws(() => resolveScenarioBranch(base, invalid), RangeError);
   }
-  assert.equal(paths, 27);
+  assert.equal(paths, 108);
 });
 
 test("branching view uses the recorded selection and displays consequence after decision one", () => {
