@@ -10,6 +10,7 @@ import {
 } from "../../lib/course/practice-navigation";
 import type { PracticeAttempt } from "../../lib/course/practice-session";
 import { LESSON_RECALL } from "../../lib/course/lesson-recall";
+import TargetedRemediation from "./TargetedRemediation";
 import LessonKnowledgeCheck from "./LessonKnowledgeCheck";
 import LessonPracticeWorkbook from "./LessonPracticeWorkbook";
 import { LESSON_CHECK_VERSION } from "../../lib/course/lesson-checks";
@@ -428,6 +429,7 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
                           ))}
                         </div>
                       </section>
+                      <TargetedRemediation review={review} />
                       <div className="course-review">
                         <h4>Review each answer and its explanation</h4>
                         {review.questions.map((item, i) => (
