@@ -412,3 +412,45 @@ a.course-primary { text-decoration: none; display: inline-block; }
 .course-content:focus { outline: 3px solid #155c81; outline-offset: 4px; }
 @media (max-width: 560px) { .course-actions button { flex: 1 1 100%; min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Private learning activities: consistent touch targets, visible focus and
+   intrinsic sizing across lesson, decision and adaptive-practice controls. */
+.course-page fieldset { min-inline-size: 0; }
+.course-page legend { max-inline-size: 100%; overflow-wrap: anywhere; }
+.course-page .course-answer > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.course-page .course-answer > input { flex: 0 0 auto; align-self: flex-start; }
+.course-page .course-answer:has(input:focus-visible) {
+  outline: 3px solid #155c81; outline-offset: 3px;
+}
+.course-page .course-primary, .course-page .course-secondary,
+.course-page .course-login button, .course-page .course-manual-link {
+  min-height: 44px; max-inline-size: 100%; overflow-wrap: anywhere;
+}
+.course-page .course-manual-link {
+  display: inline-flex; align-items: center; padding: 8px 0;
+  margin-bottom: 8px; line-height: 1.5;
+}
+.course-page .course-content summary {
+  min-height: 44px; padding-block: 10px; cursor: pointer;
+  overflow-wrap: anywhere; line-height: 1.5;
+}
+.course-page .course-content summary:focus-visible {
+  outline: 3px solid #155c81; outline-offset: 3px; border-radius: 3px;
+}
+.course-remediation fieldset { border: 0; padding: 0; margin: 12px 0; }
+.course-remediation legend { font-weight: 700; line-height: 1.5; }
+.course-remediation details > summary { font-weight: 700; }
+.decision-lab .course-content > progress { width: 100%; height: 12px; accent-color: #047b80; }
+@media (max-width: 560px) {
+  .course-page .course-intro-links { display: grid; gap: 4px; }
+  .course-page .course-intro-links .course-manual-link { margin-bottom: 0; }
+  .course-page .course-content { padding: 16px; }
+  .course-page .course-remediation, .course-page .decision-complete,
+  .course-page .course-exercise, .course-page .facilitator-workbook,
+  .course-page .course-knowledge-check { padding: 12px; }
+  .course-page .facilitator-section, .course-page .decision-setup { padding: 12px; }
+  .course-page .course-remediation-grid article { padding: 10px; min-inline-size: 0; }
+  .course-page .course-content .course-primary,
+  .course-page .course-content .course-secondary { width: 100%; white-space: normal; text-align: center; }
+  .course-page .course-nav-item > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
+}
