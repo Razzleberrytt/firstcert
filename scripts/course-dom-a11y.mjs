@@ -10,12 +10,12 @@ import { join, resolve } from "node:path";
 
 const dependencyRoot = process.env.FIRSTCERT_BROWSER_DEPS;
 if (!dependencyRoot) throw Error("Set FIRSTCERT_BROWSER_DEPS to the isolated Playwright installation directory.");
-const { chromium, firefox } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright-core");
+const { chromium, firefox, webkit } = createRequire(join(resolve(dependencyRoot), "package.json"))("playwright-core");
 const browserName = process.env.FIRSTCERT_BROWSER_ENGINE ?? "chromium";
-if (!["chromium", "firefox"].includes(browserName)) {
+if (!["chromium", "firefox", "webkit"].includes(browserName)) {
   throw Error("Unsupported FIRSTCERT_BROWSER_ENGINE: " + browserName);
 }
-const browserType = browserName === "chromium" ? chromium : firefox;
+const browserType = ({ chromium, firefox, webkit })[browserName];
 const password = "synthetic-reviewer-" + randomBytes(16).toString("hex");
 const secret = randomBytes(32).toString("hex");
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
