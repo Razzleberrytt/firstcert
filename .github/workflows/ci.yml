@@ -49,6 +49,12 @@ jobs:
           FIRSTCERT_BROWSER_DEPS: scripts/browser-test
           FIRSTCERT_BROWSER_ENGINE: firefox
         run: node scripts/course-browser-a11y.mjs
+      - name: Targeted private DOM accessibility audit
+        env:
+          FIRSTCERT_BROWSER_DEPS: scripts/browser-test
+        run: |
+          FIRSTCERT_BROWSER_ENGINE=chromium node scripts/course-dom-a11y.mjs
+          FIRSTCERT_BROWSER_ENGINE=firefox node scripts/course-dom-a11y.mjs
 
   learner-db-contract:
     # This database exists only for this CI job and is never connected to
