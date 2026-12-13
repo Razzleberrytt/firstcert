@@ -114,9 +114,33 @@ try {
   await page.goto(base + "/course-preview");
   await page.getByRole("heading", { name: "Private course studio" }).waitFor();
   await audit(page, "locked preview");
-  await page.getByLabel("Preview password").fill(password);
-  await page.getByRole("button", { name: "Open course preview" }).click();
-  await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
+  // Capture only status codes and allowlisted route categories, never credentials,
+  // cookies, request bodies, query strings, or raw browser error messages.
+  const authStatuses = [];
+  const observeAuth = response => {
+    if (response.request().method() === "POST" && new URL(response.url()).origin === base) {
+      authStatuses.push(response.status());
+    }
+  };
+  page.on("response", observeAuth);
+  try {
+    await page.getByLabel("Preview password").fill(password);
+    await page.getByRole("button", { name: "Open course preview" }).click();
+    await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
+  } catch {
+    const url = new URL(page.url());
+    const finalRoute = url.origin === base && url.pathname === "/course-preview"
+      ? "/course-preview" : "[redacted]";
+    console.error("AUTH_TRANSITION " + JSON.stringify({
+      engine: browserName, finalRoute, postStatuses: authStatuses,
+      locked: await page.getByRole("heading", { name: "Private course studio" }).isVisible(),
+      courseVisible: await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).isVisible(),
+      pageErrorCount: errors.length,
+    }));
+    throw Error("Private course authentication transition failed");
+  } finally {
+    page.off("response", observeAuth);
+  }
   await audit(page, "lesson player");
   await page.getByRole("button", { name: /Practice knowledge check/ }).click();
   await page.getByRole("heading", { name: "40-question practice knowledge check" }).waitFor();
