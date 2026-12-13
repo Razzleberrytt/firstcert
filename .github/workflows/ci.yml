@@ -38,7 +38,7 @@ jobs:
       - name: Install isolated browser test runner
         run: |
           npm ci --prefix scripts/browser-test --no-audit --no-fund
-          scripts/browser-test/node_modules/.bin/playwright-core install --with-deps chromium firefox
+          scripts/browser-test/node_modules/.bin/playwright-core install --with-deps chromium firefox webkit
       - name: Production Chromium keyboard and reflow smoke
         env:
           FIRSTCERT_BROWSER_DEPS: scripts/browser-test
@@ -55,6 +55,7 @@ jobs:
         run: |
           FIRSTCERT_BROWSER_ENGINE=chromium node scripts/course-dom-a11y.mjs
           FIRSTCERT_BROWSER_ENGINE=firefox node scripts/course-dom-a11y.mjs
+          FIRSTCERT_BROWSER_ENGINE=webkit node scripts/course-dom-a11y.mjs
 
   learner-db-contract:
     # This database exists only for this CI job and is never connected to

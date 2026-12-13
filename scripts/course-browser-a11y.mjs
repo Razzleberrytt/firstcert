@@ -251,8 +251,27 @@ try {
     ["firstcert_course_preview", "firstcert_practice_demo"].includes(c.name)),
     "locking must remove both browser cookies");
   await page.getByLabel("Preview password").fill(password);
-  await page.getByRole("button", { name: "Open course preview" }).click();
-  await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
+  const reopenStatuses = [];
+  const observeReopen = response => {
+    if (response.request().method() === "POST" && new URL(response.url()).origin === base)
+      reopenStatuses.push(response.status());
+  };
+  page.on("response", observeReopen);
+  try {
+    await page.getByRole("button", { name: "Open course preview" }).click();
+    await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).waitFor();
+  } finally {
+    page.off("response", observeReopen);
+    const current = new URL(page.url());
+    console.log("REOPEN_DIAGNOSTICS " + JSON.stringify({
+      engine: browserName,
+      postStatuses: reopenStatuses,
+      route: current.origin === base && current.pathname === "/course-preview" ? "/course-preview" : "other",
+      sessionCookiePresent: (await context.cookies()).some(c => c.name === "firstcert_course_preview"),
+      lockedHeadingVisible: await page.getByRole("heading", { name: "Private course studio" }).isVisible(),
+      pageErrorCount: pageErrors.length,
+    }));
+  }
   const freshHistory = await page.evaluate(async () => {
     const response = await fetch("/course-preview/api/practice", { cache: "no-store" });
     return { status: response.status, body: await response.json() };
