@@ -136,6 +136,10 @@ try {
       locked: await page.getByRole("heading", { name: "Private course studio" }).isVisible(),
       courseVisible: await page.getByRole("heading", { name: "Tennessee responsible alcohol service" }).isVisible(),
       pageErrorCount: errors.length,
+      // Inspect only cookie metadata; never emit the signed token.
+      sessionCookieStored: (await context.cookies(base + "/course-preview"))
+        .some(cookie => cookie.name === "firstcert_course_preview"),
+      secureContext: await page.evaluate(() => window.isSecureContext),
     }));
     throw Error("Private course authentication transition failed");
   } finally {
