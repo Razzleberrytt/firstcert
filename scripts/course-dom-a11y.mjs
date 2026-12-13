@@ -26,7 +26,9 @@ async function start() {
   await once(socket, "listening");
   const port = socket.address().port;
   await new Promise((resolve, reject) => socket.close(error => error ? reject(error) : resolve()));
-  const base = "http://127.0.0.1:" + port;
+  // WebKit did not persist the preview cookie on the numeric HTTP loopback
+  // origin (CI #167). Test the localhost hostname without changing cookie policy.
+  const base = "http://localhost:" + port;
   const child = spawn(process.execPath, [
     "node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port),
   ], {
@@ -45,7 +47,7 @@ async function start() {
   for (let i = 0; i < 100; i++) {
     if (child.exitCode !== null) break;
     try {
-      if ((await fetch(base + "/", { signal: AbortSignal.timeout(1000) })).ok) return { child, base };
+      if ((await fetch("http://127.0.0.1:" + port + "/", { signal: AbortSignal.timeout(1000) })).ok) return { child, base };
     } catch { /* Wait for the disposable localhost server. */ }
     await sleep(250);
   }
