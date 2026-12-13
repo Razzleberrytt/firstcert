@@ -1,10 +1,14 @@
 // Targeted DOM accessibility audit of the built, gated NONCREDIT preview.
 // All credentials and answers are synthetic. No actual learners or live site.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
+import { createServer as createHttpsServer } from "node:https";
+import { request } from "node:http";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
@@ -103,11 +107,39 @@ async function audit(page, state) {
   console.log("PASS: " + state + " — " + report.controls + " controls, " + report.headings + " headings");
 }
 
-const { child, base } = await start();
+// WebKit needs actual TLS for Secure cookies. Only this disposable browser
+// context trusts the ephemeral certificate; production policy is unchanged.
+const { child, base: upstream } = await start();
+let base = upstream;
+let proxy;
+let certificateDir;
 let browser;
 try {
+  if (browserName === "webkit") {
+    certificateDir = mkdtempSync(join(tmpdir(), "firstcert-tls-"));
+    const key = join(certificateDir, "key.pem");
+    const cert = join(certificateDir, "cert.pem");
+    execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes",
+      "-keyout", key, "-out", cert, "-days", "1", "-subj", "/CN=localhost",
+      "-addext", "subjectAltName=IP:127.0.0.1"], { stdio: "ignore" });
+    proxy = createHttpsServer({ key: readFileSync(key), cert: readFileSync(cert) }, (req, res) => {
+      const target = new URL(upstream);
+      const headers = { ...req.headers, "x-forwarded-proto": "https",
+        "x-forwarded-host": req.headers.host };
+      const outgoing = request({ hostname: "127.0.0.1", port: target.port,
+        path: req.url, method: req.method, headers }, incoming => {
+        res.writeHead(incoming.statusCode, incoming.headers);
+        incoming.pipe(res);
+      });
+      outgoing.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(); });
+      req.pipe(outgoing);
+    });
+    proxy.listen(0, "127.0.0.1");
+    await once(proxy, "listening");
+    base = "https://127.0.0.1:" + proxy.address().port;
+  }
   browser = await browserType.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: browserName === "webkit" });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -166,6 +198,8 @@ try {
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
+  if (proxy) { proxy.closeAllConnections(); await new Promise(resolve => proxy.close(resolve)); }
+  if (certificateDir) rmSync(certificateDir, { recursive: true, force: true });
   if (child.exitCode === null) {
     const exited = once(child, "exit");
     child.kill("SIGTERM");
