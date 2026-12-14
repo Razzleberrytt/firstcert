@@ -147,6 +147,22 @@ try {
   await context.route("**/*", route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
   await page.goto(base + "/course-preview");
   await page.getByRole("heading", { name: "Private course studio" }).waitFor();
+  // Negative control: prove the audit rejects an unnamed visible button.
+  // Only mutate the disposable browser DOM, never application source or data.
+  await page.evaluate(() => {
+    const button = document.createElement("button");
+    button.id = "firstcert-audit-negative-control";
+    button.type = "button";
+    button.style.cssText = "position:fixed;top:0;left:0;width:32px;height:32px";
+    document.body.append(button);
+  });
+  try {
+    await assert.rejects(() => audit(page, "negative control"),
+      /missing control label: BUTTON firstcert-audit-negative-control/);
+  } finally {
+    await page.locator("#firstcert-audit-negative-control").evaluate(el => el.remove());
+  }
+  console.log("PASS: unnamed visible button negative control");
   await audit(page, "locked preview");
   // Capture only status codes and allowlisted route categories, never credentials,
   // cookies, request bodies, query strings, or raw browser error messages.
