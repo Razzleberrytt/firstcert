@@ -20,7 +20,7 @@ import type { PracticeReview } from "../../lib/course/practice-review";
 // prior click-through review flags as completed formative activities.
 const STORAGE_KEY = "firstcert:studio:" + COURSE_VERSION + ":" + LESSON_CHECK_VERSION;
 const MAX_PRACTICE_ATTEMPTS = 2;
-type SavedState = { completed: string[] };
+type SavedState = { completed: string[]; selectedId?: string };
 
 export default function CoursePlayer({ questions }: { questions: readonly PresentedPracticeQuestion[] }) {
   const [selectedId, setSelectedId] = useState(COURSE_LESSONS[0].id);
@@ -80,6 +80,11 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
             setCompleted(COURSE_LESSONS.filter((lesson) =>
               candidate.completed?.includes(lesson.id)).map((lesson) => lesson.id));
           }
+          const savedSelection = candidate.selectedId;
+          if (typeof savedSelection === "string" &&
+              (savedSelection === "practice" || COURSE_LESSONS.some((lesson) => lesson.id === savedSelection))) {
+            setSelectedId(savedSelection);
+          }
         }
       }
       } catch {
@@ -94,11 +99,11 @@ export default function CoursePlayer({ questions }: { questions: readonly Presen
   useEffect(() => {
     if (!loaded) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed }));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed, selectedId }));
     } catch {
       // This reviewer-only preview never treats local state as proof of attendance.
     }
-  }, [loaded, completed]);
+  }, [loaded, completed, selectedId]);
 
   useEffect(() => {
     const abort = new AbortController();
