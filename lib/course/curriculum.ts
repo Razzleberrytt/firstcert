@@ -15,7 +15,7 @@ export type CourseLesson = {
 
 // Editorial draft for reviewer/instructor use. "plannedMinutes" is NOT verified
 // instructional time or proof of TABC-approved curriculum delivery.
-export const COURSE_VERSION = "draft-2026-11-15";
+export const COURSE_VERSION = "draft-2026-12-16-01";
 export const COURSE_LESSONS: readonly CourseLesson[] = [
   {
     id: "responsibility",
@@ -138,7 +138,7 @@ export const COURSE_LESSONS: readonly CourseLesson[] = [
       { heading: "Who must be trained", body: "The permit requirements depend on the establishment's on-premise license and the worker's duties. According to TABC, applicants generally must be at least 18, must complete a TABC-certified program within the required application window, and must satisfy state eligibility requirements. A separately published TABC help article says staff at establishments permitting smoking must be at least 21. Check the latest official guidance for your actual workplace." },
       { heading: "Permit timing and application", body: "TABC describes a 61-day grace period for eligible newly hired servers and different rules for expired permits; it is not permission for everyone to serve indefinitely without proper authorization. TABC's server-permit page says permits issued beginning January 1, 2025 are valid for two years. The state application has separate documentation and a nonrefundable $20 fee according to the published rules. Never promise a precise permit issuance time." },
       { heading: "Training provider requirements", body: "Tennessee Rule 0100-08-.04 requires approval of the program and disclosure of the curriculum; it addresses trained instructors, accessible instruction, printed materials, examination, records, and reporting successful trainees with a $15 fee per individual. Such provider obligations cannot be satisfied by turning on a website flag. The state must evaluate this particular curriculum and delivery model." },
-      { heading: "Duration conflict requires written review", body: "The May 2024 published Chapter 0100-08 contains an unresolved discrepancy: Rule .02(7) describes five hours of classroom instruction within successful completion, while Rule .04(1)(d)(1) describes at least three and one-half hours of instruction excluding breaks. Rule .04(1)(d)(3) also states that qualified instructors must be present during training sessions; that wording does not itself establish how a fully asynchronous online course could qualify. Although TABC's public FAQ describes a 3.5-hour minimum and lists online providers, FirstCert cannot assume its proposed 230 minutes or self-paced delivery meets the requirements. Obtain program-specific written TABC interpretation and approval before making state-credit claims." },
+      { heading: "Duration conflict: disclose and seek a decision in the application", body: "The May 2024 published Chapter 0100-08 contains an unresolved discrepancy: Rule .02(7) describes five hours of classroom instruction within successful completion, while Rule .04(1)(d)(1) describes at least three and one-half hours of instruction excluding breaks. Rule .04(1)(d)(3) also says qualified instructors must be present during training sessions; the published text does not explain how that requirement applies to a fully self-paced online course. This uncertainty does not stop FirstCert from completing its course materials or preparing a program application. The application should accurately describe the proposed duration and self-paced format and identify the conflicting rule passages for the Commission's review. Other providers' online approvals or advertised course lengths do not establish that FirstCert's course qualifies. Do not offer state-credit training or claim approval until the Commission certifies this program and the required trainers." },
       { heading: "Exam and reassessment", body: "The published rule requires a score of at least 70% on a qualifying exam. Rule .05 says a failed attendee should contact the certified provider to schedule a second exam within 30 days; absent a scheduled second exam in that period, another complete training is required. This internal practice quiz may demonstrate comprehension but is not a regulated exam, and its scores cannot justify a training certificate." },
     ],
     exercise: {
@@ -161,7 +161,7 @@ export const COURSE_LESSONS: readonly CourseLesson[] = [
     ],
     exercise: {
       prompt: "In one sentence, state what FirstCert must still obtain before offering a recognized course.",
-      modelResponse: "FirstCert needs written regulatory clarification, provider/course and instructor authorization as required, an approved delivery and examination process, and verified reporting before any official course launch.",
+      modelResponse: "FirstCert must prepare and submit its own program application with the actual curriculum, materials, delivery plan, exam and reporting approach, and obtain the required program and trainer approvals before offering recognized training. The unanswered inquiry email is not a prerequisite to preparing that application.",
     },
     sources: ["https://publications.tnsosfiles.com/rules/0100/0100-08.20240509.pdf", "https://www.tn.gov/abc/alcohol-awareness/server-training-program.html"],
   },
