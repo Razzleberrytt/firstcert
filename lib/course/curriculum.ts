@@ -58,7 +58,7 @@ export const COURSE_LESSONS: readonly CourseLesson[] = [
     id: "impairment",
     title: "Behavior, drugs, and emergencies",
     plannedMinutes: 30,
-    objective: "Recognize observable impairment and know when immediate emergency help takes priority.",
+    objective: "Recognize observable impairment, describe limits on identifying possible problem drinking, and know when immediate emergency help takes priority.",
     sections: [
       { heading: "Signs to observe", body: "Possible signs include slurred or unusually loud speech, loss of coordination, an unsteady walk, difficulty focusing, poor judgment, escalating agitation, and repeated forgetfulness. One sign alone may have another explanation; a pattern or sudden change calls for caution. Focus on specific behavior rather than stereotypes, disability, appearance, or personal assumptions." },
       { heading: "A person's tolerance does not make service safe", body: "Someone who drinks frequently may show fewer obvious effects at a given level of exposure. That does not guarantee intact judgment, coordination, or safety. Conversely, a medical or accessibility-related condition can resemble impairment. When unsure, involve a trained manager and follow nondiscriminatory service policy. Avoid accusing the guest of having a substance-use disorder." },
@@ -71,7 +71,7 @@ export const COURSE_LESSONS: readonly CourseLesson[] = [
       prompt: "A guest is suddenly hard to wake and breathing abnormally. What is the priority?",
       modelResponse: "Treat it as a possible emergency: call 911 immediately, summon the manager and follow dispatcher guidance. Do not serve alcohol, leave the person alone, or try to sober them with coffee.",
     },
-    sources: ["https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-dangers-of-alcohol-overdose", "https://www.niaaa.nih.gov/publications/alcohol-metabolism", "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/harmful-interactions-mixing-alcohol-with-medicines"],
+    sources: ["https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-dangers-of-alcohol-overdose", "https://www.niaaa.nih.gov/publications/alcohol-metabolism", "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/harmful-interactions-mixing-alcohol-with-medicines", "https://www.niaaa.nih.gov/publications/brochures-and-fact-sheets/understanding-alcohol-use-disorder"],
   },
   {
     id: "identification",
