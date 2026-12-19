@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { COURSE_LESSONS, COURSE_VERSION } from "../../../lib/course/curriculum";
+import { LEARNER_WORKBOOK_REFLECTION } from "../../../lib/course/learner-workbook-prompts";
 import { coursePreviewReady, PREVIEW_COOKIE_NAME, validPreviewSession } from "../../../lib/course/preview-auth";
 import PrintWorkbookButton from "../manual/PrintWorkbookButton";
 
@@ -60,11 +61,21 @@ export default async function LearnerHandoutPage() {
                 <p>{section.body}</p>
               </section>
             ))}
+            <section className="handout-reflections" aria-labelledby={"reflection-" + lesson.id}>
+              <h3 id={"reflection-" + lesson.id}>Reflect and apply · not graded</h3>
+              <p>Use these prompts to check your understanding. Your responses stay on this printed or local copy; the preview does not collect them.</p>
+              {LEARNER_WORKBOOK_REFLECTION[lesson.id]?.map((prompt, promptIndex) => (
+                <section className="handout-reflection" key={promptIndex}>
+                  <h4>{promptIndex + 1}. {prompt}</h4>
+                  <div className="handout-notes" role="group" aria-label={"Response notes " + (promptIndex + 1) + " for " + lesson.title} />
+                </section>
+              ))}
+            </section>
             <section className="course-exercise">
               <h3>Think through this situation</h3>
               <p>{lesson.exercise.prompt}</p>
               <p><strong>Your notes</strong></p>
-              <div aria-label={"Writing space for " + lesson.title} style={{ minHeight: 120, borderBottom: "1px solid #80919b" }} />
+              <div className="handout-notes" role="group" aria-label={"Scenario notes for " + lesson.title} />
             </section>
             <section className="manual-article-section">
               <h3>Sources for editorial review</h3>

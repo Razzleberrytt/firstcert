@@ -454,3 +454,15 @@ a.course-primary { text-decoration: none; display: inline-block; }
   .course-page .course-content .course-secondary { width: 100%; white-space: normal; text-align: center; }
   .course-page .course-nav-item > span:last-child { min-inline-size: 0; overflow-wrap: anywhere; }
 }
+
+
+/* Structured reflection and writable areas in the private learner workbook */
+.handout-reflections { margin: 26px 0; padding: clamp(18px, 3vw, 26px); background: #f1f7f6; border: 1px solid #cadbd8; border-radius: 12px; }
+.handout-reflections > p { line-height: 1.65; }
+.handout-reflection { margin: 18px 0 24px; break-inside: avoid-page; }
+.handout-reflection h4 { line-height: 1.55; }
+.handout-notes { min-height: 112px; border: 1px solid #aebcc1; border-radius: 5px; background: repeating-linear-gradient(to bottom, #fff 0, #fff 26px, #cbd4d7 27px, #fff 28px); }
+@media print {
+  .handout-reflections { border: 1px solid #777; border-radius: 0; padding: 14px; }
+  .handout-notes { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
