@@ -87,7 +87,7 @@ test("updated teaching is specific and retains explicit pre-approval boundaries"
   assert.match(lesson("refusal").sections.find(s => s.heading === "Safe departure").body,
     /rideshare, taxi/);
   const legal = lesson("tennessee").sections.find(s => s.heading === "Duration conflict: disclose and seek a decision in the application").body;
-  assert.match(legal, /self-paced delivery/);
+  assert.match(legal, /fully self-paced online course/);
   assert.match(legal, /five hours of classroom instruction/);
   assert.match(legal, /three and one-half hours/);
   const review = readFileSync("docs/SOURCE-REVIEW-2026-11-16.md", "utf8");
