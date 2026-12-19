@@ -10,7 +10,7 @@ test("learner handout stays private, unindexed, and non-credit", () => {
   assert.match(handout, /if \(!validPreviewSession\(token\)\) notFound\(\)/);
   assert.match(handout, /robots: \{ index: false, follow: false \}/);
   assert.match(handout, /NOT TABC APPROVED\. NON-CREDIT DRAFT\./);
-  assert.match(handout, /not an examination, a completion certificate, or a state permit/);
+  assert.match(handout, /proof of attendance, an examination, a completion certificate/);
 });
 
 test("learner handout contains curriculum teaching text and prompts without instructor answers", () => {
