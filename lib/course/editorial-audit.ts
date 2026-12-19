@@ -198,7 +198,7 @@ export const EDITORIAL_TOPICS: readonly ReviewTopic[] = [
     "anchors": [
       {
         "lessonId": "tennessee",
-        "heading": "Duration conflict requires written review"
+        "heading": "Duration conflict: disclose and seek a decision in the application"
       }
     ]
   },

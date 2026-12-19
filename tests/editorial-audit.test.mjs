@@ -67,7 +67,7 @@ test("editorial audit links every proposed topic to real lesson sections without
 test("inventory is computed from actual versioned lesson and exercise collections", () => {
   const audit = auditLib.courseEditorialAudit();
   assert.equal(audit.metrics.lessonCount, 8);
-  assert.equal(audit.metrics.teachingSectionCount, 43);
+  assert.equal(audit.metrics.teachingSectionCount, 44);
   assert.equal(audit.metrics.practiceQuestionCount, 40);
   assert.equal(audit.metrics.knowledgeCheckCount, 24);
   assert.equal(audit.metrics.facilitatorRoleplays, 16);

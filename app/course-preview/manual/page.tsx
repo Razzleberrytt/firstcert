@@ -30,6 +30,7 @@ export default async function InstructorManualPage() {
           <Link href="/course-preview">← Back to course studio</Link>
           <Link href="/course-preview/audit">Open editorial audit</Link>
           <Link href="/course-preview/rehearsal">Rehearse the agenda</Link>
+          <Link href="/course-preview/handout">Open learner workbook</Link>
           <PrintWorkbookButton />
         </div>
         <header className="course-manual-cover">
