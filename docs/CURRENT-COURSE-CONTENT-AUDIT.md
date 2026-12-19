@@ -1,6 +1,6 @@
 # Current Course Content Audit
 
-**Reviewed:** 2026-12-16  
+**Reviewed:** 2026-12-18  
 **Source inspected:** `lib/course/curriculum.ts` on `main`, eight draft lessons  
 **Purpose:** Identify the minimum course-content work before producing the polished learner course. This is an editorial engineering audit, not legal advice, regulatory approval, or a qualification of instructional time.
 
@@ -8,7 +8,7 @@
 
 The existing draft is a real foundation, not an empty shell. Its eight lessons already address most of the subject areas in Tennessee Rule 0100-08-.04(1)(c): alcohol/BAC and absorption, behavioral effects, drug interactions, intervention, nonconfrontational refusal and coworker communication, intoxicated and underage situations, Tennessee permit/provider information, and identification.
 
-The main content work is **verification and completion**, not replacing all eight lessons. The draft also needs to become a polished learner experience with original media, clear lesson sequencing, active practice, a learner-facing printable handout, and timing evidence. Its 230-minute agenda is planned time only.
+The main content work is **verification and completion**, not replacing all eight lessons. A private, printable learner workbook was added at `/course-preview/handout` after this audit began; it reuses the draft lesson text and now includes module-specific reflection prompts. It remains unreviewed editorial material, not an approved or validated learner product. Remaining work includes original media, clearer lesson sequencing, content review, interaction polish, and timing evidence. The 230-minute agenda is planned time only.
 
 ## Requirement-to-draft audit
 
@@ -26,7 +26,7 @@ The main content work is **verification and completion**, not replacing all eigh
 | Appropriate identification, including driver's licenses, military IDs, passports and other ID cards | `identification`: full DOB, expiration, photo, alteration, digital images, manager escalation | Partial: checking method is present, document categories and lawful acceptance rules need explicit, source-verified teaching | Add a clear document-category overview and decision exercise. Do not state that every digital image or document variant is accepted; verify actual current TABC requirements. |
 | Opening eligibility notice and refund option | Current outline mentions general eligibility in `tennessee`; it does not show the exact required opening notice and refund workflow as an opening learner experience | **Not demonstrated** | Create a pre-course disclosure/review step using the exact current official wording, with an explicit stop/refund policy for the eventual approved operating model. Keep it reviewer-only until approved. |
 | Required instruction duration | Eight editorial allocations total 230 minutes; no learner-time or format evidence | **Not verified** | Build final content/media/activity plan, conduct timed reviewer pilots, revise, and report measured results. Do not label planned or reviewer rehearsal time as learner instructional time. |
-| Learner materials and course polish | Instructor manual and activities exist; course text is primarily written draft content | Partially present | Produce an original learner workbook/handout and original media/storyboards; apply consistent visual and interaction design, mobile usability, captions/transcripts and accessibility review. |
+| Learner materials and course polish | Instructor manual, activities, and a private printable learner workbook with two reflection prompts per module | Partially present | Obtain content and accessibility review; develop original media/storyboards; refine visual design, sequencing, mobile usability, captions/transcripts, and interaction based on reviewer evidence. The workbook is still a draft and does not establish learner comprehension or instructional time. |
 | Course structure comparable to current online offerings | Existing 8 lessons plus formative checks and scenario lab; ServSafe publicly lists 5 broad modules, 4-hour online course and 50-question exam; TIPS publicly describes self-paced course/final exam | Good foundation, different structure is acceptable | Keep FirstCert's original 8-topic structure unless usability evidence favors consolidating. Benchmark interaction patterns and learner guidance, not proprietary lesson text. |
 
 ## Draft-specific corrections and holds
@@ -41,7 +41,7 @@ The main content work is **verification and completion**, not replacing all eigh
 ## Fastest low-rework execution order
 
 1. **Finish factual content review** for existing draft and sources; add/revise only confirmed missing or unclear material.
-2. **Complete learner-facing course materials**: original visual/media treatments, workbook, realistic practice and disclosures.
+2. **Complete learner-facing course materials**: review the private workbook and lesson text; produce original visual/media treatments, realistic practice, and disclosures.
 3. **Prototype and polish the core learner course site** around that content: responsive module flow, save/resume, accessible interactions, study feedback, and a real-time/reviewer timing pilot with clearly labeled noncredit data.
 4. **After owner review of course/site, resolve instructor and applicant details**, prepare provider/instructor materials and application packet.
 5. Keep production learner accounts, enrollment, payment, qualifying exam, certificates and TABC submission disabled pending authorization.
